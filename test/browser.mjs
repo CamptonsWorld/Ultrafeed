@@ -60,7 +60,7 @@ await step("hides likes, captions and ads", async () => {
   await shot("hunt");
 });
 await step("keys never reach X", async () => {
-  await page.locator(".name").click();
+  await page.locator(".bar .grow").click({ force: true, position: { x: 1, y: 0 } }).catch(() => {});
   await page.keyboard.press("l");
   assert.equal(await page.evaluate(() => window.liked), undefined);
 });
@@ -81,22 +81,91 @@ await step("More loads one more batch, once", async () => {
   await until(async () => (await page.locator(".body .clip").count()) === 5, "a fifth clip", 9000);
   assert.equal(state.hits.filter((h) => h.includes("SearchTimeline")).length, before + 1);
 });
+const tile = (fn) => page.evaluate(`(${fn})(document.querySelector("ultra-feed").shadowRoot.querySelector(".clip video"))`);
+await step("one video plays by itself, muted, while it's in view", async () => {
+  await until(() => tile((v) => v && !v.paused && v.muted && v.currentTime > 0.2), "autoplay");
+  assert.equal(await page.locator(".clip video").count(), 1);
+});
+await step("Autoplay and Sound switch, and stick", async () => {
+  await page.getByRole("button", { name: "Autoplay" }).click();
+  await until(async () => (await page.locator(".clip video").count()) === 0, "autoplay off");
+  await page.keyboard.press("m");
+  await page.getByRole("button", { name: "Sound", exact: true }).waitFor();
+  const { player } = await get("player");
+  assert.equal(player.autoplay, false); assert.equal(player.muted, false);
+});
 await step("plays a video in place", async () => {
   await page.getByRole("button", { name: "Play video from @gardenfan" }).click();
-  await until(() => page.evaluate(() => { const v = document.querySelector("ultra-feed").shadowRoot.querySelector("video"); return v && v.currentTime > 0.2; }), "playing");
+  await until(() => page.evaluate(() => { const v = document.querySelector("ultra-feed").shadowRoot.querySelector("video"); return v && !v.muted && v.currentTime > 0.2; }), "playing with sound");
 });
 await step("Watch, Deck and Saved all draw", async () => {
-  await page.getByRole("button", { name: "Watch" }).click();
+  await page.getByRole("button", { name: "Watch", exact: true }).click();
   await page.getByText("1 of 5").waitFor();
   await page.keyboard.press("ArrowDown");
   await page.getByText("2 of 5").waitFor();
-  await page.waitForTimeout(600); await shot("watch");
+  for (const look of ["Hairline", "Rail", "Deck bar", "Dock"]) {
+    await page.getByRole("button", { name: "View", exact: true }).click();
+    if (look === "Rail") await shot("view");
+    await page.getByRole("button", { name: look, exact: true }).click();
+    await page.keyboard.press("Escape");
+    await page.mouse.move(500 + look.length * 9, 400);
+    await page.waitForTimeout(350); await shot("watch-" + look.replace(" ", "").toLowerCase());
+  }
+  const watched = () => page.evaluate(() => document.querySelector("ultra-feed").shadowRoot.querySelector(".watch video").currentTime);
+  const at = await watched(); await page.keyboard.press("ArrowRight");
+  await until(async () => (await watched()) >= at + 4.5, "five seconds on", 3000);
+  await page.getByRole("button", { name: "Full screen" }).click();
+  await until(() => page.evaluate(() => !!document.fullscreenElement), "full screen");
+  await page.keyboard.press("ArrowDown"); await page.getByText("3 of 5").waitFor();
+  assert.ok(await page.evaluate(() => !!document.fullscreenElement));
+  await page.evaluate(() => document.exitFullscreen());
   await page.getByRole("button", { name: "Deck" }).click();
   await until(async () => (await page.locator(".col").count()) === 2, "two columns");
   await page.waitForTimeout(300); await shot("deck");
   await page.getByRole("button", { name: "Saved", exact: true }).first().click();
   await until(async () => (await page.locator(".body .clip").count()) === 1, "one saved clip");
   await shot("saved");
+});
+await step("hides a person with an undo, and a length with a way back", async () => {
+  await page.getByRole("button", { name: "Hunt", exact: true }).click();
+  await until(async () => (await page.locator(".body .clip").count()) === 5, "five clips");
+  await page.locator(".clip", { hasText: "@gardenfan" }).hover();
+  await page.locator(".clip", { hasText: "@gardenfan" }).getByRole("button", { name: "Hide", exact: true }).click();
+  await shot("hide");
+  await page.getByRole("button", { name: "Hide @gardenfan" }).click();
+  await until(async () => (await page.locator(".body .clip").count()) === 4, "four clips");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await until(async () => (await page.locator(".body .clip").count()) === 5, "five again");
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await page.getByRole("button", { name: "Over 5 min" }).click();
+  await page.getByText("Nothing here fits").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Any length" }).click();
+  await until(async () => (await page.locator(".body .clip").count()) === 5, "all lengths");
+});
+await step("Refresh asks X once more and leaves out what's been seen", async () => {
+  await page.locator(".body .clip").last().scrollIntoViewIfNeeded();
+  await until(async () => Object.keys((await get("seen")).seen || {}).length === 7, "seven seen", 9000).catch(async (e) => { throw new Error(e.message + JSON.stringify((await get("seen")).seen)); });
+  const before = searches();
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await page.getByText(/You've seen all/).waitFor();
+  assert.equal(searches(), before + 1);
+  await shot("seen");
+  await page.getByRole("button", { name: "Show them again" }).click();
+  await until(async () => (await page.locator(".body .clip").count()) >= 4, "shown again");
+});
+await step("Feed goes back to the home feed, and Refresh loads it again", async () => {
+  await page.getByRole("button", { name: "Feed", exact: true }).click();
+  await page.waitForURL("https://x.com/home");
+  await page.getByText(/You've seen all/).waitFor();
+  const loads = () => state.hits.filter((h) => h === "x.com/home").length, before = loads();
+  await page.keyboard.press("r");
+  await until(() => loads() === before + 1, "one more load");
+  await page.getByText(/You've seen all/).waitFor();
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await page.getByRole("button", { name: "Forget what I've seen" }).click();
+  await page.locator(".clip").first().waitFor();
+  await shot("feed");
 });
 await step("Plain X is one press away, and stays", async () => {
   await page.getByRole("button", { name: "Plain X" }).click();

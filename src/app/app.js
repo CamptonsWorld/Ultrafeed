@@ -6,12 +6,17 @@
   const { icon, el, clock, ago, plural, arrange } = UFUi;
   const M = UFMatch, T = UFTopics;
   const FEED = "feed";
+  const NONE = { id: "none", text: "", queries: [], items: [], at: 0 };
+  const LENGTHS = [["any", "Any length"], ["short", "Under 1 min"], ["mid", "1 to 5 min"], ["long", "Over 5 min"]];
+  const SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
   const store = chrome.storage.local;
 
   const S = {
-    mode: "hunt", plain: false, sort: "top", closer: true, pauseUntil: 0,
+    mode: "feed", place: "feed", plain: false, sort: "top", closer: true, pauseUntil: 0,
     topics: [], feed: { id: FEED, text: "From your feed", items: [], at: 0 },
     prints: {}, saved: {}, topic: null,
+    seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m",
+    player: { muted: true, volume: 0.8, speed: 1, look: "dock", autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
   };
   const path = () => location.pathname + location.search;
@@ -23,7 +28,7 @@
   const host = document.createElement("ultra-feed");
   const shade = host.attachShadow({ mode: "open" });
   const sheet = new CSSStyleSheet();
-  sheet.replaceSync(UFStyle);
+  sheet.replaceSync(UFStyle + UFPlayer.css);
   shade.adoptedStyleSheets = [sheet];
   const app = el("div", { className: "uf", role: "application", "aria-label": "Ultrafeed" });
   const back = el("div", { className: "back" }, el("button", { className: "key small", onclick: () => setPlain(false) }, "Ultrafeed"));
@@ -40,7 +45,7 @@
     arrange(shade, on ? [app] : signIn ? [] : [back]);
     quiet();
     if (on) for (const v of document.querySelectorAll("video")) v.pause();
-    else for (const v of shade.querySelectorAll("video")) v.pause();
+    else { stopTile(); big?.video.pause(); }
   }
   // Keeps the page underneath out of the tab order and away from screen readers.
   const quiet = () => { if (document.body && document.readyState === "complete") document.body.inert = covering; };
@@ -54,20 +59,34 @@
     e.stopImmediatePropagation();
     if (e.type !== "keydown" || e.ctrlKey || e.metaKey || e.altKey) return;
     const at = shade.activeElement;
-    if (at?.tagName === "INPUT") { if (e.key === "Escape") at.blur(); return; }
-    if (e.key === "/") { e.preventDefault(); return ui.input.focus(); }
-    if (S.mode !== "watch") return;
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (step) { e.preventDefault(); watchStep(step); }
-    else if (e.key === " " && at?.tagName !== "BUTTON") { e.preventDefault(); const v = shade.querySelector(".watch video"); if (v) v.paused ? v.play() : v.pause(); }
-    else if (e.key.toLowerCase() === "s") { const r = S.watchList[S.watchAt]; if (r) save(r); }
-    else if (e.key === "Escape") setMode("hunt");
+    wakeSound();
+    if (at?.type === "text") { if (e.key === "Escape") at.blur(); return; }
+    // A control reached with Tab keeps its own keys. One that was clicked doesn't hold on to them.
+    const own = at?.matches?.(":focus-visible") && (at.tagName === "BUTTON" || at.tagName === "INPUT" || at.tagName === "A");
+    if (own && (e.key === " " || e.key === "Enter" || (at.type === "range" && e.key.startsWith("Arrow")))) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === "Escape") { if (ui.panel) panel(null); else if (S.mode === "watch" && !shade.fullscreenElement) setMode(S.place); return; }
+    const p = S.mode === "watch" ? big : tile?.p;
+    const r = S.mode === "watch" ? S.watchList[S.watchAt] : tile?.r;
+    const act = {
+      "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }),
+      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(),
+      ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
+      ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
+      ArrowDown: S.mode === "watch" ? () => watchStep(1) : null, ArrowUp: S.mode === "watch" ? () => watchStep(-1) : null,
+      1: () => setMode("feed"), 2: () => setMode("hunt"), 3: () => setMode("deck"), 4: () => setMode("watch"), 5: () => setMode("saved"),
+    }[k];
+    if (!act || (e.repeat && !k.startsWith("Arrow"))) return;
+    e.preventDefault();
+    act();
   }
   for (const t of ["keydown", "keypress", "keyup"]) addEventListener(t, onKey, true);
 
   // ---- What's stored --------------------------------------------------------------------------
 
-  const trim = (items) => (items.length > 160 ? items.slice(0, 160) : items);
+  const trim = (items) => (items.length > 800 ? items.slice(-800) : items);
+  /** What's written down: the latest of each topic. The page itself keeps more. */
+  const thin = (t) => (t.items.length > 240 ? { ...t, items: t.items.slice(-240) } : t);
   /** Takes the stored list, keeping videos this page has read and not written yet. */
   function adopt(list) {
     for (const t of list) { const mine = S.topics.find((x) => x.id === t.id); if (mine && mine !== t) { addTo(t.items, mine.items); t.items = trim(t.items); } }
@@ -80,7 +99,7 @@
     adopt(got);
     fn(got);
     if (got.length > 24) got.splice(24);
-    await store.set({ topics: got });
+    await store.set({ topics: got.map(thin) });
   }
   function addTo(list, records) {
     const have = new Set(list.map((r) => r.key));
@@ -92,7 +111,11 @@
   // ---- Presses that open an X page ------------------------------------------------------------
 
   let leaving = false, keepTimer;
-  const go = (url) => { leaving = true; clearTimeout(keepTimer); location.assign(url); };
+  async function go(url) {
+    leaving = true; clearTimeout(keepTimer);
+    await flushSeen();
+    if (path() === url) location.reload(); else location.assign(url);
+  }
   async function hunt(text, words) {
     text = T.clean(text);
     if (!text || paused()) return;
@@ -100,6 +123,7 @@
     await changeTopics((all) => {
       let t = all.find((x) => x.text.toLowerCase() === text.toLowerCase());
       if (!t) all.unshift((t = { id: crypto.randomUUID(), text, queries: [], items: [], at: 0 }));
+      else if (!words) t.items = [];
       if (!t.queries.some((x) => x.q === q)) t.queries.push({ q, text: words || text });
       t.at = Date.now();
       S.topic = t;
@@ -109,11 +133,16 @@
   }
   async function refresh(t) {
     if (paused()) return;
-    await store.set({ mode: S.mode });
-    if (t.id === FEED) return go("/home");
     leaving = true;
+    await store.set({ mode: S.mode === "deck" ? "deck" : t.id === FEED ? "feed" : "hunt" });
+    if (t.id === FEED) return go("/home");
     await changeTopics((all) => { const x = all.find((y) => y.id === t.id); if (x) { x.items = []; x.at = Date.now(); } });
     go(T.searchPath(t.queries[0].q, S.sort));
+  }
+  /** Refresh, for whatever is on screen. The feed loads again; a topic is searched again. */
+  function refreshHere() {
+    if (S.mode === "saved" || leaving) return;
+    refresh(S.mode === "deck" || S.place === "feed" || !S.topic ? S.feed : S.topic);
   }
   /** One press, one step further down the X page underneath. X then loads its next batch. */
   function more() {
@@ -182,8 +211,68 @@
     keepTimer = setTimeout(() => {
       const mine = S.topics.filter((t) => t.queries.some((x) => x.q === T.queryOf(path())));
       if (mine.length) changeTopics((all) => { for (const t of mine) { const x = all.find((y) => y.id === t.id); if (x) { addTo(x.items, t.items); x.items = trim(x.items); x.at = t.at; } } });
-      if (S.feed.items.length) store.set({ feed: S.feed });
+      if (S.feed.items.length) store.set({ feed: thin(S.feed) });
     }, 400);
+  }
+
+  // ---- Seen and hidden ------------------------------------------------------------------------
+
+  // Fixed when the page opens, so nothing disappears while it's being watched.
+  let before = M.seenIndex({});
+  const pend = new Map();
+  // Already on screen when its cover turned out to be a match. It stays until the next refresh.
+  const settled = new Set();
+  let flushTimer;
+  /** A video counts as seen once it has played for 2 seconds, or sat on screen for 4. */
+  function markSeen(copies) {
+    for (const r of copies) {
+      if (S.seen[r.mediaId]) continue;
+      const line = [Date.now(), S.prints[r.mediaId]?.cover || "", r.ms];
+      S.seen[r.mediaId] = line;
+      pend.set(r.mediaId, [r.mediaId, line[1], line[2]]);
+    }
+    if (pend.size && !flushTimer) flushTimer = setTimeout(flushSeen, 800);
+  }
+  function flushSeen() {
+    clearTimeout(flushTimer); flushTimer = 0;
+    if (!pend.size) return;
+    const items = [...pend.values()];
+    pend.clear();
+    return ask("seen", { items });
+  }
+  addEventListener("pagehide", flushSeen);
+
+  const old = (r) => before.ids.has(r.mediaId) || (!settled.has(r.mediaId) && M.wasSeen(r, S.prints, before));
+  const gone = (r) => S.hidden.videos[r.mediaId] || S.hidden.people[r.handle.toLowerCase()];
+  const fits = (r) => S.length === "any" || !r.ms || (S.length === "short" ? r.ms < 6e4 : S.length === "mid" ? r.ms >= 6e4 && r.ms <= 3e5 : r.ms > 3e5);
+  /** A list as it should be shown: hidden people and videos out, seen ones out, then the length filter. */
+  function shown(t) {
+    const out = { moments: [], count: 0, seen: 0, other: 0 };
+    for (const m of groupsOf(t)) {
+      const copies = [];
+      for (const set of m.copies) {
+        const left = set.filter((r) => !gone(r));
+        if (!left.length || set.some((r) => S.hidden.videos[r.mediaId])) continue;
+        if (!fits(left[0])) { out.other++; continue; }
+        if (left.some(old)) { out.seen++; if (!S.showSeen) continue; }
+        copies.push(left);
+      }
+      if (copies.length) { out.moments.push({ copies }); out.count += copies.length; }
+    }
+    return out;
+  }
+  async function hide(r, what) {
+    const id = what === "people" ? r.handle.toLowerCase() : r.mediaId;
+    const set = (on) => { if (on) S.hidden[what][id] = Date.now(); else delete S.hidden[what][id]; ask("hide", { what, id, on }); };
+    set(true);
+    if (tile && gone(tile.r)) stopTile();
+    if (S.mode === "watch") {
+      const was = S.watchList;
+      S.watchList = was.filter((x) => !gone(x));
+      S.watchAt = Math.min(was.slice(0, S.watchAt).filter((x) => !gone(x)).length, Math.max(0, S.watchList.length - 1));
+    }
+    draw();
+    toast(what === "people" ? `Hidden: @${r.handle}. Only here, not on X.` : "Video hidden.", "Undo", () => { set(false); if (S.mode === "watch") openWatch(r); draw(); });
   }
 
   // ---- Matching -------------------------------------------------------------------------------
@@ -193,7 +282,7 @@
     if (looking) { lookAgain = true; return; }
     looking = true;
     try {
-      const t = S.topic || S.feed;
+      const t = here();
       const need = new Map();
       for (const r of t.items) if (r.poster && S.prints[r.mediaId]?.cover === undefined) need.set(r.mediaId, r);
       if (need.size) await ask("covers", { items: [...need.values()].map((r) => ({ mediaId: r.mediaId, url: r.poster })) });
@@ -239,41 +328,179 @@
     if (got?.error) toast("That file isn't where it was saved.");
   }
 
+  // ---- Playing --------------------------------------------------------------------------------
+
+  /** Player choices are kept, and every player follows them at once. */
+  function setPlayer(patch) {
+    Object.assign(S.player, patch);
+    store.set({ player: S.player });
+    tile?.p.sync(); big?.sync();
+    if ("autoplay" in patch) big?.repeat(!S.player.autoplay);
+    if (patch.autoplay === false && tile && !tile.byHand) stopTile();
+    if (patch.autoplay) autoplay();
+    draw();
+  }
+  function stepSpeed(d) {
+    const all = UFPlayer.SPEEDS, n = all.indexOf(S.player.speed) + d;
+    if (all[n]) { setPlayer({ speed: all[n] }); toast(`Speed ${all[n]}×`); }
+  }
+  // Browsers hold sound back until the first press on a page. Any press counts.
+  const wakeSound = () => { tile?.p.touched(); big?.touched(); };
+  app.addEventListener("pointerdown", wakeSound, true);
+
+  // One tile plays at a time.
+  let tile = null, big = null;
+  const inView = new Set(), dwell = new Map(), clipOf = new WeakMap();
+  const eye = new IntersectionObserver((list) => {
+    for (const e of list) if (e.isIntersecting && e.intersectionRatio >= 0.6) inView.add(e.target); else inView.delete(e.target);
+    if (tile && !inView.has(tile.screen)) stopTile();
+    soon();
+  }, { threshold: [0, 0.6] });
+  let soonTimer;
+  const soon = () => { clearTimeout(soonTimer); soonTimer = setTimeout(autoplay, 220); };
+
+  function stopTile() {
+    if (!tile) return;
+    const t = tile;
+    tile = null;
+    t.p.end();
+    t.screen.classList.remove("playing");
+  }
+  function play(screen, byHand) {
+    const c = clipOf.get(screen), r = c.copies[0];
+    if (tile?.screen === screen) return;
+    if (!r.mp4.length) { if (byHand) open(postUrl(r), "_blank", "noopener"); return; }
+    stopTile();
+    const p = UFPlayer.create({
+      sources: r.mp4, poster: r.poster, prefs: S.player, set: setPlayer, small: true, loop: byHand || !S.player.autoplay,
+      onexpand: () => { const at = p.video.currentTime; stopTile(); setMode("watch", r, at); },
+      onplayed: () => markSeen(c.copies),
+      onhold: () => { if (tile) { tile.byHand = true; p.repeat(true); } },
+      onended: () => nextTile(screen),
+      onerror: () => { if (tile?.p !== p) return; stopTile(); c.broken = true; if (byHand) toast("X didn't send that video. The post may be gone."); },
+    });
+    screen.append(p.node);
+    screen.classList.add("playing");
+    tile = { screen, r, p, byHand };
+    p.play();
+  }
+  const order = () => [...inView].filter((n) => n.isConnected && !clipOf.get(n).broken && clipOf.get(n).copies[0].mp4.length).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+  function nextTile(screen) {
+    const all = order(), n = all[(all.indexOf(screen) + 1) % all.length];
+    if (!n || n === screen) return tile?.p.play();
+    play(n, false);
+  }
+  /** Starts the tile nearest the middle of the screen, unless one is already playing. */
+  function autoplay() {
+    if (!S.player.autoplay || !covering || S.mode === "watch" || tile || document.hidden || leaving) return;
+    const x = innerWidth / 2, y = innerHeight * 0.42;
+    let best = null, near = Infinity;
+    for (const n of order()) {
+      const b = n.getBoundingClientRect(), d = Math.hypot((b.left + b.width / 2 - x) * 0.4, b.top + b.height / 2 - y);
+      if (d < near) { near = d; best = n; }
+    }
+    if (best) play(best, false);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (tile && !tile.byHand) stopTile(); } else soon(); });
+  function watchDwell() {
+    if (!covering || document.hidden || S.mode === "watch" || S.mode === "saved") return;
+    for (const n of inView) {
+      const c = clipOf.get(n), id = c.copies[0].mediaId, t = (dwell.get(id) || 0) + 400;
+      dwell.set(id, t);
+      if (!S.showSeen) settled.add(id);
+      if (t >= 4000) markSeen(c.copies);
+    }
+  }
+
   // ---- Screen ---------------------------------------------------------------------------------
 
   const ui = {};
-  const MODES = [["hunt", "Hunt"], ["deck", "Deck"], ["watch", "Watch"], ["saved", "Saved"]];
+  const MODES = [["feed", "Feed"], ["hunt", "Hunt"], ["deck", "Deck"], ["watch", "Watch"], ["saved", "Saved"]];
+  /** The list on screen, or the one Watch was opened from. */
+  const here = () => (S.place === "feed" ? S.feed : S.topic || NONE);
   function build() {
     ui.input = el("input", { type: "text", "aria-label": "Topic", autocomplete: "off", spellcheck: false, maxLength: 200, oninput: () => { if (S.mode === "saved") { S.filter = ui.input.value; draw(); } } });
     ui.form = el("form", { className: "ask", onsubmit: (e) => { e.preventDefault(); if (S.mode !== "saved") hunt(ui.input.value); } }, icon("find"), ui.input);
     ui.slide = el("i");
     ui.seg = el("div", { className: "seg", role: "group", "aria-label": "Mode" }, ui.slide, MODES.map(([id, name]) => el("button", { type: "button", "data-mode": id, onclick: () => setMode(id) }, name)));
-    ui.sort = el("button", { type: "button", className: "key quiet", title: "Which posts X puts first", onclick: () => { S.sort = S.sort === "top" ? "latest" : "top"; store.set({ sort: S.sort }); const t = S.topic; if (S.mode === "hunt" && t && t.id !== FEED && !paused()) hunt(t.text, currentWords(t)); else draw(); } });
+    ui.sort = el("button", { type: "button", className: "key quiet", title: "Which posts X puts first", onclick: () => { S.sort = S.sort === "top" ? "latest" : "top"; store.set({ sort: S.sort }); const t = S.topic; if (S.mode === "hunt" && t && !paused()) hunt(t.text, currentWords(t)); else draw(); } });
+    ui.again = el("button", { type: "button", className: "key", title: "Refresh (R)", onclick: refreshHere }, icon("again"), "Refresh");
+    ui.auto = el("button", { type: "button", className: "key toggle", title: "Play videos as they come into view (A)", onclick: () => setPlayer({ autoplay: !S.player.autoplay }) }, icon("play"), "Autoplay");
+    ui.sound = el("button", { type: "button", className: "key toggle", title: "Sound on or off (M)", onclick: () => setPlayer({ muted: !S.player.muted }) });
+    ui.view = el("button", { type: "button", className: "key quiet", "aria-haspopup": "dialog", onclick: () => panel(ui.panel ? null : "view") }, icon("view"), "View");
     ui.sub = el("div", { className: "sub" });
     ui.note = el("div", { className: "note", role: "status", hidden: true });
     ui.body = el("main", { className: "body" });
     ui.grid = el("div", { className: "grid" });
     ui.end = el("div", { className: "end" });
     app.append(
-      el("div", { className: "bar" }, el("span", { className: "name" }, "Ultrafeed"), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, "Plain X")),
+      el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Your feed", onclick: () => setMode("feed") }, "Ultrafeed"), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, "Plain X")),
       ui.sub, ui.note, ui.body,
     );
-    app.addEventListener("wheel", (e) => { if (!e.composedPath().some((n) => n instanceof Element && n !== app && n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY))) e.preventDefault(); }, { passive: false });
+    app.addEventListener("pointerdown", (e) => { const p = e.composedPath(); if (ui.panel && !p.includes(ui.panel) && !p.includes(ui.view)) panel(null); });
+    let wheeled = 0;
+    app.addEventListener("wheel", (e) => {
+      if (e.composedPath().some((n) => n instanceof Element && n !== app && n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY))) return;
+      e.preventDefault();
+      // In Watch, one turn of the wheel is one video.
+      if (S.mode === "watch" && Math.abs(e.deltaY) > 20 && Date.now() - wheeled > 450) { wheeled = Date.now(); watchStep(e.deltaY > 0 ? 1 : -1); }
+    }, { passive: false });
   }
   const currentWords = (t) => t.queries.find((x) => x.q === T.queryOf(path()))?.text || t.queries[0].text;
 
-  function setMode(mode) {
-    if (mode === "watch") openWatch(0);
+  function setMode(mode, r, at) {
+    if (mode === S.mode && !r) return;
+    if (mode === "feed" && !T.isHome(path())) { if (paused()) return; S.mode = "feed"; return void store.set({ mode }).then(() => go("/home")); }
+    stopTile();
+    if (mode === "watch") openWatch(r, at);
+    else endWatch();
+    if (mode === "feed" || mode === "hunt") S.place = mode;
     S.mode = mode; S.filter = "";
     store.set({ mode });
-    ui.input.value = mode === "saved" ? "" : S.topic && S.topic.id !== FEED ? S.topic.text : "";
-    draw();
+    ui.input.value = mode !== "saved" && S.place === "hunt" && S.topic ? S.topic.text : "";
+    if (mode === "hunt" && !S.topic) ui.input.focus();
+    ui.body.scrollTop = 0;
+    draw(); look(); soon();
   }
   function setPlain(on) {
     S.plain = on;
     store.set({ plain: on });
     if (!on && !T.covers(path())) return location.assign("/home");
     place();
+  }
+  const choose = (k, v) => { S[k] = v; store.set({ [k]: v }); stopTile(); draw(); soon(); };
+
+  // The View sheet and the shortcuts. Each choice shows what's on now, and hidden people can be brought back here.
+  function panel(kind) {
+    ui.panel?.remove();
+    ui.panel = null;
+    if (!kind) return;
+    const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
+    const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 5", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", "Plain X"]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+      : [
+        pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look })),
+        pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
+        pick("Tile size", SIZES, S.size, (v) => choose("size", v)),
+        pick("Videos you've seen", [[false, "Hide"], [true, "Show"]], S.showSeen, (v) => { S.showSeen = v; draw(); soon(); }),
+        people.length || videos ? el("div", { className: "field" }, el("span", {}, "Hidden"), el("div", { className: "picks" },
+          people.map((id) => el("button", { type: "button", className: "key small", title: "Bring back", onclick: () => { delete S.hidden.people[id]; ask("hide", { what: "people", id, on: false }); draw(); panel("view"); } }, "@" + id, icon("x"))),
+          videos ? el("button", { type: "button", className: "key small", onclick: () => { for (const id of Object.keys(S.hidden.videos)) { delete S.hidden.videos[id]; ask("hide", { what: "videos", id, on: false }); } draw(); panel("view"); } }, `Bring back ${plural(videos, "video")}`) : null)) : null,
+        el("div", { className: "field last" }, el("button", { type: "button", className: "key small", onclick: () => panel("keys") }, "Shortcuts"), el("button", { type: "button", className: "key small", disabled: !Object.keys(S.seen).length, onclick: forget }, "Forget what I've seen")),
+      ];
+    ui.panel = el("div", { className: "panel", role: "dialog", "aria-label": kind === "keys" ? "Shortcuts" : "View" }, rows);
+    app.append(ui.panel);
+  }
+  async function forget() {
+    const kept = S.seen;
+    S.seen = {}; before = M.seenIndex({}); pend.clear(); dwell.clear();
+    await ask("forget");
+    panel(null); draw(); soon();
+    toast("Forgotten. Every video can show again.", "Undo", async () => {
+      S.seen = kept; before = M.seenIndex(kept);
+      await ask("seen", { items: Object.entries(kept).map(([id, x]) => [id, x[1], x[2]]) });
+      draw();
+    });
   }
 
   const clips = new Map();
@@ -284,20 +511,34 @@
     let c = clips.get(id);
     if (!c) {
       const screen = el("div", { className: "screen" });
-      const go = el("button", { className: "go", type: "button", "aria-label": `Play video${r.handle ? " from @" + r.handle : ""}` }, el("span", {}, icon("play")));
-      go.addEventListener("click", () => play(screen, r));
+      const start = el("button", { className: "go", type: "button", "aria-label": `Play video${r.handle ? " from @" + r.handle : ""}` }, el("span", {}, icon("play")));
+      start.addEventListener("click", () => play(screen, true));
+      let hover;
+      screen.addEventListener("pointerenter", () => { if (S.player.autoplay) hover = setTimeout(() => { if (!tile?.byHand) play(screen, false); }, 260); });
+      screen.addEventListener("pointerleave", () => clearTimeout(hover));
       if (r.poster) screen.append(el("img", { src: r.poster + "?name=small", alt: "", loading: "lazy" }));
-      screen.append(go, el("div", { className: "who" }, el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : "Open post")));
+      screen.append(start);
       if (r.ms) screen.append(el("span", { className: "tag" }, clock(r.ms)));
-      c = { node: el("article", { className: "clip" }, screen, el("div", { className: "foot" }), el("ul", { className: "others", hidden: true })), open: false, sig: "" };
+      const key = (name, label, fn) => el("button", { type: "button", className: "key round small", title: label, "aria-label": label, onclick: fn }, icon(name));
+      screen.append(el("div", { className: "who" }, el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : "Open post"),
+        scope === "saved" ? null : key("dots", "Hide", () => { c.menu.hidden = !c.menu.hidden; })));
+      const menu = el("div", { className: "menu", hidden: true }, el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "videos"); } }, "Hide this video"), r.handle ? el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "people"); } }, "Hide @" + r.handle) : null);
+      screen.append(menu);
+      const node = el("article", { className: "clip", onpointerleave: () => { menu.hidden = true; } }, screen, el("div", { className: "foot" }), el("ul", { className: "others", hidden: true }));
+      c = { node, menu, open: false, sig: "" };
       clips.set(id, c);
+      clipOf.set(screen, c);
+      eye.observe(screen);
     }
-    const sig = JSON.stringify([copies.map((x) => [x.key, S.saved[x.mediaId]?.state]), c.open]);
+    c.copies = copies;
+    const seen = scope !== "saved" && S.showSeen && copies.some(old);
+    const sig = JSON.stringify([copies.map((x) => [x.key, S.saved[x.mediaId]?.state]), c.open, seen]);
     if (sig !== c.sig) {
       c.sig = sig;
       const [, foot, others] = c.node.children;
       foot.replaceChildren(
         copies.length > 1 ? el("button", { className: "link grow", type: "button", "aria-expanded": String(c.open), onclick: () => { c.open = !c.open; draw(); } }, `${copies.length} copies · best one shown`) : el("span", { className: "grow" }),
+        ...(seen ? [el("span", { className: "dim" }, "Seen")] : []),
         saveKey(copies),
       );
       others.hidden = !c.open;
@@ -306,26 +547,15 @@
     return c.node;
   }
   const postUrl = (r) => `https://x.com/${r.handle || "i"}/status/${r.id}`;
-  function play(screen, r) {
-    for (const v of shade.querySelectorAll("video")) v.pause();
-    if (!r.mp4.length) return open(postUrl(r), "_blank", "noopener");
-    const v = el("video", { src: r.mp4[0].url, controls: true, playsInline: true, loop: true, autoplay: true, poster: r.poster });
-    v.addEventListener("error", () => { v.remove(); screen.classList.remove("playing"); toast("X didn't send that video. The post may be gone."); });
-    screen.append(v);
-    screen.classList.add("playing");
-    v.focus();
-  }
 
-  let grouped = { sig: "", out: [] };
+  const grouped = new Map();
   function groupsOf(t) {
-    const sig = t.id + "|" + t.items.map((r) => r.key + (S.prints[r.mediaId] ? (S.prints[r.mediaId].frames ? 2 : 1) : 0)).join();
-    if (t === (S.topic || S.feed)) {
-      if (grouped.sig !== sig) grouped = { sig, out: M.group(t.items, S.prints, t.text) };
-      return grouped.out;
-    }
-    return M.group(t.items, S.prints, t.text);
+    const sig = t.items.map((r) => r.key + (S.prints[r.mediaId] ? (S.prints[r.mediaId].frames ? 2 : 1) : 0)).join();
+    let g = grouped.get(t.id);
+    if (g?.sig !== sig) grouped.set(t.id, (g = { sig, out: M.group(t.items, S.prints, t.text) }));
+    return g.out;
   }
-  const flat = (t) => groupsOf(t).flatMap((m) => m.copies);
+  const flat = (t) => shown(t).moments.flatMap((m) => m.copies);
 
   let queued = false;
   function draw() {
@@ -334,17 +564,24 @@
     requestAnimationFrame(() => { queued = false; if (covering) paint(); });
   }
   function paint() {
-    const t = S.topic || S.feed;
+    const t = here();
     for (const b of ui.seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode));
     const on = ui.seg.querySelector(`[data-mode=${S.mode}]`);
     ui.slide.style.cssText = `width:${on.offsetWidth}px;transform:translateX(${on.offsetLeft}px)`;
     ui.input.placeholder = S.mode === "saved" ? "Search saved videos" : "Topic or @name";
     ui.sort.textContent = S.sort === "top" ? "Top first" : "Newest first";
-    ui.sort.hidden = S.mode === "saved" || S.mode === "watch";
+    ui.sort.hidden = S.mode !== "hunt";
+    ui.again.disabled = paused() || leaving || S.mode === "saved";
+    ui.auto.setAttribute("aria-pressed", String(S.player.autoplay));
+    ui.sound.setAttribute("aria-pressed", String(!S.player.muted));
+    if (ui.sound.dataset.on !== String(S.player.muted)) { ui.sound.dataset.on = String(S.player.muted); ui.sound.replaceChildren(icon(S.player.muted ? "mute" : "sound"), S.player.muted ? "Muted" : "Sound"); }
+    app.dataset.size = S.size;
     ui.body.className = "body is-" + S.mode;
+    const list = S.mode === "feed" || S.mode === "hunt" ? shown(t) : null;
     paintNote();
-    paintSub(t);
-    ({ hunt: paintHunt, deck: paintDeck, watch: paintWatch, saved: paintSaved })[S.mode](t);
+    paintSub(t, list);
+    ({ feed: paintList, hunt: paintList, deck: paintDeck, watch: paintWatch, saved: paintSaved })[S.mode](t, list);
+    if (tile && !tile.screen.isConnected) stopTile();
   }
   function paintNote() {
     let kids = null;
@@ -356,31 +593,48 @@
     ui.note.hidden = !kids;
     ui.note.replaceChildren(...(kids || []));
   }
-  function paintSub(t) {
+  function paintSub(t, list) {
     const kids = [];
-    if (S.mode === "hunt" && t.id !== FEED) {
-      const tries = M.alsoTry(t.items, t.text, t.queries.map((x) => x.text));
-      if (tries.length) kids.push(el("span", { className: "label" }, "Also try"), ...tries.map((w) => el("button", { className: "key small", disabled: paused(), onclick: () => hunt(t.text, w) }, w)));
+    if (list && t.items.length) {
+      if (list.count) kids.push(el("span", { className: "label" }, plural(list.count, "video")));
+      if (list.seen) kids.push(el("button", { type: "button", className: "key small", "aria-pressed": String(S.showSeen), onclick: () => { S.showSeen = !S.showSeen; draw(); soon(); } }, S.showSeen ? `Hide ${list.seen} seen` : `Show ${list.seen} seen`));
+      if (S.length !== "any") kids.push(el("button", { type: "button", className: "key small", title: "Show every length", onclick: () => choose("length", "any") }, LENGTHS.find(([id]) => id === S.length)[1], icon("x")));
+      if (S.mode === "hunt") {
+        const tries = M.alsoTry(t.items, t.text, t.queries.map((x) => x.text));
+        if (tries.length) kids.push(el("span", { className: "label" }, "Also try"), ...tries.map((w) => el("button", { className: "key small", disabled: paused(), onclick: () => hunt(t.text, w) }, w)));
+      }
+      if (S.comparing) kids.push(el("span", { className: "label" }, "Comparing clips"));
     }
-    if (S.comparing) kids.push(el("span", { className: "label" }, "Comparing clips"));
     const sig = kids.map((k) => k.textContent + k.disabled).join("|") + S.mode;
     if (ui.sub.dataset.sig === sig) return;
     ui.sub.dataset.sig = sig;
-    ui.sub.hidden = S.mode !== "hunt" || !kids.length;
+    ui.sub.hidden = !kids.length;
     ui.sub.replaceChildren(...kids);
   }
   function empty(title, line, ...row) {
     return el("div", { className: "empty" }, el("h1", {}, title), el("p", {}, line), row.length ? el("div", { className: "row" }, row) : null);
   }
-  function paintHunt(t) {
+  const moreKey = () => el("button", { className: "key", disabled: paused() || S.loading, onclick: more }, S.loading ? el("span", { className: "spin" }) : null, "More");
+  function paintList(t, list) {
     const live = t.id === FEED ? T.isHome(path()) : t.queries.some((x) => x.q === T.queryOf(path()));
+    if (t === NONE) {
+      const past = S.topics.slice(0, 10);
+      return arrange(ui.body, [empty("What do you want to watch?", past.length ? "Type a topic above, or go back to one." : "Type a topic above. Every video shows once, with its copies tucked behind it.",
+        ...past.map((x) => el("button", { type: "button", className: "key small", onclick: () => { S.topic = x; ui.input.value = x.text; draw(); look(); soon(); } }, x.text)))]);
+    }
     if (!t.items.length) {
       const wait = live && !S.answered && !S.unread;
       return arrange(ui.body, [wait ? empty("Finding videos", t.id === FEED ? "Reading your feed." : `Looking for ${t.text}.`)
-        : t.id === FEED ? empty("What do you want to watch?", "Type a topic above. Every video shows once, with its copies tucked behind it.")
+        : t.id === FEED ? empty("No videos in this part of your feed", "More reads the next part. Refresh starts over.", live ? moreKey() : null)
           : empty("No videos for that yet", "Try fewer words, or switch between Top first and Newest first.")]);
     }
-    arrange(ui.grid, groupsOf(t).map((m) => {
+    if (!list.count) {
+      const only = list.seen && !list.other;
+      return arrange(ui.body, [only ? empty(list.seen === 1 ? "You've seen the only one here" : `You've seen all ${list.seen} of these`, live ? "More gets the next batch. Refresh starts over." : "Refresh looks for new ones.",
+        live ? moreKey() : null, el("button", { className: "key quiet", onclick: () => { S.showSeen = true; draw(); soon(); } }, "Show them again"))
+        : empty("Nothing here fits", "A length you picked, or people you hid, leave nothing to show.", el("button", { className: "key", onclick: () => choose("length", "any") }, "Any length"), live ? moreKey() : null)]);
+    }
+    arrange(ui.grid, list.moments.map((m) => {
       if (m.copies.length === 1) return clip(m.copies[0]);
       const id = "moment:" + m.copies[0][0].key;
       let c = clips.get(id);
@@ -389,8 +643,8 @@
       arrange(c.grid, m.copies.map((x) => clip(x)));
       return c.node;
     }));
-    ui.end.replaceChildren(...(live ? [el("button", { className: "key", disabled: paused() || S.loading, onclick: more }, S.loading ? el("span", { className: "spin" }) : null, "More"), S.dry ? el("span", { className: "dim" }, "X has nothing more for this.") : null].filter(Boolean)
-      : t.id === FEED ? [] : [el("button", { className: "key", disabled: paused(), onclick: () => refresh(t) }, icon("again"), "Search again")]));
+    ui.end.replaceChildren(...(live ? [moreKey(), S.dry ? el("span", { className: "dim" }, "X has nothing more for this.") : null].filter(Boolean)
+      : [el("button", { className: "key", disabled: paused(), onclick: () => refresh(t) }, icon("again"), t.id === FEED ? "Refresh" : "Search again")]));
     arrange(ui.body, [ui.grid, ui.end]);
   }
 
@@ -403,14 +657,17 @@
       if (!c) {
         const when = el("small"), box = el("div", { className: "list" });
         const again = el("button", { className: "key round quiet", title: "Refresh", "aria-label": `Refresh ${t.text}`, onclick: () => refresh(c.t) }, icon("again"));
-        const name = el("button", { className: "link", type: "button", onclick: () => { S.topic = c.t.id === FEED ? null : c.t; setMode("hunt"); } }, el("h2", {}, t.text));
+        const name = el("button", { className: "link", type: "button", onclick: () => { if (c.t.id === FEED) return setMode("feed"); S.topic = c.t; setMode("hunt"); } }, el("h2", {}, t.text));
         cols.set(t.id, (c = { when, box, again, node: el("section", { className: "col", "aria-label": t.text }, el("header", {}, el("div", {}, name, el("br"), when), again, t.id === FEED ? null : el("button", { className: "key round quiet", title: "Remove", "aria-label": `Remove ${t.text}`, onclick: () => remove(c.t) }, icon("x"))), box) }));
       }
       c.t = t;
-      c.when.textContent = t.at ? `Checked ${ago(t.at)}` : "Not checked yet";
+      const got = shown(t);
+      c.when.textContent = (t.at ? `Checked ${ago(t.at)}` : "Not checked yet") + (got.seen && !S.showSeen ? ` · ${got.seen} seen` : "");
       c.again.disabled = paused();
-      const sets = flat(t).slice(0, 40);
-      arrange(c.box, sets.length ? sets.map((x) => clip(x, t.id)) : [c.none ||= el("span", { className: "dim" }, "Refresh to fill this column.")]);
+      const sets = got.moments.flatMap((m) => m.copies).slice(0, 40);
+      c.none ||= el("span", { className: "dim" });
+      c.none.textContent = got.seen ? "You've seen everything here. Refresh for more." : "Refresh to fill this column.";
+      arrange(c.box, sets.length ? sets.map((x) => clip(x, t.id)) : [c.none]);
       return c.node;
     }));
     arrange(ui.body, [ui.deck]);
@@ -423,33 +680,60 @@
     draw();
   }
 
-  function openWatch(at) {
-    S.watchList = (S.mode === "saved" ? Object.values(S.saved).sort((a, b) => b.at - a.at).map((s) => s.record) : flat(S.topic || S.feed).map((c) => c[0])).filter((r) => r.mp4.length);
-    S.watchAt = at;
-    ui.watchKey = "";
+  /** Watch plays what's on screen now, from the given video, or from the top. */
+  function openWatch(r, at = 0) {
+    const from = S.mode === "watch" ? S.watchFrom : S.mode === "saved" ? "saved" : "list";
+    S.watchFrom = from;
+    S.watchList = (from === "saved" ? Object.values(S.saved).filter((s) => s.state !== "failed").sort((a, b) => b.at - a.at).map((s) => s.record) : flat(here()).map((c) => c[0])).filter((x) => x.mp4.length);
+    if (r && !S.watchList.some((x) => x.key === r.key)) S.watchList.unshift(r);
+    S.watchAt = r ? S.watchList.findIndex((x) => x.key === r.key) : 0;
+    S.watchTime = at;
   }
+  function endWatch() { big?.end(); big = null; ui.watchFor = ""; S.watchList = []; }
   function watchStep(d) {
     const n = S.watchAt + d;
-    if (n < 0 || n >= S.watchList.length) return;
-    S.watchAt = n;
+    if (n < 0) return;
+    if (n >= S.watchList.length) return toast("That was the last one.", S.watchFrom === "saved" ? "" : "Refresh", refreshHere);
+    S.watchAt = n; S.watchTime = 0;
     draw();
   }
   function paintWatch() {
-    if (!S.watchList.length) openWatch(0);
+    if (!S.watchList.length) openWatch();
     const r = S.watchList[S.watchAt];
-    if (!r) return arrange(ui.body, [el("div", { className: "watch" }, empty("Nothing to watch yet", "Hunt a topic first. Its videos play here one at a time."))]);
-    const key = r.key + S.saved[r.mediaId]?.state;
-    if (ui.watchKey === key && ui.watch?.isConnected) return;
-    if (!ui.watch || ui.watchFor !== r.key || !ui.watch.isConnected) {
+    if (!r) { big?.end(); big = null; ui.watchFor = ""; return arrange(ui.body, [el("div", { className: "watch" }, empty("Nothing to watch yet", "Hunt a topic or refresh your feed first. Videos play here one at a time."))]); }
+    if (ui.watchFor !== r.key || !big?.node.isConnected) {
+      const full = !!shade.fullscreenElement;
+      const old = big;
       ui.watchFor = r.key;
+      ui.watchSave = el("span", { className: "slot" });
+      ui.watchSig = "";
       ui.watchInfo = el("div", { className: "info" });
-      const v = el("video", { src: r.mp4[0].url, controls: true, autoplay: true, loop: true, playsInline: true, poster: r.poster });
-      ui.watch = el("div", { className: "watch" }, v, ui.watchInfo,
-        el("nav", { "aria-label": "Videos" }, el("button", { className: "key round", "aria-label": "Previous video", disabled: S.watchAt === 0, onclick: () => watchStep(-1) }, icon("up")), el("button", { className: "key round", "aria-label": "Next video", disabled: S.watchAt === S.watchList.length - 1, onclick: () => watchStep(1) }, icon("down"))));
+      const p = (big = UFPlayer.create({
+        sources: r.mp4, poster: r.poster, prefs: S.player, set: setPlayer, slot: ui.watchSave, at: S.watchTime, loop: !S.player.autoplay,
+        onprev: () => watchStep(-1), onnext: () => watchStep(1), onplayed: () => markSeen([r]),
+        onended: () => { if (S.player.autoplay) watchStep(1); },
+        onerror: () => { if (big === p) toast("X didn't send that video. The post may be gone."); },
+      }));
+      p.node.querySelector(".pl-view").append(ui.watchInfo);
+      ui.watch ||= el("div", { className: "watch" });
+      // Full screen belongs to the frame around the player, so it survives moving to the next video.
+      p.full = () => (shade.fullscreenElement ? document.exitFullscreen() : ui.watch.requestFullscreen().catch(() => {}));
+      p.node.querySelector('[aria-label="Full screen"]').replaceWith(el("button", { type: "button", className: "pk", title: "Full screen (F)", "aria-label": "Full screen", onclick: p.full }, icon("full")));
+      p.node.querySelector(".hit").addEventListener("dblclick", (e) => { e.stopImmediatePropagation(); p.full(); }, true);
+      arrange(ui.watch, [p.node]);
       arrange(ui.body, [ui.watch]);
+      old?.end();
+      p.play();
+      // The next one is fetched early, so it starts at once.
+      const next = S.watchList[S.watchAt + 1];
+      ui.ahead = next ? el("video", { preload: "auto", muted: true, src: next.mp4[0].url }) : null;
+      if (!full) p.wake();
     }
-    ui.watchKey = key;
-    ui.watchInfo.replaceChildren(el("span", {}, `${S.watchAt + 1} of ${S.watchList.length}`), el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : "Open post"), saveKey([r]));
+    const sig = `${S.watchAt}/${S.watchList.length}/${S.saved[r.mediaId]?.state}`;
+    if (ui.watchSig === sig) return;
+    ui.watchSig = sig;
+    ui.watchSave.replaceChildren(saveKey([r]));
+    ui.watchInfo.replaceChildren(el("span", {}, `${S.watchAt + 1} of ${S.watchList.length}`), el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : "Open post"));
   }
 
   function paintSaved() {
@@ -488,7 +772,7 @@
   function place() {
     const p = path();
     if (p !== last) {
-      last = p; arrived = Date.now(); S.answered = false; S.unread = false; S.dry = false;
+      last = p; arrived = Date.now(); before = M.seenIndex(S.seen); dwell.clear(); settled.clear(); S.showSeen = false; S.answered = false; S.unread = false; S.dry = false;
       const q = T.queryOf(p);
       if (q) {
         let t = S.topics.find((x) => x.queries.some((y) => y.q === q));
@@ -496,7 +780,8 @@
         if (!t && !S.plain) { t = { id: crypto.randomUUID(), text: T.clean(q.replace(/\s*filter:native_video/g, "")) || q, queries: [{ q, text: q }], items: [], at: Date.now() }; S.topics.unshift(t); changeTopics((all) => { if (!all.some((x) => x.id === t.id)) all.unshift(t); }); }
         S.topic = t || null;
       } else S.topic = null;
-      if (S.mode === "watch" || S.mode === "saved") S.mode = "hunt";
+      S.place = q ? "hunt" : "feed";
+      if (S.mode !== "deck") S.mode = S.place;
       ui.input.value = S.topic ? S.topic.text : "";
     }
     const on = !S.plain && T.covers(p);
@@ -505,8 +790,8 @@
   }
 
   async function start() {
-    const got = await store.get(["mode", "plain", "sort", "closer", "pauseUntil", "topics", "feed", "prints", "saved"]);
-    for (const k of Object.keys(got)) S[k] = got[k];
+    const got = await store.get(["mode", "plain", "sort", "closer", "pauseUntil", "topics", "feed", "prints", "saved", "seen", "hidden", "length", "size", "player"]);
+    for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player } : got[k];
     build();
     ready = true;
     // The feed column shows what's in the feed now, not last week's.
@@ -515,6 +800,7 @@
     for (const m of waiting.splice(0)) hear(m);
     setInterval(() => {
       if (path() !== last) place();
+      watchDwell();
       if (covering && !S.answered && !S.unread && Date.now() - arrived > 15000) { S.unread = true; draw(); }
       if (S.pauseUntil && !paused()) { S.pauseUntil = 0; draw(); }
     }, 400);
@@ -524,6 +810,8 @@
   chrome.storage.onChanged.addListener((c, area) => {
     if (area !== "local") return;
     if (c.saved) S.saved = c.saved.newValue || {};
+    if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};
+    if (c.hidden) S.hidden = c.hidden.newValue || { videos: {}, people: {} };
     if (c.pauseUntil) S.pauseUntil = c.pauseUntil.newValue || 0;
     if (c.topics && !leaving) adopt(c.topics.newValue || []);
     draw();

@@ -85,7 +85,22 @@ chrome.downloads.onChanged.addListener(async (d) => {
   } else if (d.state?.current === "interrupted") settle(d.id, "failed");
 });
 
+/** Keeps what was seen, newest 8,000. */
+const seen = (items) => change("seen", {}, (all) => {
+  for (const [id, cover, ms] of items) all[id] = [Date.now(), cover, ms];
+  const ids = Object.keys(all);
+  if (ids.length > 8500) for (const id of ids.sort((a, b) => all[a][0] - all[b][0]).slice(0, ids.length - 8000)) delete all[id];
+});
+/** Hides or brings back one video or one person. */
+const hide = ({ what, id, on }) => change("hidden", { videos: {}, people: {} }, (all) => {
+  if (what !== "videos" && what !== "people") return;
+  if (on) all[what][id] = Date.now(); else delete all[what][id];
+});
+
 const jobs = {
+  seen: (m) => seen(m.items),
+  forget: () => change("seen", {}, (all) => { for (const k of Object.keys(all)) delete all[k]; }),
+  hide,
   covers: (m) => covers(m.items),
   frames: (m) => frames(m.items),
   save: (m) => save(m.record),

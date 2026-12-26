@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultrafeed player looks</title>
+<meta name="claude:search" content="Four working video player designs to compare: Dock, Hairline, Rail and Deck bar. Press a look to try it on a large player with play, sound, speed, repeat and full screen. Matte black and white interface. Also a player UI mockup, player skins, video controls comparison.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#09090b);--fg:light-dark(#18181b,#fafafa);--dim:light-dark(#5b5b64,#a1a1aa);--card:light-dark(#fff,#111113);--key2:light-dark(#f1f1f3,#232328);--line:light-dark(rgb(0 0 0/.12),rgb(255 255 255/.11));--line2:light-dark(rgb(0 0 0/.24),rgb(255 255 255/.24))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 16px/1.5 "Arial Rounded MT Bold","Segoe UI Variable",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(16px,3vw) 40px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.05;font-weight:600;margin:0 0 18px}
+#stage{position:relative;height:clamp(430px,54vw,640px);border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#say{margin:14px 0 22px;color:var(--dim);max-width:68ch;min-height:3em}
+#say b{color:var(--fg);font-weight:600}
+#looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.look{border:0;background:none;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer}
+.look span{display:block;margin-top:8px;font-weight:600}
+.look small{font-size:13px;font-weight:500;color:var(--dim)}
+.shot{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line2)}
+.look[aria-pressed=true] .shot{box-shadow:0 0 0 3px var(--fg)}
+.look:focus-visible{outline:2px solid var(--fg);outline-offset:5px;border-radius:10px}
+.mini{position:absolute;left:0;top:0;width:760px;height:475px;transform-origin:0 0;pointer-events:none}
+.mp4{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line2);background:none;color:inherit;font-family:inherit;font-size:12px;font-weight:600;line-height:1}
+.mp4 svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pl[data-look=rail] .mp4{width:44px;height:44px;border-radius:22px;padding:0;justify-content:center;font-size:0;gap:0;background:#141417;border-color:rgb(255 255 255/.16)}
+.pl:not([data-look=bar]) .mp4{border-color:rgb(255 255 255/.24)}
+@media(max-width:760px){#looks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<h1>Pick a player look</h1>
+<div id="stage"></div>
+<p id="say" aria-live="polite"></p>
+<div id="looks" role="group" aria-label="Player looks"></div>
+</main>
+<script src="ui.js"></script>
+<script src="player.js"></script>
+<script>
+{
+const { el, icon } = UFUi;
+document.head.append(el("style", {}, UFPlayer.css));
+const TEXT = {
+  dock: ["Floats at the bottom, then slips away", "One pill holds everything. It leaves when your mouse rests, so the picture is clear while you watch."],
+  line: ["Almost nothing on the picture", "Only a thin progress line stays along the bottom edge. The keys show when you move the mouse."],
+  rail: ["Big keys down the right side", "Previous, play, next and the rest stack in one column, close to where your mouse already is for moving between videos."],
+  bar: ["Never covers the video", "The keys sit under the picture and stay put. The picture is a little smaller."],
+};
+const CLIPS = ["dusk", "day", "night"].map((n) => ({ url: n + ".mp4", w: 960, h: 540 }));
+const mp4 = () => el("span", { className: "mp4", title: "Saves the file in Ultrafeed" }, icon("save"), "MP4");
+const prefs = { muted: true, volume: 0.7, speed: 1, look: "dock" };
+let n = 0, big;
+const stage = document.getElementById("stage"), say = document.getElementById("say");
+const set = (p) => { Object.assign(prefs, p); big.sync(); mark(); };
+function load(d) {
+  n = (n + d + CLIPS.length) % CLIPS.length;
+  big?.end();
+  big = UFPlayer.create({ sources: [CLIPS[n]], prefs, set, slot: mp4(), onprev: () => load(-1), onnext: () => load(1) });
+  stage.replaceChildren(big.node);
+  if (d || !matchMedia("(prefers-reduced-motion:reduce)").matches) big.play();
+}
+const minis = [];
+document.getElementById("looks").append(...UFPlayer.LOOKS.map(([look, name]) => {
+  const p = UFPlayer.create({ sources: [CLIPS[0]], prefs: { ...prefs, look }, set() {}, slot: mp4(), at: 5, onprev() {}, onnext() {} });
+  p.node.inert = true;
+  const mini = el("div", { className: "mini" }, p.node), shot = el("div", { className: "shot" }, mini);
+  minis.push([shot, mini]);
+  return el("button", { type: "button", className: "look", id: "look-" + look, onclick: () => { set({ look }); big.wake(); } }, shot, el("span", {}, name), el("small", {}, TEXT[look][0]));
+}));
+const fit = new ResizeObserver(() => { for (const [s, m] of minis) m.style.transform = `scale(${s.clientWidth / 760})`; });
+for (const [s] of minis) fit.observe(s);
+function mark() {
+  for (const [look] of UFPlayer.LOOKS) document.getElementById("look-" + look).setAttribute("aria-pressed", look === prefs.look);
+  const name = UFPlayer.LOOKS.find(([l]) => l === prefs.look)[1];
+  say.replaceChildren(el("b", {}, name + ". "), TEXT[prefs.look][1]);
+}
+load(0); mark();
+}
+</script>
+</body>
+</html>

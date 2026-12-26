@@ -13,11 +13,17 @@ If the browser asks where to save every file, turn that off in its download sett
 
 ## Use it
 
+- **Feed:** the videos in your home feed. Refresh loads it again.
 - **Hunt:** a topic, or `@name` for one person's videos. X's own search words work too.
-- **Deck:** your feed and your topics side by side. Refresh opens that search again.
-- **Watch:** one video at a time. Arrow keys move, Space pauses, S saves, Esc leaves.
+- **Deck:** your feed and your topics side by side, each with its own refresh.
+- **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything you kept, searchable.
+- **View:** the player's look, video length, tile size, and what you've hidden.
 - **Plain X:** the normal site. `Alt+U` or the toolbar button switches either way.
+
+A video you've seen (2 seconds played, or 4 on screen) is left out after the next refresh. "Show seen" brings them back.
+
+Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `H` hide. `?` lists them all.
 
 ## What it will and won't do
 
@@ -25,7 +31,8 @@ If the browser asks where to save every file, turn that off in its download sett
 - It reads what X already sent the page. It doesn't call X's private endpoints or copy your sign-in.
 - To compare clips it fetches their covers, and the smallest file of up to 12 look-alikes per pass, from X's media servers.
 - When X says slow down, it stops until the time X gives.
-- Topics, saved videos and fingerprints stay in this browser. There is no server and no telemetry.
+- Autoplay loads the video on screen from X's media server, as X does. Watch also loads the next one early.
+- Topics, saved and seen videos and fingerprints stay in this browser. There is no server and no telemetry.
 - X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. The risk is lower this way, not zero.
 
 ## How it's built

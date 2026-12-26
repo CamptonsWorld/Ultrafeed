@@ -231,7 +231,29 @@
     return out;
   }
 
-  const api = { fingerprint, distance, sameFootage, group, doubtful, alsoTry, words };
+  // ---- Seen before ----------------------------------------------------------------------------
+
+  /** seen: { [mediaId]: [when, cover, ms] }. Sorted by length, so a re-upload is found without checking every one. */
+  function seenIndex(seen) {
+    const byLength = new Map();
+    for (const [, cover, ms] of Object.values(seen)) {
+      if (!cover || !ms) continue;
+      const k = Math.floor(ms / 600);
+      if (!byLength.has(k)) byLength.set(k, []);
+      byLength.get(k).push([cover, ms]);
+    }
+    return { ids: new Set(Object.keys(seen)), byLength };
+  }
+  /** True for a video that was seen, or a re-upload with the same cover and the same length. */
+  function wasSeen(r, prints, index) {
+    if (index.ids.has(r.mediaId)) return true;
+    const cover = prints[r.mediaId]?.cover;
+    if (!cover || !r.ms) return false;
+    const k = Math.floor(r.ms / 600);
+    return [k - 1, k, k + 1].some((n) => (index.byLength.get(n) || []).some(([c, ms]) => Math.abs(ms - r.ms) <= 600 && distance(c, cover) <= 6));
+  }
+
+  const api = { seenIndex, wasSeen, fingerprint, distance, sameFootage, group, doubtful, alsoTry, words };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.UFMatch = api;
 })();

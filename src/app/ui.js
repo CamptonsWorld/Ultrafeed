@@ -5,6 +5,9 @@
     find: "M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", save: "M12 4v11M7 10.5l5 5 5-5M5 20h14", play: "M7 4.5v15l12-7.5z",
     x: "M18 6 6 18M6 6l12 12", again: "M20 11a8 8 0 1 0-2 6.2M20 5v6h-6", check: "M5 12.5l4.5 4.5L19 7.5", folder: "M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
     up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6",
+    pause: "M8 5v14M16 5v14", sound: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11", mute: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5",
+    full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", grow: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7", pip: "M21 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5M13 14h8v6h-8z",
+    loop: "M17 2.5l3.5 3.5L17 9.5M3.5 11V9a3 3 0 0 1 3-3h14M7 21.5 3.5 18 7 14.5M20.5 13v2a3 3 0 0 1-3 3h-14", dots: "M5 12h.01M12 12h.01M19 12h.01", view: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
   };
   function icon(name) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");

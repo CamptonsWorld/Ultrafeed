@@ -89,3 +89,12 @@ test("topics turn into searches and file names stay safe", () => {
   assert.equal(T.fileName({ handle: "../a", id: "12", at: 0 || 1.7e12 }), "Ultrafeed/a_2023-11-14_12.mp4");
   assert.ok(T.covers("/home") && T.covers("/search?q=a") && !T.covers("/i/flow/login") && !T.covers("/messages") && !T.covers("/nasa/status/1"));
 });
+test("remembers what was seen, and knows a re-upload by its cover and length", () => {
+  const seen = M.seenIndex({ a: [1, "ffff0000ffff0000", 12000] });
+  const prints = { b: { cover: "ffff0000ffff0001" }, c: { cover: "ffff0000ffff0001" }, d: { cover: "00000000ffffffff" } };
+  assert.ok(M.wasSeen({ mediaId: "a", ms: 12000 }, {}, seen));
+  assert.ok(M.wasSeen({ mediaId: "b", ms: 12590 }, prints, seen));
+  assert.ok(!M.wasSeen({ mediaId: "c", ms: 14000 }, prints, seen));
+  assert.ok(!M.wasSeen({ mediaId: "d", ms: 12000 }, prints, seen));
+  assert.ok(!M.wasSeen({ mediaId: "e", ms: 12000 }, prints, seen));
+});
