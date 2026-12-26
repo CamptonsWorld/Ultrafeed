@@ -16,7 +16,7 @@
     topics: [], feed: { id: FEED, text: "From your feed", items: [], at: 0 },
     prints: {}, saved: {}, topic: null,
     seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m",
-    player: { muted: true, volume: 0.8, speed: 1, look: "dock", autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
+    player: { muted: true, volume: 0.8, speed: 1, look: "line", autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
   };
   const path = () => location.pathname + location.search;
@@ -479,7 +479,7 @@
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
     const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 5", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", "Plain X"]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
-        pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look })),
+        pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
         pick("Tile size", SIZES, S.size, (v) => choose("size", v)),
         pick("Videos you've seen", [[false, "Hide"], [true, "Show"]], S.showSeen, (v) => { S.showSeen = v; draw(); soon(); }),
@@ -791,7 +791,7 @@
 
   async function start() {
     const got = await store.get(["mode", "plain", "sort", "closer", "pauseUntil", "topics", "feed", "prints", "saved", "seen", "hidden", "length", "size", "player"]);
-    for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player } : got[k];
+    for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player, look: got.player.picked ? got.player.look : S.player.look } : got[k];
     build();
     ready = true;
     // The feed column shows what's in the feed now, not last week's.

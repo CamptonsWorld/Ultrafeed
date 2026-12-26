@@ -103,6 +103,7 @@ await step("Watch, Deck and Saved all draw", async () => {
   await page.getByText("1 of 5").waitFor();
   await page.keyboard.press("ArrowDown");
   await page.getByText("2 of 5").waitFor();
+  assert.equal(await page.evaluate(() => document.querySelector("ultra-feed").shadowRoot.querySelector(".watch .pl").dataset.look), "line");
   for (const look of ["Hairline", "Rail", "Deck bar", "Dock"]) {
     await page.getByRole("button", { name: "View", exact: true }).click();
     if (look === "Rail") await shot("view");

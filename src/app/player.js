@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const { icon, el, clock } = UFUi;
-  const LOOKS = [["dock", "Dock"], ["line", "Hairline"], ["rail", "Rail"], ["bar", "Deck bar"]];
+  const LOOKS = [["line", "Hairline"], ["dock", "Dock"], ["rail", "Rail"], ["bar", "Deck bar"]];
   const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 
   /**
