@@ -1,0 +1,1 @@
+{ "name": "ultrafeed", "version": "0.1.0", "private": true, "scripts": { "test": "node --test test/lib.test.js", "test:browser": "node test/browser.mjs", "pack": "node tools/pack.mjs" } }

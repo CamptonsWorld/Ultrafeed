@@ -1,0 +1,91 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const P = require("../src/lib/parse.js");
+const M = require("../src/lib/match.js");
+const T = require("../src/lib/topics.js");
+
+const media = (n, o = {}) => ({ type: "video", id_str: "9" + n, media_url_https: `https://pbs.twimg.com/ext_tw_video_thumb/${n}/pu/img/a.jpg`, original_info: { width: 1280, height: 720 }, video_info: { duration_millis: 10000, variants: [
+  { content_type: "application/x-mpegURL", url: `https://video.twimg.com/ext_tw_video/${n}/pu/pl/a.m3u8` },
+  { content_type: "video/mp4", bitrate: 256000, url: `https://video.twimg.com/ext_tw_video/${n}/pu/vid/480x270/a.mp4` },
+  { content_type: "video/mp4", bitrate: 2176000, url: `https://video.twimg.com/ext_tw_video/${n}/pu/vid/1280x720/b.mp4` }] }, ...o });
+const ID = "1870000000000000000";
+const user = { result: { core: { screen_name: "stormy", name: "Stormy" } } };
+const oldPost = (id, m, extra = {}) => ({ __typename: "Tweet", rest_id: id, core: { user_results: user }, legacy: { full_text: "Barn hit #tornado", entities: { hashtags: [{ text: "Tornado" }], urls: [] }, extended_entities: { media: m } }, ...extra });
+
+test("reads a post from the old app and picks the biggest file first", () => {
+  const [r] = P.videosIn({ data: { entries: [{ content: { tweet_results: { result: oldPost(ID, [media("111")]) } } }] } });
+  assert.equal(r.handle, "stormy");
+  assert.equal(r.mediaId, "111");
+  assert.equal(r.mp4[0].h, 720);
+  assert.deepEqual(r.tags, ["tornado"]);
+  assert.equal(new Date(r.at).getUTCFullYear(), 2024);
+});
+test("skips ads and counts a repost once, as the original", () => {
+  const out = P.videosIn([
+    { promotedMetadata: { x: 1 }, tweet_results: { result: oldPost("1870000000000000001", [media("222")]) } },
+    { ...oldPost("1870000000000000002", [media("111")]), legacy: { full_text: "RT", extended_entities: { media: [media("111")] }, retweeted_status_result: { result: oldPost(ID, [media("111")]) } } },
+  ]);
+  assert.deepEqual(out.map((r) => r.id), [ID]);
+});
+test("refuses media addresses that aren't X's own", () => {
+  const bad = media("1"); bad.video_info.variants = [{ content_type: "video/mp4", url: "https://evil.example/a.mp4" }];
+  assert.equal(P.videosIn(oldPost(ID, [bad])).length, 0);
+});
+test("notices when the creator turned downloads off", () => {
+  assert.equal(P.videosIn(oldPost(ID, [media("1", { allow_download_status: { allow_download: false } })]))[0].locked, true);
+});
+test("reads the new app's Relay store, without ads or quoted posts mixed in", () => {
+  const rec = {
+    t: { __id: "t", __typename: "Tweet", rest_id: ID, core: { __ref: "c" }, details: { __ref: "d" }, "media_entities2(v:1)": { __refs: ["m"] }, quoted_tweet_results: { __ref: "q" } },
+    q: { __id: "q", result: { __ref: "t" } }, c: { user_results: { __ref: "u" } }, u: { result: { __ref: "u2" } }, u2: { core: { __ref: "u3" } }, u3: { screen_name: "stormy", name: "S" },
+    d: { full_text: "hello", hashtag_entities: { __refs: ["h"] } }, h: { text: "Barn" }, m: { ...media("333"), video_info: { __ref: "vi" }, original_info: null }, vi: { duration_millis: 5000, variants: { __refs: ["v"] } },
+    v: { content_type: "video/mp4", bitrate: 1, url: "https://video.twimg.com/ext_tw_video/333/pu/vid/avc1/640x360/z.mp4" },
+    ad: { promoted_metadata: { __ref: "x" }, tweet_results: { __ref: "ar" } }, ar: { result: { __ref: "at" } }, at: { __typename: "Tweet", rest_id: "1870000000000000009", core: { __ref: "c" }, media_entities2: { __refs: ["m"] } },
+  };
+  const out = P.videosInRelay({ get: (k) => rec[k], getRecordIDs: () => Object.keys(rec) });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].handle, "stormy");
+  assert.equal(out[0].h, 360);
+  assert.deepEqual(out[0].tags, ["barn"]);
+});
+
+const rec = (id, mediaId, text, o = {}) => ({ key: id + ":" + mediaId, id, mediaId, kind: "video", handle: "h" + id, name: "", text, tags: [], links: [], at: 1.7e12, ms: 10000, w: 640, h: 360, mp4: [{ url: "x" }], ...o });
+const noise = (seed) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const hash = (seed) => { const r = noise(seed); return Array.from({ length: 16 }, () => Math.floor(r() * 16).toString(16)).join(""); };
+
+test("groups one upload shared by two people, best copy first", () => {
+  const g = M.group([rec("1", "a", "x"), rec("2", "a", "y", { w: 1280, h: 720 }), rec("3", "b", "z")]);
+  assert.equal(g.length, 2);
+  assert.equal(g[0].copies[0][0].id, "2");
+});
+test("a trimmed copy matches, a different clip doesn't", () => {
+  const a = Array.from({ length: 12 }, (_, i) => hash(i * 977 + 13));
+  assert.equal(M.sameFootage(a, a.slice(4, 10)), true);
+  assert.equal(M.sameFootage(a, Array.from({ length: 12 }, (_, i) => hash(i * 501 + 90001))), false);
+});
+test("covers alone need the same length", () => {
+  const p = { a: { cover: hash(5) }, b: { cover: hash(5) } };
+  assert.equal(M.group([rec("1", "a", ""), rec("2", "b", "")], p).length, 1);
+  assert.equal(M.group([rec("1", "a", ""), rec("2", "b", "", { ms: 30000 })], p).length, 2);
+});
+test("same moment comes from shared detail, not from the words you searched", () => {
+  const g = M.group([
+    rec("1", "a", "Tornado tears roof off barn near Enid Oklahoma on Highway 81"),
+    rec("2", "b", "Another angle of the Enid Oklahoma barn roof, Highway 81"),
+    rec("3", "c", "Tornado drill at my school in Ohio"),
+    rec("4", "d", "Tornado siren test"),
+  ], {}, "tornado");
+  assert.deepEqual(g.map((m) => m.copies.length), [2, 1, 1]);
+});
+test("also try offers words from two or more people, never ones already asked", () => {
+  const items = [rec("1", "a", "Tornado near Enid Oklahoma", { tags: ["okwx"] }), rec("2", "b", "Tornado hits Enid Oklahoma", { tags: ["okwx"] }), rec("3", "c", "tornado lonely words")];
+  const out = M.alsoTry(items, "tornado");
+  assert.ok(out.includes("#okwx") && out.includes("enid oklahoma"));
+  assert.ok(!out.some((t) => t.includes("lonely")));
+});
+test("topics turn into searches and file names stay safe", () => {
+  assert.equal(T.toQuery("@nasa"), "from:nasa filter:native_video");
+  assert.equal(T.queryOf(T.searchPath(T.toQuery("barn & storm"), "latest")), "barn & storm filter:native_video");
+  assert.equal(T.fileName({ handle: "../a", id: "12", at: 0 || 1.7e12 }), "Ultrafeed/a_2023-11-14_12.mp4");
+  assert.ok(T.covers("/home") && T.covers("/search?q=a") && !T.covers("/i/flow/login") && !T.covers("/messages") && !T.covers("/nasa/status/1"));
+});

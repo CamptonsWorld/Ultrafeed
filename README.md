@@ -1,0 +1,43 @@
+# Ultrafeed
+
+A calm, video-only deck for X, in the [Lens](https://github.com/CamptonsWorld/LensUI) look. Open x.com, type a topic, see each video once, save the MP4.
+
+## Load it
+
+1. Unzip the folder somewhere it can stay.
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`) and turn on **Developer mode**.
+3. Press **Load unpacked** and pick the folder with `manifest.json` in it.
+4. Open x.com, signed in as usual.
+
+If the browser asks where to save every file, turn that off in its download settings and saves go straight to `Downloads\Ultrafeed`.
+
+## Use it
+
+- **Hunt:** a topic, or `@name` for one person's videos. X's own search words work too.
+- **Deck:** your feed and your topics side by side. Refresh opens that search again.
+- **Watch:** one video at a time. Arrow keys move, Space pauses, S saves, Esc leaves.
+- **Saved:** everything you kept, searchable.
+- **Plain X:** the normal site. `Alt+U` or the toolbar button switches either way.
+
+## What it will and won't do
+
+- Every search is one normal X page, opened by one press. More is one scroll of that page. It never searches, scrolls or clicks by itself.
+- It reads what X already sent the page. It doesn't call X's private endpoints or copy your sign-in.
+- To compare clips it fetches their covers, and the smallest file of up to 12 look-alikes per pass, from X's media servers.
+- When X says slow down, it stops until the time X gives.
+- Topics, saved videos and fingerprints stay in this browser. There is no server and no telemetry.
+- X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. The risk is lower this way, not zero.
+
+## How it's built
+
+| Part | Job |
+|---|---|
+| `src/page/reader.js` | Listens to what X loads, in the old app and the rewritten one |
+| `src/lib/parse.js` | Turns X's data into video records, leaving ads out |
+| `src/lib/match.js` | Copies, same moment, and Also try |
+| `src/bg/` | Downloads, cover and frame fingerprints |
+| `src/app/` | The screens |
+
+`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com with made-up posts (needs Playwright). `npm run pack` makes the zip.
+
+Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). Icons follow [Lucide](https://lucide.dev).
