@@ -1,10 +1,15 @@
-# Ultrafeed
+<p align="center"><img src="docs/logo.svg" width="112" alt="Ultrafeed logo"></p>
+<h1 align="center">Ultrafeed</h1>
+<p align="center">X with only the videos. Search a topic, see each video once, save the MP4.</p>
+<p align="center"><a href="https://camptonsworld.github.io/Ultrafeed/"><b>Website</b></a> · <a href="https://camptonsworld.github.io/Ultrafeed/ultrafeed.zip"><b>Download</b></a> · <a href="#load-it"><b>Install</b></a></p>
 
-A calm, video-only deck for X, in the [Lens](https://github.com/CamptonsWorld/LensUI) look. Open x.com, type a topic, see each video once, save the MP4.
+![Ultrafeed searching for northern lights: 3 copies of one video shown once, a second angle beside it, and 6 more videos](docs/hunt.webp)
+
+Ultrafeed is a browser extension for Chrome, Edge and Brave, in the [Lens](https://github.com/CamptonsWorld/LensUI) look. Open x.com and the likes, views and captions are gone. The videos in these pictures are drawn samples.
 
 ## Load it
 
-1. Unzip the folder somewhere it can stay.
+1. [Download the zip](https://camptonsworld.github.io/Ultrafeed/ultrafeed.zip) and unzip it somewhere it can stay.
 2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`) and turn on **Developer mode**.
 3. Press **Load unpacked** and pick the folder with `manifest.json` in it.
 4. Open x.com, signed in as usual.
@@ -22,6 +27,8 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Plain X:** the normal site. `Alt+U` or the toolbar button switches either way.
 
 A video you've seen (2 seconds played, or 4 on screen) is left out after the next refresh. "Show seen" brings them back.
+
+![Watch: one video fills the window](docs/watch.webp)
 
 Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `H` hide. `?` lists them all.
 
@@ -46,6 +53,6 @@ Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` s
 | `src/bg/` | Downloads, cover and frame fingerprints |
 | `src/app/` | The screens |
 
-`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com with made-up posts (needs Playwright). `npm run pack` makes the zip.
+`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com with made-up posts (needs Playwright). `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
 
 Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). Icons follow [Lucide](https://lucide.dev).
