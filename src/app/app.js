@@ -76,7 +76,7 @@
     const r = S.mode === "watch" ? S.watchList[S.watchAt] : tile?.r;
     const act = {
       "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }),
-      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(),
+      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r),
       ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
       ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
       ArrowDown: S.mode === "watch" ? () => watchStep(1) : null, ArrowUp: S.mode === "watch" ? () => watchStep(-1) : null,
@@ -350,24 +350,32 @@
     const got = await ask("save", { record: r });
     if (got?.error) toast(got.error === "none" ? `${siteFor(r).name} has no MP4 for this one, only a stream.` : `That didn't save. Try once more, or open the ${siteFor(r).post} itself.`);
   }
-  function saveKey(copies, small = true) {
+  const PK = "pk wide pk-save", ROUND = "key round near";
+  /** The Save button: under a tile, beside its Play button ("round"), and in the player ("pk"). */
+  function saveKey(copies, look = "key small") {
     const r = copies.find((x) => x.mp4.length && !x.locked) || copies.find((x) => savable(x) && !x.locked) || copies[0];
-    const s = savedOf(copies);
-    const b = el("button", { className: "key small" });
-    if (!small) b.className = "key";
+    const s = savedOf(copies), foot = look === "key small";
+    const b = el("button", { type: "button", className: look });
+    const face = (pic, word) => b.append(pic, el("span", {}, word));
     if (s?.state === "done") {
-      b.append(icon("check"), "Saved");
+      face(icon("check"), "Saved");
       b.title = "Show in folder";
+      b.setAttribute("aria-label", foot ? "Saved" : "Saved, show in folder");
       b.addEventListener("click", () => show(s));
-    } else if (s) { b.disabled = true; b.append(el("span", { className: "spin" }), "MP4"); }
+    } else if (s) { b.disabled = true; b.title = "Saving"; face(el("span", { className: "spin" }), foot ? "MP4" : "Saving"); }
     else {
-      b.append(icon("save"), "MP4");
+      face(icon("save"), foot ? "MP4" : "Save");
       if (r.locked) { b.disabled = true; b.title = "The creator turned downloads off"; }
       else if (!savable(r)) { b.disabled = true; b.title = `${siteFor(r).name} has no MP4 for this one, only a stream`; }
-      else { b.setAttribute("aria-label", `Save MP4${r.handle ? " from @" + r.handle : ""}`); b.addEventListener("click", () => save(r)); }
+      else {
+        b.title = "Save the MP4 (S)";
+        b.setAttribute("aria-label", foot ? `Save MP4${r.handle ? " from @" + r.handle : ""}` : "Save the MP4");
+        b.addEventListener("click", (e) => { e.stopPropagation(); save(r); });
+      }
     }
     return b;
   }
+  const copyLink = (r) => navigator.clipboard.writeText(new URL(postUrl(r), siteFor(r).origin).href).then(() => toast("Link copied."), () => toast("Your browser blocked the copy."));
   async function show(s) {
     const got = await ask("show", { downloadId: s.downloadId });
     if (got?.error) toast("That file isn't where it was saved.");
@@ -416,8 +424,9 @@
     if (tile?.screen === screen) return;
     if (!plays(r)) { if (byHand) open(postUrl(r), "_blank", "noopener"); return; }
     stopTile();
+    c.slot = el("span", { className: "slot" }, saveKey(c.copies, PK));
     const p = UFPlayer.create({
-      ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, small: true, loop: byHand || !S.player.autoplay,
+      ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, small: true, loop: byHand || !S.player.autoplay, save: c.slot, onlink: () => copyLink(r),
       onexpand: () => { const at = p.video.currentTime; stopTile(); setMode("watch", r, at); },
       onplayed: () => markSeen(c.copies),
       onhold: () => { if (tile) { tile.byHand = true; p.repeat(true); } },
@@ -525,7 +534,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 5", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 5", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -574,7 +583,10 @@
       const menu = el("div", { className: "menu", hidden: true }, el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "videos"); } }, "Hide this video"), r.handle ? el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "people"); } }, "Hide @" + r.handle) : null);
       screen.append(menu);
       const node = el("article", { className: "clip", onpointerleave: () => { menu.hidden = true; } }, screen, el("div", { className: "foot" }), el("ul", { className: "others", hidden: true }));
-      c = { node, menu, open: false, sig: "" };
+      // Beside the big Play button, on hover, before anything plays.
+      const near = el("div", { className: "nears" }, el("span", { className: "slot" }), key("grow", "Open in Watch", () => setMode("watch", c.copies[0], 0)));
+      start.after(near);
+      c = { node, menu, near: near.firstChild, open: false, sig: "" };
       clips.set(id, c);
       clipOf.set(screen, c);
       eye.observe(screen);
@@ -590,6 +602,8 @@
         ...(seen ? [el("span", { className: "dim" }, "Seen")] : []),
         saveKey(copies),
       );
+      c.near.replaceChildren(saveKey(copies, ROUND));
+      c.slot?.replaceChildren(saveKey(copies, PK));
       others.hidden = !c.open;
       others.replaceChildren(...(c.open ? copies.map((x) => el("li", {}, el("a", { href: postUrl(x), target: "_blank", rel: "noopener" }, x.handle ? "@" + x.handle : "Post"), el("span", { className: "dim" }, `${Math.min(x.w, x.h)}p${!x.at ? "" : " · " + new Date(x.at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" })}`))) : []));
     }
@@ -773,7 +787,7 @@
       ui.watchSig = "";
       ui.watchInfo = el("div", { className: "info" });
       const p = (big = UFPlayer.create({
-        ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, slot: ui.watchSave, at: S.watchTime, loop: !S.player.autoplay,
+        ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, save: ui.watchSave, onlink: () => copyLink(r), onhide: () => hide(r, "videos"), at: S.watchTime, loop: !S.player.autoplay,
         onprev: () => watchStep(-1), onnext: () => watchStep(1), onplayed: () => markSeen([r]),
         onended: () => { if (S.player.autoplay) watchStep(1); },
         onerror: () => { if (big === p) toast(`${siteFor(r).name} didn't send that video. The ${siteFor(r).post} may be gone.`); },
@@ -796,7 +810,7 @@
     const sig = `${S.watchAt}/${S.watchList.length}/${S.saved[r.mediaId]?.state}`;
     if (ui.watchSig === sig) return;
     ui.watchSig = sig;
-    ui.watchSave.replaceChildren(saveKey([r]));
+    ui.watchSave.replaceChildren(saveKey([r], PK));
     ui.watchInfo.replaceChildren(el("span", {}, `${S.watchAt + 1} of ${S.watchList.length}`), el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : `Open ${siteFor(r).post}`));
   }
 

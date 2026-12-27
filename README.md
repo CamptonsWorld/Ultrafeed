@@ -52,7 +52,9 @@ A video you've seen (2 seconds played, or 4 on screen) is left out after the nex
 
 ![Watch: one video fills the window](docs/watch.webp)
 
-Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `H` hide. `?` lists them all.
+Hover a video for **Save** beside Play, sound, back and forward 5 seconds, speed, copy link, full screen and Open in Watch. Small tiles show fewer. Save puts the MP4 in your folder and the video in Saved.
+
+Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `C` copy link, `H` hide. `?` lists them all.
 
 ## What it will and won't do
 

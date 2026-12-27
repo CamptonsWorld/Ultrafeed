@@ -41,10 +41,10 @@ await step("saves the MP4 into Downloads/Ultrafeed under a readable name", async
   const s = Object.values((await get("saved")).saved)[0];
   assert.equal(s.record.h, 720);
   assert.match(s.file.replaceAll("\\", "/"), /Ultrafeed\/stormlena_\d{4}-\d\d-\d\d_\d+\.mp4$/);
-  await page.locator(".moment .clip").first().getByRole("button", { name: "Saved" }).waitFor();
+  await page.locator(".moment .clip").first().getByRole("button", { name: "Saved", exact: true }).waitFor();
 });
 await step("greys out the button when the creator turned downloads off", async () => {
-  assert.equal(await page.locator('.clip button[title="The creator turned downloads off"]').isDisabled(), true);
+  assert.equal(await page.locator('.foot button[title="The creator turned downloads off"]').isDisabled(), true);
 });
 await step("More loads one more batch, once", async () => {
   const before = state.hits.filter((h) => h.includes("SearchTimeline")).length;
@@ -68,6 +68,42 @@ await step("Autoplay and Sound switch, and stick", async () => {
 await step("plays a video in place", async () => {
   await page.getByRole("button", { name: "Play video from @gardenfan" }).click();
   await until(() => page.evaluate(() => { const v = document.querySelector("ultra-feed").shadowRoot.querySelector("video"); return v && !v.muted && v.currentTime > 0.2; }), "playing with sound");
+});
+await step("Save sits beside Play on hover, before and while it plays", async () => {
+  const c = page.locator(".clip", { hasText: "@gardenfan" });
+  await c.locator(".screen").hover();
+  const got = await page.evaluate(() => {
+    const root = document.querySelector("ultra-feed").shadowRoot, bar = root.querySelector(".clip .pl");
+    const box = (q) => bar.querySelector(q).getBoundingClientRect(), w = bar.getBoundingClientRect();
+    const keys = [...bar.querySelectorAll(".pk")].filter((k) => k.offsetWidth);
+    return { gap: box(".pk-save").left - box(".pk-play").right, names: keys.map((k) => k.getAttribute("aria-label")), out: keys.filter((k) => k.getBoundingClientRect().right > w.right || k.getBoundingClientRect().left < w.left).length, lines: new Set(keys.map((k) => Math.round(k.getBoundingClientRect().top))).size, word: bar.querySelector(".pk-save").innerText };
+  });
+  assert.ok(got.gap >= 0 && got.gap < 8, String(got.gap));
+  assert.equal(got.word, "Save"); assert.equal(got.out, 0); assert.equal(got.lines, 1);
+  for (const n of ["Save the MP4", "Copy link", "Open in Watch"]) assert.ok(got.names.includes(n), n + " in " + got.names);
+  await shot("tile-controls");
+  // At every tile size the keys stay on one line, inside the picture, without touching.
+  for (const px of [0, 188, 230, 270, 312, 420, 460]) {
+    const f = await page.evaluate((px) => {
+      const bar = document.querySelector("ultra-feed").shadowRoot.querySelector(".clip .pl");
+      bar.style.width = px ? px + "px" : "";
+      const w = bar.getBoundingClientRect(), keys = [...bar.querySelectorAll(".pk")].filter((k) => k.offsetWidth), b = keys.map((k) => k.getBoundingClientRect());
+      const ok = b.every((r, i) => r.left >= w.left && r.right <= w.right && Math.abs(r.top - b[0].top) < 1 && (!i || r.left >= b[i - 1].right)) && keys.every((k) => k.scrollWidth <= k.offsetWidth);
+      bar.style.width = "";
+      return { px, ok, keys: keys.length };
+    }, px);
+    assert.ok(f.ok, JSON.stringify(f));
+  }
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await c.locator(".pl").getByRole("button", { name: "Copy link" }).click();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^https:\/\/x\.com\/gardenfan\/status\/\d+$/);
+  await c.locator(".pl").getByRole("button", { name: "Save the MP4" }).click();
+  await c.locator(".pl").getByRole("button", { name: "Saved, show in folder" }).waitFor();
+  assert.equal(Object.values((await get("saved")).saved).filter((s) => s.record.handle === "gardenfan" && s.state === "done").length, 1);
+  const still = page.locator(".clip:not(:has(video))").first();
+  await still.locator(".screen").hover();
+  await page.waitForTimeout(250); await shot("tile-still");
+  assert.equal(await still.locator(".nears").evaluate((n) => getComputedStyle(n).opacity), "1");
 });
 await step("Watch, Deck and Saved all draw", async () => {
   await page.getByRole("button", { name: "Watch", exact: true }).click();
@@ -95,7 +131,7 @@ await step("Watch, Deck and Saved all draw", async () => {
   await until(async () => (await page.locator(".col").count()) === 2, "two columns");
   await page.waitForTimeout(300); await shot("deck");
   await page.getByRole("button", { name: "Saved", exact: true }).first().click();
-  await until(async () => (await page.locator(".body .clip").count()) === 1, "one saved clip");
+  await until(async () => (await page.locator(".body .clip").count()) === 2, "two saved clips");
   await shot("saved");
 });
 await step("hides a person with an undo, and a length with a way back", async () => {

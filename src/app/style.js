@@ -61,6 +61,13 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .tag{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgb(9 9 11/.78);color:#fafafa;font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}
 .playing .tag,.playing .go{display:none}
 .key.round.small{width:26px;height:26px;padding:0;pointer-events:auto;background:rgb(9 9 11/.78);color:#fafafa;border-color:transparent;box-shadow:none}
+.nears{position:absolute;left:50%;top:50%;width:140px;height:36px;margin:-18px -70px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;opacity:0;transform:scale(.9);transition:opacity .12s,transform .22s var(--spring)}
+.clip:hover .nears,.clip:focus-within .nears{opacity:1;transform:none}
+.playing .nears{display:none}
+.nears .key.round{width:36px;height:36px;border-radius:18px;padding:0;pointer-events:none;background:rgb(9 9 11/.72);color:#fafafa;border-color:rgb(255 255 255/.2);box-shadow:none}
+.clip:hover .nears .key,.clip:focus-within .nears .key{pointer-events:auto}
+.nears .key:hover{background:#2b2b31}
+.nears .key span:not(.spin){display:none}
 .menu{position:absolute;right:8px;top:40px;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 28px rgb(0 0 0/.4);z-index:3}
 .menu .key{justify-content:flex-start}
 .who{z-index:2;align-items:center;position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;opacity:0;transition:opacity .12s;pointer-events:none}
@@ -94,8 +101,6 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .watch .info{position:absolute;left:18px;top:14px;display:flex;gap:10px;align-items:center;padding:5px 11px;border-radius:14px;background:rgb(9 9 11/.72);color:#fafafa;font-variant-numeric:tabular-nums;transition:opacity .18s}
 .pl.idle .info{opacity:0}
 .slot{display:inline-flex}
-.slot .key{height:32px;border-radius:16px;margin:0 2px}
-.pl[data-look=rail] .slot .key{width:44px;height:44px;border-radius:22px;padding:0;margin:0;font-size:0;gap:0}
 .panel{position:absolute;right:20px;top:62px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;padding:16px;border-radius:12px;background:var(--card);border:1px solid var(--line2);box-shadow:0 18px 48px rgb(0 0 0/.45);z-index:6;display:grid;gap:14px}
 .panel h2{margin:0;font-size:14px;font-weight:600}
 .field>span{display:block;color:var(--dim);margin-bottom:6px}
@@ -107,6 +112,7 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .spin{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
 .toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:9px 10px 9px 16px;border-radius:22px;border:1px solid var(--line2);background:var(--key2);box-shadow:0 12px 32px rgb(0 0 0/.35);z-index:5}
+.body.is-watch~.toast{bottom:92px}
 .back{--bg:#09090b;--key:#1b1b1f;--key2:#232328;--well:#050506;--fg:#fafafa;--line:rgb(255 255 255/.2);--hi:rgb(255 255 255/.09);--lip:rgb(0 0 0/.55);--spring:cubic-bezier(.34,1.4,.5,1);position:fixed;left:14px;bottom:14px;z-index:2147483646;color:var(--fg);font:600 12px/1.4 "Arial Rounded MT Bold","Segoe UI Variable",system-ui,sans-serif}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:760px){.bar{padding:10px 12px}.body{padding:12px 12px 32px}.sub{padding:8px 12px 0}.name{display:none}.col{flex-basis:min(330px,86vw)}}
