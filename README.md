@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.svg" width="112" alt="Ultrafeed logo"></p>
 <h1 align="center">Ultrafeed</h1>
-<p align="center">X and Pinterest with only the videos. Search a topic, see each video once, save the MP4.</p>
+<p align="center">X and Pinterest with only the videos, and Facebook with only Messenger and what you follow.</p>
 <p align="center"><a href="https://camptonsworld.github.io/Ultrafeed/"><b>Website</b></a> · <a href="https://camptonsworld.github.io/Ultrafeed/ultrafeed.zip"><b>Download</b></a> · <a href="#load-it"><b>Install</b></a></p>
 
 ![Ultrafeed searching for northern lights: 3 copies of one video shown once, a second angle beside it, and 6 more videos](docs/hunt.webp)
@@ -14,7 +14,7 @@ Ultrafeed is a browser extension for Chrome, Edge and Brave, in the [Lens](https
 3. Press **Load unpacked** and pick the folder with `manifest.json` in it.
 4. Open x.com or pinterest.com, signed in as usual.
 
-Pinterest is new in 0.4 and has only been tested on a stand-in site so far.
+Pinterest (0.4) and Facebook (0.5) have only been tested on stand-in sites so far.
 
 If the browser asks where to save every file, turn that off in its download settings and saves go straight to `Downloads\Ultrafeed`.
 
@@ -34,7 +34,19 @@ If the browser asks where to save every file, turn that off in its download sett
 - **View:** the player's look, video length, tile size, and what you've hidden.
 - **Plain X**, **Plain Pinterest:** the normal site. `Alt+U` or the toolbar button switches either way.
 
-Each site has its own feed and topics. Saved, seen and hidden videos are shared.
+### Facebook
+
+Facebook isn't a video deck. It's the normal site with most of it left out:
+
+- **Feed:** Facebook's own Feeds page, newest first, with posts from friends and the pages and groups you follow. Ads, suggestions, reel and story shelves, and anyone with a Follow or Join button beside their name are left out.
+- **Messenger:** your chats, full page.
+- Search, notifications and your profile stay. The other tabs, the side columns and the Menu button go.
+- **12 hidden:** press it to see what was left out, if a post you wanted is missing.
+- **Plain**, `Alt+U` or the toolbar button: the normal Facebook, and back.
+
+It reads Facebook's labels in English only.
+
+Each video site has its own feed and topics. Saved, seen and hidden videos are shared.
 
 A video you've seen (2 seconds played, or 4 on screen) is left out after the next refresh. "Show seen" brings them back.
 
@@ -62,9 +74,10 @@ Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` s
 | `src/page/pins-reader.js`, `src/lib/pins.js` | The same two jobs for Pinterest |
 | `src/lib/topics.js` | What differs between the two sites |
 | `src/lib/match.js` | Copies, same moment, and Also try |
+| `src/facebook/` | Leaves out the parts of Facebook you don't use |
 | `src/bg/` | Downloads, cover and frame fingerprints |
 | `src/app/` | The screens |
 
-`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com and pinterest.com with made-up posts (needs Playwright). `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
+`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
 
 Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). Icons follow [Lucide](https://lucide.dev).

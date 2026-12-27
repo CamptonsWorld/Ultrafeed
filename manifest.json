@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Ultrafeed",
-  "version": "0.4.0",
-  "description": "A calm, video-only deck for X and Pinterest. Hunt a topic, see each video once, save the MP4.",
+  "version": "0.5.0",
+  "description": "X and Pinterest with only the videos, and Facebook with only Messenger and what you follow.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/16.png",
@@ -64,6 +64,18 @@
     "service_worker": "src/bg/worker.js"
   },
   "content_scripts": [
+    {
+      "matches": [
+        "https://www.facebook.com/*"
+      ],
+      "css": [
+        "src/facebook/style.css"
+      ],
+      "js": [
+        "src/facebook/clean.js"
+      ],
+      "run_at": "document_start"
+    },
     {
       "matches": [
         "https://x.com/*"

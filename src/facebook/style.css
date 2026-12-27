@@ -1,0 +1,15 @@
+/* What a clean Facebook leaves out. Nothing here applies until clean.js puts uf-fb on <html>. */
+
+/* The tabs along the top and the menu down the left: whichever navigation links to Marketplace or lists the feeds.
+   The links are matched from their start, so the Marketplace folder inside Messenger's chat list doesn't count. */
+html.uf-fb [role="navigation"]:has(a[href^="/marketplace"], a[href^="https://www.facebook.com/marketplace"]):not(:has([role="main"], [role="banner"])),
+html.uf-fb.uf-fb-feed [role="navigation"]:has(a[href*="sk=h_chr"]):not(:has([role="main"], [role="banner"])),
+html.uf-fb [role="banner"] [role="button"][aria-label="Menu"],
+html.uf-fb [role="navigation"] [role="button"][aria-label="Menu"],
+/* The column on the right: ads, birthdays, contacts. */
+html.uf-fb.uf-fb-feed [role="complementary"]:not([role="dialog"] *),
+html.uf-fb.uf-fb-feed [role="main"] :is([aria-label="Stories"], [aria-label="Reels"]):is([role="region"], [role="grid"]),
+html.uf-fb.uf-fb-feed:not(.uf-fb-peek) [data-uf-hidden] { display: none !important }
+
+html.uf-fb.uf-fb-feed [role="main"] { margin-inline: auto !important }
+html.uf-fb.uf-fb-peek [data-uf-hidden] { outline: 2px dashed #a1a1aa; outline-offset: -2px; opacity: .6 }
