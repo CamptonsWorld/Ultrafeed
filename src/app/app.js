@@ -1,10 +1,15 @@
-// Ultrafeed on x.com: covers the home, search and explore pages, and shows only their videos.
-// Each search is one normal X page, opened by a press. Nothing here scrolls, clicks or searches by itself.
+// Ultrafeed on X and Pinterest: covers the feed and search pages, and shows only their videos.
+// Each search is one normal page of the site, opened by a press. Nothing here scrolls, clicks or searches by itself.
 (function () {
   "use strict";
   if (window.top !== window) return;
   const { icon, el, clock, ago, plural, arrange } = UFUi;
-  const M = UFMatch, T = UFTopics;
+  const M = UFMatch, T = UFTopics.siteOf(location.hostname);
+  if (!T) return;
+  const { SITES, clean } = UFTopics;
+  // Each site has its own feed, topics and pauses. What's seen, saved and hidden is shared.
+  const own = (k) => (T.id === "x" ? k : k + ":" + T.id);
+  const OWN = ["plain", "pauseUntil", "topics", "feed"];
   const FEED = "feed";
   const NONE = { id: "none", text: "", queries: [], items: [], at: 0 };
   const LENGTHS = [["any", "Any length"], ["short", "Under 1 min"], ["mid", "1 to 5 min"], ["long", "Over 5 min"]];
@@ -41,7 +46,7 @@
 
   function cover(on) {
     covering = on;
-    const signIn = /^\/(i\/flow|login|logout|account|i\/oauth2)/.test(location.pathname) || location.pathname === "/";
+    const signIn = T.signIn(location.pathname) || S.out;
     arrange(shade, on ? [app] : signIn ? [] : [back]);
     quiet();
     if (on) for (const v of document.querySelectorAll("video")) v.pause();
@@ -96,11 +101,11 @@
   }
   /** Reads, changes and writes the topic list, so another tab's topics survive. */
   async function changeTopics(fn) {
-    const got = (await store.get("topics")).topics || [];
+    const got = (await store.get(own("topics")))[own("topics")] || [];
     adopt(got);
     fn(got);
     if (got.length > 24) got.splice(24);
-    await store.set({ topics: got.map(thin) });
+    await store.set({ [own("topics")]: got.map(thin) });
   }
   function addTo(list, records) {
     const have = new Set(list.map((r) => r.key));
@@ -109,7 +114,7 @@
     return fresh.length;
   }
 
-  // ---- Presses that open an X page ------------------------------------------------------------
+  // ---- Presses that open a page ------------------------------------------------------------
 
   let leaving = false, keepTimer;
   async function go(url) {
@@ -118,7 +123,7 @@
     if (path() === url) location.reload(); else location.assign(url);
   }
   async function hunt(text, words) {
-    text = T.clean(text);
+    text = clean(text);
     if (!text || paused()) return;
     const q = T.toQuery(words || text);
     await changeTopics((all) => {
@@ -136,7 +141,7 @@
     if (paused()) return;
     leaving = true;
     await store.set({ mode: S.mode === "deck" ? "deck" : t.id === FEED ? "feed" : "hunt" });
-    if (t.id === FEED) return go("/home");
+    if (t.id === FEED) return go(T.home);
     await changeTopics((all) => { const x = all.find((y) => y.id === t.id); if (x) { x.items = []; x.at = Date.now(); } });
     go(T.searchPath(t.queries[0].q, S.sort));
   }
@@ -145,7 +150,7 @@
     if (S.mode === "saved" || leaving) return;
     refresh(S.mode === "deck" || S.place === "feed" || !S.topic ? S.feed : S.topic);
   }
-  /** One press, one step further down the X page underneath. X then loads its next batch. */
+  /** One press, one step further down the page underneath. The site then loads its next batch. */
   function more() {
     if (paused() || S.loading) return;
     S.loading = true; S.dry = false;
@@ -161,7 +166,7 @@
       if (!got && Date.now() - t0 < 7000 && !paused()) return;
       clearInterval(timer);
       S.loading = false; S.dry = !got; loadedAt = Date.now();
-      if (S.dry && S.waitNext) { S.waitNext = false; toast("X has nothing more right now.", "Refresh", refreshHere); }
+      if (S.dry && S.waitNext) { S.waitNext = false; toast(`${T.name} has nothing more right now.`, "Refresh", refreshHere); }
       draw();
     }, 250);
   }
@@ -195,23 +200,23 @@
     if (e.source !== window || e.data?.from !== "ultrafeed-reader") return;
     if (!ready) waiting.push(e.data); else hear(e.data);
   });
-  const okUrl = (u, h) => { try { const x = new URL(u); return x.protocol === "https:" && x.hostname === h; } catch { return false; } };
+  const okUrl = (u, hosts) => { try { const x = new URL(u); return x.protocol === "https:" && hosts.includes(x.hostname); } catch { return false; } };
   /** The page could send anything, so each record is checked before it's kept. */
   function check(r) {
     if (!r || !/^\d{1,25}$/.test(r.id) || !/^[\w:-]{1,60}$/.test(r.mediaId) || !Array.isArray(r.mp4)) return null;
     const n = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
-    const mp4 = r.mp4.filter((v) => okUrl(v?.url, "video.twimg.com")).slice(0, 8).map((v) => ({ url: v.url, bitrate: n(v.bitrate), w: n(v.w), h: n(v.h) }));
-    const hls = okUrl(r.hls, "video.twimg.com") ? r.hls : "";
+    const mp4 = r.mp4.filter((v) => okUrl(v?.url, T.media)).slice(0, 8).map((v) => ({ url: v.url, bitrate: n(v.bitrate), w: n(v.w), h: n(v.h) }));
+    const hls = okUrl(r.hls, T.media) ? r.hls : "";
     if (!mp4.length && !hls) return null;
     const strs = (a, k) => (Array.isArray(a) ? a.slice(0, k).map((x) => String(x).slice(0, 300)) : []);
-    return { key: r.id + ":" + r.mediaId, id: r.id, mediaId: r.mediaId, kind: r.kind === "gif" ? "gif" : "video", handle: /^\w{1,15}$/.test(r.handle) ? r.handle : "", name: String(r.name || "").slice(0, 80), text: String(r.text || "").slice(0, 600), tags: strs(r.tags, 12), links: strs(r.links, 6), at: n(r.at), poster: okUrl(r.poster, "pbs.twimg.com") ? r.poster : "", ms: n(r.ms), w: n(r.w) || 16, h: n(r.h) || 9, mp4, hls, locked: r.locked === true };
+    return { key: r.id + ":" + r.mediaId, id: r.id, mediaId: r.mediaId, kind: r.kind === "gif" ? "gif" : "video", handle: /^\w{1,30}$/.test(r.handle) ? r.handle : "", name: String(r.name || "").slice(0, 80), text: String(r.text || "").slice(0, 600), tags: strs(r.tags, 12), links: strs(r.links, 6), at: n(r.at), poster: okUrl(r.poster, T.images) ? r.poster : "", ms: n(r.ms), w: n(r.w) || 16, h: n(r.h) || 9, mp4, hls, locked: r.locked === true, ...(T.id === "x" ? {} : { site: T.id }) };
   }
   function hear(m) {
     if (m.kind === "answer") { S.answers++; S.answered = true; S.unread = false; return draw(); }
     if (m.kind === "slow-down") {
       const until = Number(m.until);
       S.pauseUntil = until > Date.now() && until < Date.now() + 36e5 ? until : Date.now() + 15 * 60000;
-      store.set({ pauseUntil: S.pauseUntil });
+      store.set({ [own("pauseUntil")]: S.pauseUntil });
       return draw();
     }
     if (m.kind !== "videos" || !Array.isArray(m.records)) return;
@@ -238,7 +243,7 @@
     keepTimer = setTimeout(() => {
       const mine = S.topics.filter((t) => t.queries.some((x) => x.q === T.queryOf(path())));
       if (mine.length) changeTopics((all) => { for (const t of mine) { const x = all.find((y) => y.id === t.id); if (x) { addTo(x.items, t.items); x.items = trim(x.items); x.at = t.at; } } });
-      if (S.feed.items.length) store.set({ feed: thin(S.feed) });
+      if (S.feed.items.length) store.set({ [own("feed")]: thin(S.feed) });
     }, 400);
   }
 
@@ -270,7 +275,9 @@
   addEventListener("pagehide", flushSeen);
 
   const old = (r) => before.ids.has(r.mediaId) || (!settled.has(r.mediaId) && M.wasSeen(r, S.prints, before));
-  const gone = (r) => S.hidden.videos[r.mediaId] || S.hidden.people[r.handle.toLowerCase()];
+  /** The same name on two sites can be two people. */
+  const personOf = (r) => (r.site ? r.site + "/" : "") + r.handle.toLowerCase();
+  const gone = (r) => S.hidden.videos[r.mediaId] || S.hidden.people[personOf(r)];
   const fits = (r) => S.length === "any" || !r.ms || (S.length === "short" ? r.ms < 6e4 : S.length === "mid" ? r.ms >= 6e4 && r.ms <= 3e5 : r.ms > 3e5);
   /** A list as it should be shown: hidden people and videos out, seen ones out, then the length filter. */
   function shown(t) {
@@ -289,7 +296,7 @@
     return out;
   }
   async function hide(r, what) {
-    const id = what === "people" ? r.handle.toLowerCase() : r.mediaId;
+    const id = what === "people" ? personOf(r) : r.mediaId;
     const set = (on) => { if (on) S.hidden[what][id] = Date.now(); else delete S.hidden[what][id]; ask("hide", { what, id, on }); };
     set(true);
     if (tile && gone(tile.r)) stopTile();
@@ -299,7 +306,7 @@
       S.watchAt = Math.min(was.slice(0, S.watchAt).filter((x) => !gone(x)).length, Math.max(0, S.watchList.length - 1));
     }
     draw();
-    toast(what === "people" ? `Hidden: @${r.handle}. Only here, not on X.` : "Video hidden.", "Undo", () => { set(false); if (S.mode === "watch") openWatch(r); draw(); });
+    toast(what === "people" ? `Hidden: @${r.handle}. Only here, not on ${siteFor(r).name}.` : "Video hidden.", "Undo", () => { set(false); if (S.mode === "watch") openWatch(r); draw(); });
   }
 
   // ---- Matching -------------------------------------------------------------------------------
@@ -326,14 +333,25 @@
 
   // ---- Saving ---------------------------------------------------------------------------------
 
+  const siteFor = (r) => SITES[r.site || "x"];
+  // Chrome 142 and later plays streams by itself, so a video with no MP4 can still be watched.
+  const STREAMS = !!document.createElement("video").canPlayType("application/vnd.apple.mpegurl");
+  /** What to play, best first, and what to try if that doesn't load. */
+  function playing(r) {
+    const size = (url) => ({ url, w: r.w, h: r.h });
+    const more = [...(r.hls && STREAMS ? [r.hls] : []), ...(r.mp4.length ? [] : siteFor(r).mp4From(r.hls))].map(size);
+    return r.mp4.length ? { sources: r.mp4, spare: more } : { sources: more.slice(0, 1), spare: more.slice(1) };
+  }
+  const plays = (r) => playing(r).sources.length > 0;
+  const savable = (r) => r.mp4.length > 0 || siteFor(r).mp4From(r.hls).length > 0;
   const savedOf = (copies) => copies.map((r) => S.saved[r.mediaId]).find((s) => s && s.state !== "failed");
   async function save(r) {
-    if (r.locked || !r.mp4.length || S.saved[r.mediaId]?.state === "saving") return;
+    if (r.locked || !savable(r) || S.saved[r.mediaId]?.state === "saving") return;
     const got = await ask("save", { record: r });
-    if (got?.error) toast(got.error === "none" ? "X has no MP4 for this one, only a stream." : "That didn't save. Try once more, or open the post on X.");
+    if (got?.error) toast(got.error === "none" ? `${siteFor(r).name} has no MP4 for this one, only a stream.` : `That didn't save. Try once more, or open the ${siteFor(r).post} itself.`);
   }
   function saveKey(copies, small = true) {
-    const r = copies.find((x) => x.mp4.length && !x.locked) || copies[0];
+    const r = copies.find((x) => x.mp4.length && !x.locked) || copies.find((x) => savable(x) && !x.locked) || copies[0];
     const s = savedOf(copies);
     const b = el("button", { className: "key small" });
     if (!small) b.className = "key";
@@ -345,7 +363,7 @@
     else {
       b.append(icon("save"), "MP4");
       if (r.locked) { b.disabled = true; b.title = "The creator turned downloads off"; }
-      else if (!r.mp4.length) { b.disabled = true; b.title = "X has no MP4 for this one, only a stream"; }
+      else if (!savable(r)) { b.disabled = true; b.title = `${siteFor(r).name} has no MP4 for this one, only a stream`; }
       else { b.setAttribute("aria-label", `Save MP4${r.handle ? " from @" + r.handle : ""}`); b.addEventListener("click", () => save(r)); }
     }
     return b;
@@ -396,22 +414,22 @@
   function play(screen, byHand) {
     const c = clipOf.get(screen), r = c.copies[0];
     if (tile?.screen === screen) return;
-    if (!r.mp4.length) { if (byHand) open(postUrl(r), "_blank", "noopener"); return; }
+    if (!plays(r)) { if (byHand) open(postUrl(r), "_blank", "noopener"); return; }
     stopTile();
     const p = UFPlayer.create({
-      sources: r.mp4, poster: r.poster, prefs: S.player, set: setPlayer, small: true, loop: byHand || !S.player.autoplay,
+      ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, small: true, loop: byHand || !S.player.autoplay,
       onexpand: () => { const at = p.video.currentTime; stopTile(); setMode("watch", r, at); },
       onplayed: () => markSeen(c.copies),
       onhold: () => { if (tile) { tile.byHand = true; p.repeat(true); } },
       onended: () => nextTile(screen),
-      onerror: () => { if (tile?.p !== p) return; stopTile(); c.broken = true; if (byHand) toast("X didn't send that video. The post may be gone."); },
+      onerror: () => { if (tile?.p !== p) return; stopTile(); c.broken = true; if (byHand) toast(`${siteFor(r).name} didn't send that video. The ${siteFor(r).post} may be gone.`); },
     });
     screen.append(p.node);
     screen.classList.add("playing");
     tile = { screen, r, p, byHand };
     p.play();
   }
-  const order = () => [...inView].filter((n) => n.isConnected && !clipOf.get(n).broken && clipOf.get(n).copies[0].mp4.length).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+  const order = () => [...inView].filter((n) => n.isConnected && !clipOf.get(n).broken && plays(clipOf.get(n).copies[0])).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
   function nextTile(screen) {
     const all = order(), n = all[(all.indexOf(screen) + 1) % all.length];
     if (!n || n === screen) return tile?.p.play();
@@ -461,7 +479,8 @@
     ui.grid = el("div", { className: "grid" });
     ui.end = el("div", { className: "end" });
     app.append(
-      el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Your feed", onclick: () => setMode("feed") }, "Ultrafeed"), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, "Plain X")),
+      el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Your feed", onclick: () => setMode("feed") }, "Ultrafeed"),
+        el("nav", { className: "sites", "aria-label": "Site" }, Object.values(SITES).map((x) => el("button", { type: "button", "aria-pressed": String(x === T), onclick: () => x !== T && ask("open", { site: x.id }) }, x.name))), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, `Plain ${T.name}`)),
       ui.sub, ui.note, ui.body,
     );
     for (const t of ["wheel", "pointerdown", "touchmove"]) app.addEventListener(t, byHand, { passive: true, capture: true });
@@ -479,7 +498,7 @@
 
   function setMode(mode, r, at) {
     if (mode === S.mode && !r) return;
-    if (mode === "feed" && !T.isHome(path())) { if (paused()) return; S.mode = "feed"; return void store.set({ mode }).then(() => go("/home")); }
+    if (mode === "feed" && !T.isHome(path())) { if (paused()) return; S.mode = "feed"; return void store.set({ mode }).then(() => go(T.home)); }
     stopTile();
     if (mode === "watch") openWatch(r, at);
     else endWatch();
@@ -493,8 +512,8 @@
   }
   function setPlain(on) {
     S.plain = on;
-    store.set({ plain: on });
-    if (!on && !T.covers(path())) return location.assign("/home");
+    store.set({ [own("plain")]: on });
+    if (!on && !T.covers(path())) return location.assign(T.home);
     place();
   }
   const choose = (k, v) => { S[k] = v; store.set({ [k]: v }); stopTile(); draw(); soon(); };
@@ -506,7 +525,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 5", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", "Plain X"]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 5", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -514,7 +533,7 @@
         pick("Tile size", SIZES, S.size, (v) => choose("size", v)),
         pick("Videos you've seen", [[false, "Hide"], [true, "Show"]], S.showSeen, (v) => { S.showSeen = v; draw(); soon(); }),
         people.length || videos ? el("div", { className: "field" }, el("span", {}, "Hidden"), el("div", { className: "picks" },
-          people.map((id) => el("button", { type: "button", className: "key small", title: "Bring back", onclick: () => { delete S.hidden.people[id]; ask("hide", { what: "people", id, on: false }); draw(); panel("view"); } }, "@" + id, icon("x"))),
+          people.map((id) => el("button", { type: "button", className: "key small", title: "Bring back", onclick: () => { delete S.hidden.people[id]; ask("hide", { what: "people", id, on: false }); draw(); panel("view"); } }, "@" + id.split("/").pop(), icon("x"))),
           videos ? el("button", { type: "button", className: "key small", onclick: () => { for (const id of Object.keys(S.hidden.videos)) { delete S.hidden.videos[id]; ask("hide", { what: "videos", id, on: false }); } draw(); panel("view"); } }, `Bring back ${plural(videos, "video")}`) : null)) : null,
         el("div", { className: "field last" }, el("button", { type: "button", className: "key small", onclick: () => panel("keys") }, "Shortcuts"), el("button", { type: "button", className: "key small", disabled: !Object.keys(S.seen).length, onclick: forget }, "Forget what I've seen")),
       ];
@@ -546,11 +565,11 @@
       let hover;
       screen.addEventListener("pointerenter", () => { if (S.player.autoplay) hover = setTimeout(() => { if (!tile?.byHand) play(screen, false); }, 260); });
       screen.addEventListener("pointerleave", () => clearTimeout(hover));
-      if (r.poster) screen.append(el("img", { src: r.poster + "?name=small", alt: "", loading: "lazy" }));
+      if (r.poster) screen.append(el("img", { src: siteFor(r).small(r.poster), alt: "", loading: "lazy" }));
       screen.append(start);
       if (r.ms) screen.append(el("span", { className: "tag" }, clock(r.ms)));
       const key = (name, label, fn) => el("button", { type: "button", className: "key round small", title: label, "aria-label": label, onclick: fn }, icon(name));
-      screen.append(el("div", { className: "who" }, el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : "Open post"),
+      screen.append(el("div", { className: "who" }, el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : `Open ${siteFor(r).post}`),
         scope === "saved" ? null : key("dots", "Hide", () => { c.menu.hidden = !c.menu.hidden; })));
       const menu = el("div", { className: "menu", hidden: true }, el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "videos"); } }, "Hide this video"), r.handle ? el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "people"); } }, "Hide @" + r.handle) : null);
       screen.append(menu);
@@ -572,11 +591,11 @@
         saveKey(copies),
       );
       others.hidden = !c.open;
-      others.replaceChildren(...(c.open ? copies.map((x) => el("li", {}, el("a", { href: postUrl(x), target: "_blank", rel: "noopener" }, x.handle ? "@" + x.handle : "Post"), el("span", { className: "dim" }, `${Math.min(x.w, x.h)}p · ${new Date(x.at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" })}`))) : []));
+      others.replaceChildren(...(c.open ? copies.map((x) => el("li", {}, el("a", { href: postUrl(x), target: "_blank", rel: "noopener" }, x.handle ? "@" + x.handle : "Post"), el("span", { className: "dim" }, `${Math.min(x.w, x.h)}p${!x.at ? "" : " · " + new Date(x.at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" })}`))) : []));
     }
     return c.node;
   }
-  const postUrl = (r) => `https://x.com/${r.handle || "i"}/status/${r.id}`;
+  const postUrl = (r) => siteFor(r).postUrl(r);
 
   const grouped = new Map(), steadyFor = new Set();
   function groupsOf(t) {
@@ -602,9 +621,9 @@
     for (const b of ui.seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode));
     const on = ui.seg.querySelector(`[data-mode=${S.mode}]`);
     ui.slide.style.cssText = `width:${on.offsetWidth}px;transform:translateX(${on.offsetLeft}px)`;
-    ui.input.placeholder = S.mode === "saved" ? "Search saved videos" : "Topic or @name";
+    ui.input.placeholder = S.mode === "saved" ? "Search saved videos" : T.sorts ? "Topic or @name" : "Topic";
     ui.sort.textContent = S.sort === "top" ? "Top first" : "Newest first";
-    ui.sort.hidden = S.mode !== "hunt";
+    ui.sort.hidden = S.mode !== "hunt" || !T.sorts;
     ui.again.disabled = paused() || leaving || S.mode === "saved";
     ui.auto.setAttribute("aria-pressed", String(S.player.autoplay));
     ui.sound.setAttribute("aria-pressed", String(!S.player.muted));
@@ -619,8 +638,8 @@
   }
   function paintNote() {
     let kids = null;
-    if (paused()) kids = [el("p", {}, `X asked for a pause. Searching is back at ${new Date(S.pauseUntil).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}. Everything here still plays and saves.`)];
-    else if (S.unread) kids = [el("p", {}, "Ultrafeed can't read this page. X may have changed something, or you may be signed out."), el("button", { className: "key small", onclick: () => setPlain(true) }, "Open plain X"), el("button", { className: "key small quiet", onclick: report }, "Copy a report")];
+    if (paused()) kids = [el("p", {}, `${T.name} asked for a pause. Searching is back at ${new Date(S.pauseUntil).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}. Everything here still plays and saves.`)];
+    else if (S.unread) kids = [el("p", {}, `Ultrafeed can't read this page. ${T.name} may have changed something, or you may be signed out.`), el("button", { className: "key small", onclick: () => setPlain(true) }, `Open plain ${T.name}`), el("button", { className: "key small quiet", onclick: report }, "Copy a report")];
     const sig = kids ? kids[0].textContent : "";
     if (ui.note.dataset.sig === sig) return;
     ui.note.dataset.sig = sig;
@@ -660,7 +679,8 @@
       const wait = live && !S.answered && !S.unread;
       return arrange(ui.body, [wait ? empty("Finding videos", t.id === FEED ? "Reading your feed." : `Looking for ${t.text}.`)
         : t.id === FEED ? empty("No videos in this part of your feed", "More reads the next part. Refresh starts over.", live ? moreKey() : null)
-          : empty("No videos for that yet", "Try fewer words, or switch between Top first and Newest first.")]);
+          : T.sorts ? empty("No videos for that yet", "Try fewer words, or switch between Top first and Newest first.")
+            : empty("No videos for that yet", "Try fewer words, or look through every Pin and keep the videos.", live && /^\/search\/videos/.test(path()) ? el("button", { className: "key", disabled: paused(), onclick: () => go(T.searchPath(T.queryOf(path()), "all")) }, "Search every Pin") : null, live ? moreKey() : null)]);
     }
     if (!list.count) {
       const only = list.seen && !list.other;
@@ -679,7 +699,7 @@
     }));
     const again = () => el("button", { className: "key quiet", onclick: refreshHere }, "Refresh");
     ui.end.replaceChildren(...(live ? (follows() && !S.dry ? [el("span", { className: "spin" }), el("span", { className: "dim" }, "Finding more")]
-      : [moreKey(), ...(S.dry ? [el("span", { className: "dim" }, "X has nothing more for this."), again()] : [])])
+      : [moreKey(), ...(S.dry ? [el("span", { className: "dim" }, `${T.name} has nothing more for this.`), again()] : [])])
       : [el("button", { className: "key", disabled: paused(), onclick: () => refresh(t) }, icon("again"), t.id === FEED ? "Refresh" : "Search again")]));
     arrange(ui.body, [ui.grid, ui.end]);
   }
@@ -720,7 +740,7 @@
   function openWatch(r, at = 0) {
     const from = S.mode === "watch" ? S.watchFrom : S.mode === "saved" ? "saved" : "list";
     S.watchFrom = from;
-    S.watchList = (from === "saved" ? Object.values(S.saved).filter((s) => s.state !== "failed").sort((a, b) => b.at - a.at).map((s) => s.record) : flat(here()).map((c) => c[0])).filter((x) => x.mp4.length);
+    S.watchList = (from === "saved" ? Object.values(S.saved).filter((s) => s.state !== "failed").sort((a, b) => b.at - a.at).map((s) => s.record) : flat(here()).map((c) => c[0])).filter((x) => plays(x));
     if (r && !S.watchList.some((x) => x.key === r.key)) S.watchList.unshift(r);
     S.watchAt = r ? S.watchList.findIndex((x) => x.key === r.key) : 0;
     S.watchTime = at;
@@ -729,7 +749,7 @@
   function extendWatch() {
     if (S.watchFrom !== "list" || !S.watchList.length) return;
     const have = new Set(S.watchList.map((x) => x.mediaId));
-    for (const set of flat(here())) if (set[0].mp4.length && !set.some((x) => have.has(x.mediaId))) S.watchList.push(set[0]);
+    for (const set of flat(here())) if (plays(set[0]) && !set.some((x) => have.has(x.mediaId))) S.watchList.push(set[0]);
     if (S.waitNext && S.watchAt + 1 < S.watchList.length) { S.waitNext = false; S.watchAt++; S.watchTime = 0; ui.toast?.remove(); }
   }
   function endWatch() { S.waitNext = false; big?.end(); big = null; ui.watchFor = ""; S.watchList = []; }
@@ -753,10 +773,10 @@
       ui.watchSig = "";
       ui.watchInfo = el("div", { className: "info" });
       const p = (big = UFPlayer.create({
-        sources: r.mp4, poster: r.poster, prefs: S.player, set: setPlayer, slot: ui.watchSave, at: S.watchTime, loop: !S.player.autoplay,
+        ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, slot: ui.watchSave, at: S.watchTime, loop: !S.player.autoplay,
         onprev: () => watchStep(-1), onnext: () => watchStep(1), onplayed: () => markSeen([r]),
         onended: () => { if (S.player.autoplay) watchStep(1); },
-        onerror: () => { if (big === p) toast("X didn't send that video. The post may be gone."); },
+        onerror: () => { if (big === p) toast(`${siteFor(r).name} didn't send that video. The ${siteFor(r).post} may be gone.`); },
       }));
       p.node.querySelector(".pl-view").append(ui.watchInfo);
       ui.watch ||= el("div", { className: "watch" });
@@ -770,14 +790,14 @@
       p.play();
       // The next one is fetched early, so it starts at once.
       const next = S.watchList[S.watchAt + 1];
-      ui.ahead = next ? el("video", { preload: "auto", muted: true, src: next.mp4[0].url }) : null;
+      ui.ahead = next ? el("video", { preload: "auto", muted: true, src: playing(next).sources[0].url }) : null;
       if (!full) p.wake();
     }
     const sig = `${S.watchAt}/${S.watchList.length}/${S.saved[r.mediaId]?.state}`;
     if (ui.watchSig === sig) return;
     ui.watchSig = sig;
     ui.watchSave.replaceChildren(saveKey([r]));
-    ui.watchInfo.replaceChildren(el("span", {}, `${S.watchAt + 1} of ${S.watchList.length}`), el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : "Open post"));
+    ui.watchInfo.replaceChildren(el("span", {}, `${S.watchAt + 1} of ${S.watchList.length}`), el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : `Open ${siteFor(r).post}`));
   }
 
   function paintSaved() {
@@ -801,7 +821,7 @@
   function report() {
     const d = document;
     const lines = {
-      ultrafeed: chrome.runtime.getManifest().version, browser: navigator.userAgent, page: location.pathname,
+      ultrafeed: chrome.runtime.getManifest().version, site: T.id, browser: navigator.userAgent, page: location.pathname,
       newApp: d.documentElement.getAttribute("data-app-version") || false, react: Object.keys(d).some((k) => k.startsWith("__react")) || !!d.getElementById("react-root"),
       posts: d.querySelectorAll("article").length, players: d.querySelectorAll("video").length, answered: S.answered, videosRead: S.heard,
     };
@@ -812,7 +832,7 @@
 
   let last = "";
   let arrived = 0;
-  /** Decides, for the page X is on now, whether to cover it and what to show. */
+  /** Decides, for the page the site is on now, whether to cover it and what to show. */
   function place() {
     const p = path();
     if (p !== last) {
@@ -820,21 +840,23 @@
       const q = T.queryOf(p);
       if (q) {
         let t = S.topics.find((x) => x.queries.some((y) => y.q === q));
-        // A search opened from a link or typed in plain X becomes a topic only while Ultrafeed is showing.
-        if (!t && !S.plain) { t = { id: crypto.randomUUID(), text: T.clean(q.replace(/\s*filter:native_video/g, "")) || q, queries: [{ q, text: q }], items: [], at: Date.now() }; S.topics.unshift(t); changeTopics((all) => { if (!all.some((x) => x.id === t.id)) all.unshift(t); }); }
+        // A search opened from a link or typed on the plain site becomes a topic only while Ultrafeed is showing.
+        if (!t && !S.plain) { t = { id: crypto.randomUUID(), text: T.fromQuery(q), queries: [{ q, text: q }], items: [], at: Date.now() }; S.topics.unshift(t); changeTopics((all) => { if (!all.some((x) => x.id === t.id)) all.unshift(t); }); }
         S.topic = t || null;
       } else S.topic = null;
       S.place = q ? "hunt" : "feed";
       if (S.mode !== "deck") S.mode = S.place;
       ui.input.value = S.topic ? S.topic.text : "";
     }
-    const on = !S.plain && T.covers(p);
+    const on = !S.plain && T.covers(p) && !S.out;
+    if (on) store.set({ site: T.id });
     if (on !== covering || !shade.childNodes.length) cover(on);
     draw();
   }
 
   async function start() {
-    const got = await store.get(["mode", "plain", "sort", "closer", "pauseUntil", "topics", "feed", "prints", "saved", "seen", "hidden", "length", "size", "auto", "player"]);
+    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "seen", "hidden", "length", "size", "auto", "player"]);
+    for (const k of OWN) if (own(k) !== k && own(k) in got) { got[k] = got[own(k)]; delete got[own(k)]; }
     for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player, look: got.player.picked ? got.player.look : S.player.look } : got[k];
     build();
     ready = true;
@@ -844,6 +866,7 @@
     for (const m of waiting.splice(0)) hear(m);
     setInterval(() => {
       if (path() !== last) place();
+      if (covering && !S.out && !S.heard && T.signedOut(document)) { S.out = true; place(); }
       watchDwell();
       fill();
       if (covering && !S.answered && !S.unread && Date.now() - arrived > 15000) { S.unread = true; draw(); }
@@ -857,11 +880,15 @@
     if (c.saved) S.saved = c.saved.newValue || {};
     if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};
     if (c.hidden) S.hidden = c.hidden.newValue || { videos: {}, people: {} };
-    if (c.pauseUntil) S.pauseUntil = c.pauseUntil.newValue || 0;
-    if (c.topics && !leaving) adopt(c.topics.newValue || []);
+    if (c[own("pauseUntil")]) S.pauseUntil = c[own("pauseUntil")].newValue || 0;
+    if (c[own("topics")] && !leaving) adopt(c[own("topics")].newValue || []);
     draw();
   });
-  chrome.runtime.onMessage.addListener((m) => { if (m?.toggle) setPlain(covering); });
+  chrome.runtime.onMessage.addListener((m, _, reply) => {
+    if (m?.show) { S.out = false; if (!covering) setPlain(false); reply({ ok: true }); }
+    // On a page Ultrafeed doesn't cover, such as one post, the button opens it instead.
+    else if (m?.toggle) { const on = T.covers(path()) && !S.out; if (on) setPlain(covering); reply({ ok: on }); }
+  });
 
   mount();
   // Cover first, read settings second, so X's own page never flashes. The bare address waits for X to say where it leads.

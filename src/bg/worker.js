@@ -1,4 +1,4 @@
-// Saves files, and fingerprints covers and frames. Talks only to X's two media hosts.
+// Saves files, fingerprints covers and frames, and opens Ultrafeed. Talks only to the sites' media hosts.
 importScripts("../lib/match.js", "../lib/topics.js");
 
 let line = Promise.resolve();
@@ -13,7 +13,9 @@ function change(key, fallback, fn) {
   line = job.catch(() => {});
   return job;
 }
-const from = (url, host) => { try { const u = new URL(url); return u.protocol === "https:" && u.hostname === host; } catch { return false; } };
+const { SITES } = UFTopics;
+const MEDIA = Object.values(SITES).flatMap((s) => s.media), IMAGES = Object.values(SITES).flatMap((s) => s.images);
+const from = (url, hosts) => { try { const u = new URL(url); return u.protocol === "https:" && hosts.includes(u.hostname); } catch { return false; } };
 
 async function remember(found) {
   await change("prints", {}, (all) => {
@@ -25,7 +27,7 @@ async function remember(found) {
 
 async function coverPrint(url) {
   const u = new URL(url);
-  u.searchParams.set("name", "small");
+  if (u.hostname === "pbs.twimg.com") u.searchParams.set("name", "small");
   const res = await fetch(u, { credentials: "omit" });
   if (!res.ok) return "";
   const img = await createImageBitmap(await res.blob());
@@ -39,7 +41,7 @@ async function coverPrint(url) {
 
 async function covers(items) {
   const known = (await chrome.storage.local.get("prints")).prints || {};
-  const todo = items.filter((i) => from(i.url, "pbs.twimg.com") && known[i.mediaId]?.cover === undefined).slice(0, 80);
+  const todo = items.filter((i) => from(i.url, IMAGES) && known[i.mediaId]?.cover === undefined).slice(0, 80);
   const found = {};
   const next = async () => {
     for (let i; (i = todo.shift()); ) {
@@ -52,7 +54,7 @@ async function covers(items) {
 
 let room = null;
 async function frames(items) {
-  const todo = items.filter((i) => from(i.url, "video.twimg.com")).slice(0, 12);
+  const todo = items.filter((i) => from(i.url, MEDIA)).slice(0, 12);
   if (!todo.length) return;
   room ||= (async () => {
     if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: "src/bg/frames.html", reasons: ["BLOBS"], justification: "Compares a few frames of two videos to see if they are copies." });
@@ -62,8 +64,20 @@ async function frames(items) {
   if (found) await remember(found);
 }
 
+/** For a video that came only as a stream: the first MP4 beside it that really exists. */
+async function beside(r) {
+  for (const url of from(r.hls, MEDIA) ? SITES[r.site || "x"].mp4From(r.hls) : []) {
+    try {
+      const res = await fetch(url, { credentials: "omit", headers: { Range: "bytes=0-1" }, signal: AbortSignal.timeout(8000) });
+      res.body?.cancel();
+      if (res.ok && !/text|xml|json/.test(res.headers.get("content-type") || "")) return { url };
+    } catch { /* try the next */ }
+  }
+  return null;
+}
+
 async function save(r) {
-  const best = (r.mp4 || []).find((v) => from(v.url, "video.twimg.com"));
+  const best = (r.mp4 || []).find((v) => from(v.url, MEDIA)) || (await beside(r));
   if (!best) return { error: "none" };
   const filename = UFTopics.fileName(r);
   let downloadId;
@@ -101,6 +115,7 @@ const jobs = {
   seen: (m) => seen(m.items),
   forget: () => change("seen", {}, (all) => { for (const k of Object.keys(all)) delete all[k]; }),
   hide,
+  open: (m, tab) => openSite(m.site, tab),
   covers: (m) => covers(m.items),
   frames: (m) => frames(m.items),
   save: (m) => save(m.record),
@@ -113,9 +128,54 @@ const jobs = {
 };
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !sender.tab || !Object.hasOwn(jobs, m?.job)) return;
-  jobs[m.job](m).then((r) => reply(r || {}), () => reply({ error: "failed" }));
+  Promise.resolve(jobs[m.job](m, sender.tab)).then((r) => reply(r || {}), () => reply({ error: "failed" }));
   return true;
 });
-chrome.action.onClicked.addListener((tab) => {
-  chrome.tabs.sendMessage(tab.id, { toggle: true }).catch(() => chrome.tabs.create({ url: "https://x.com/home" }));
+
+// ---- The fast way in ----------------------------------------------------------------------------
+
+/** Goes to Ultrafeed on a site: the tab that already has it, or a new one. */
+async function openSite(id, tab, path) {
+  const site = SITES[id] || SITES.x;
+  await chrome.storage.local.set({ [site.id === "x" ? "plain" : "plain:" + site.id]: false });
+  if (path) return void (await go(tab, site.origin + path));
+  const tabs = (await chrome.tabs.query({})).filter((t) => { try { const u = new URL(t.url); return site.owns(u.hostname) && site.covers(u.pathname + u.search); } catch { return false; } });
+  const there = tabs.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+  if (!there) return void (await go(tab, site.origin + site.home));
+  await chrome.tabs.update(there.id, { active: true });
+  await chrome.windows.update(there.windowId, { focused: true });
+  chrome.tabs.sendMessage(there.id, { show: true }).catch(() => chrome.tabs.reload(there.id));
+}
+const go = (tab, url) => chrome.tabs.create({ url, ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
+const lastSite = async () => (await chrome.storage.local.get("site")).site || "x";
+
+// The toolbar button and Alt+U. On a covered page they switch to the plain site and back; anywhere else they open Ultrafeed.
+chrome.action.onClicked.addListener(async (tab) => {
+  const got = await chrome.tabs.sendMessage(tab.id, { toggle: true }).catch(() => null);
+  if (!got?.ok) await openSite(await lastSite(), tab);
+});
+
+// "uf" and a space in the address bar. "uf storm" hunts on the site used last; "uf pin storm" and "uf x storm" pick one.
+async function asked(text) {
+  const m = /^\s*(?:(x|pin|pins|pinterest)\b)?\s*([\s\S]*)$/i.exec(text);
+  const id = m[1] ? (m[1].toLowerCase() === "x" ? "x" : "pinterest") : await lastSite();
+  return { id, words: UFTopics.clean(m[2]) };
+}
+const xml = (s) => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
+chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
+  const { id, words } = await asked(text);
+  chrome.omnibox.setDefaultSuggestion({ description: words ? `Hunt ${SITES[id].name} for ${xml(words)}` : `Open Ultrafeed on ${SITES[id].name}` });
+  const other = id === "x" ? "pinterest" : "x";
+  suggest([{ content: `${other} ${words}`.trim() + (words ? "" : " "), description: words ? `Hunt ${SITES[other].name} for ${xml(words)}` : `Open Ultrafeed on ${SITES[other].name}` }]);
+});
+chrome.omnibox.onInputEntered.addListener(async (text, where) => {
+  const { id, words } = await asked(text);
+  const site = SITES[id];
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!words) return openSite(id, tab);
+  const { sort = "top" } = await chrome.storage.local.get("sort");
+  const url = site.origin + site.searchPath(site.toQuery(words), sort);
+  await chrome.storage.local.set({ [id === "x" ? "plain" : "plain:" + id]: false });
+  if (where === "currentTab" && tab) return chrome.tabs.update(tab.id, { url });
+  return chrome.tabs.create({ url, active: where !== "newBackgroundTab" });
 });

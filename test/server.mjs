@@ -49,12 +49,46 @@ const env={getStore:()=>({getSource:()=>source})};
 setTimeout(()=>{const root={stateNode:{}};root.stateNode.current={memoizedProps:{},child:{memoizedProps:{router:{options:{context:{relayEnvironment:env}}}},child:null,sibling:null},sibling:null};document['__reactContainer$t']=root;
 for(const c of [...document.documentElement.children])if(!['HEAD','BODY'].includes(c.tagName))c.remove();},300);
 </script></body></html>`;
+// A stand-in for Pinterest: the first Pins inside the page, the rest by request, and rules that block outside media.
+const sig = (m) => ("a" + m).padEnd(32, "0");
+const at = (m) => { const f = sig(m); return `${f.slice(0, 2)}/${f.slice(2, 4)}/${f.slice(4, 6)}/${f}`; };
+const vids = (m, w, h, ms) => ({ ...(m === "116" ? {} : { V_720P: { url: `https://v1.pinimg.com/videos/mc/720p/${at(m)}.mp4`, width: w, height: h, duration: ms, thumbnail: `https://i.pinimg.com/videos/thumbnails/originals/${at(m)}.0000000.jpg` } }), V_HLSV4: { url: `https://v1.pinimg.com/videos/mc/hls/${at(m)}.m3u8`, width: w, height: h, duration: ms, thumbnail: `https://i.pinimg.com/videos/thumbnails/originals/${at(m)}.0000000.jpg` } });
+const pinOf = ([n, who, m, text, w, h, ms, o = {}]) => ({ id: String(900000 + n), type: "pin", grid_title: text, description: "", created_at: "Tue, 15 Dec 2026 10:00:00 +0000", is_promoted: !!o.ad, reaction_counts: { 1: 4821 }, pinner: { id: "77" + n, username: who, full_name: who }, images: { "736x": { url: `https://i.pinimg.com/736x/${at(m || "117")}.jpg`, width: 736, height: 900 } },
+  ...(m ? (o.story ? { story_pin_data: { pages: [{ blocks: [{ type: "story_pin_video_block", video: { id: "5" + n, video_list: vids(m, w, h, ms) } }] }] } } : { videos: { id: "5" + n, video_list: vids(m, w, h, ms) } }) : {}) });
+const relayPin = (p) => { const o = pinOf(p); return { __typename: "Pin", id: "UGlu" + p[0], entityId: o.id, gridTitle: o.grid_title, createdAt: o.created_at, pinner: { username: p[1], fullName: p[1] }, videos: { videoList: { v720P: o.videos.video_list.V_720P, vHLSV4: o.videos.video_list.V_HLSV4 } } }; };
+const PINS = [[1, "clay_studio", "111", "Throwing a tall vase", 720, 1280, 12000], [2, "repinner", "111", "vase", 720, 1280, 12000], [3, "photo_only", "", "Glaze chart"], [4, "kilnfan", "116", "Opening the kiln", 360, 640, 15000], [5, "seller", "117", "Buy a wheel", 640, 360, 6000, { ad: true }], [6, "ideas", "114", "Slab mug in five steps", 640, 360, 9000, { story: true }]];
+function pinterest(state, u, a) {
+  if (u.pathname.startsWith("/resource/")) {
+    if (state.limit) { a.writeHead(429, { "retry-after": "600" }); return a.end(); }
+    const d = JSON.parse(u.searchParams.get("data")).options;
+    const list = d.page > 1 ? [[20, "wheelhouse", "115", "Pulling handles", 640, 360, 12000]] : PINS;
+    a.writeHead(200, { "content-type": "application/json" });
+    return a.end(JSON.stringify({ resource_response: { status: "success", data: u.pathname.includes("Search") ? { results: list.map(pinOf) } : list.map(pinOf) } }));
+  }
+  a.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.pinimg.com; media-src blob:; connect-src 'self' https://*.pinimg.com" });
+  if (state.out) return a.end('<!doctype html><html><body><div id="__PWS_ROOT__"><button data-test-id="simple-login-button">Log in</button></div></body></html>');
+  const search = u.pathname.startsWith("/search/");
+  const first = state.graph ? `<script>window.__PWS_RELAY_REGISTER_COMPLETED_REQUEST__&&0;(()=>{})("spec%22%7B", ${JSON.stringify({ data: { v3HomeFeed: { edges: PINS.filter((p) => p[2] === "111").map((p) => ({ node: relayPin(p) })) } } })});</script>`
+    : search ? "" : `<script id="__PWS_INITIAL_PROPS__" type="application/json">${JSON.stringify({ initialReduxState: { pins: Object.fromEntries(PINS.map((p) => [String(900000 + p[0]), pinOf(p)])) } })}</script>`;
+  a.end(`<!doctype html><html><body><div id="__PWS_ROOT__">${`<div style="height:600px">4,821 reactions</div>`.repeat(5)}</div>${first}<script>
+document.addEventListener('keydown',()=>window.heard=1);
+const load=n=>{const x=new XMLHttpRequest();x.open('GET','/resource/${search ? "BaseSearch" : "UserHomefeed"}Resource/get/?data='+encodeURIComponent(JSON.stringify({options:{page:n}})));x.send()};
+${search ? "load(1);" : ""}let more=0;addEventListener('scroll',()=>{if(!more&&innerHeight+scrollY>=document.documentElement.scrollHeight-50){more=1;load(2)}});
+</script></body></html>`);
+}
 export function serve(state) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uf-cert-"));
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 2 -subj /CN=x.com`, { stdio: "ignore" });
   const s = https.createServer({ key: fs.readFileSync(dir + "/k.pem"), cert: fs.readFileSync(dir + "/c.pem") }, (q, a) => {
     const h = q.headers.host.split(":")[0], u = new URL(q.url, "https://" + h);
     state.hits.push(h + u.pathname + u.search);
+    if (h === "www.pinterest.com") return pinterest(state, u, a);
+    if (/pinimg\.com$/.test(h)) {
+      const n = /\/a(\d{3})0+/.exec(u.pathname)?.[1], jpg = u.pathname.endsWith(".jpg");
+      // Pin 116 comes only as a stream, with a 720p MP4 beside it.
+      if (!n || u.pathname.includes("m3u8") || (n === "116" && !jpg && !u.pathname.includes("/mc/720p/"))) { a.writeHead(404); return a.end(); }
+      u.pathname = "/" + n + (jpg ? ".jpg" : ".mp4");
+    }
     if (h === "x.com") {
       if (u.pathname.startsWith("/i/api/")) {
         if (state.limit) { a.writeHead(429, { "x-rate-limit-reset": String(Math.floor(Date.now() / 1000) + 600) }); return a.end(); }
@@ -67,6 +101,7 @@ export function serve(state) {
     const file = M + path.basename(u.pathname).replace(/^9\d*(\d)\./, (_, d) => "11" + (+d % 6 + 1) + ".");
     if (!fs.existsSync(file)) { a.writeHead(404); return a.end(); }
     const buf = fs.readFileSync(file), type = file.endsWith("jpg") ? "image/jpeg" : "video/mp4";
+    a.setHeader("access-control-allow-origin", "*");
     const r = /bytes=(\d+)-(\d*)/.exec(q.headers.range || "");
     if (r) { const b = +r[1], e = r[2] ? +r[2] : buf.length - 1; a.writeHead(206, { "content-type": type, "content-range": `bytes ${b}-${e}/${buf.length}`, "accept-ranges": "bytes", "content-length": e - b + 1 }); return a.end(buf.subarray(b, e + 1)); }
     a.writeHead(200, { "content-type": type, "content-length": buf.length, "accept-ranges": "bytes" }); a.end(buf);

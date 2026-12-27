@@ -107,3 +107,16 @@ test("remembers what was seen, and knows a re-upload by its cover and length", (
   assert.ok(!M.wasSeen({ mediaId: "d", ms: 12000 }, prints, seen));
   assert.ok(!M.wasSeen({ mediaId: "e", ms: 12000 }, prints, seen));
 });
+test("Pinterest: addresses, searches and MP4s beside a stream", () => {
+  const P = T.siteOf("www.pinterest.co.uk");
+  assert.equal(P.id, "pinterest"); assert.equal(T.siteOf("uk.pinterest.com").id, "pinterest"); assert.equal(T.siteOf("x.com").id, "x");
+  for (const h of ["pinterest.com.evil.io", "ads.pinterest.com", "business.pinterest.com", "help.pinterest.com"]) assert.equal(T.siteOf(h), undefined);
+  assert.equal(P.queryOf(P.searchPath("clay & kiln")), "clay & kiln");
+  assert.ok(P.covers("/") && P.covers("/homefeed/") && !P.covers("/pin/12/") && !P.covers("/someone/board/") && !P.covers("/settings/"));
+  assert.equal(P.mp4From("https://v1.pinimg.com/videos/mc/hls/aa/bb/cc/" + "aabbcc".padEnd(32, "0") + ".m3u8")[0], "https://v1.pinimg.com/videos/mc/720p/aa/bb/cc/" + "aabbcc".padEnd(32, "0") + ".mp4");
+  assert.deepEqual(P.mp4From("https://evil.io/videos/mc/hls/x.m3u8"), []);
+});
+test("Pinterest: finds JSON inside a script's call", () => {
+  const { jsonIn } = require("../src/lib/pins.js");
+  assert.deepEqual(jsonIn('f("a%7B{", {"a":"}\\"{","b":[1]});').at(-1), { a: '}"{', b: [1] });
+});

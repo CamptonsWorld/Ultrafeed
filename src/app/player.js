@@ -9,7 +9,7 @@
    * prefs: { muted, volume, speed, look } shared by every player. set(patch) keeps a change.
    * sources: [{ url, w, h }] best first. small: the version that fits in a tile.
    */
-  function create({ sources, poster = "", prefs, set, small = false, at = 0, loop = true, slot = null, onprev, onnext, onexpand, onplayed, onended, onerror, onhold }) {
+  function create({ sources, spare = [], poster = "", prefs, set, small = false, at = 0, loop = true, slot = null, onprev, onnext, onexpand, onplayed, onended, onerror, onhold }) {
     let src = small ? sources.findLast((s) => Math.min(s.w, s.h) >= 480) || sources[0] : sources[0];
     const v = el("video", { playsInline: true, poster, src: src.url, loop, preload: "auto" });
     v.setAttribute("disableremoteplayback", "");
@@ -89,13 +89,36 @@
     v.addEventListener("play", () => { node.classList.add("on"); swap(playKey, "pause", "Pause"); wake(); });
     v.addEventListener("pause", () => { node.classList.remove("on", "idle"); swap(playKey, "play", "Play"); });
     v.addEventListener("ended", () => onended?.());
-    v.addEventListener("error", () => { if (v.getAttribute("src")) onerror?.(); });
+    let others = [...spare];
+    v.addEventListener("error", () => {
+      if (!v.getAttribute("src")) return;
+      const next = others.shift();
+      if (next) { v.src = (src = next).url; sync(); play(); return; }
+      if (file) return onerror?.();
+      whole([...sources.slice(0, 1), ...spare].filter((s) => !/\.m3u8/.test(s.url)));
+    });
+    /** Some pages forbid playing straight from the media host, but allow a fetched copy. */
+    let file = "", ended = false;
+    async function whole(list) {
+      for (const s of list) {
+        try {
+          const res = await fetch(s.url, { credentials: "omit" });
+          if (!res.ok || /text|json|xml/.test(res.headers.get("content-type") || "")) continue;
+          const blob = await res.blob();
+          if (ended) return;
+          file = URL.createObjectURL(blob);
+          v.src = file; src = s; sync(); play();
+          return;
+        } catch { /* try the next */ }
+      }
+      if (!ended) onerror?.();
+    }
     if (at) v.addEventListener("loadedmetadata", () => { v.currentTime = at; }, { once: true });
     sync();
 
     return {
       node, video: v, repeat, play, toggle, seek, full, pip, sync, touched, wake,
-      end() { clearTimeout(idle); v.pause(); v.removeAttribute("src"); v.load(); node.remove(); },
+      end() { ended = true; clearTimeout(idle); if (file) setTimeout(() => URL.revokeObjectURL(file), 0); v.pause(); v.removeAttribute("src"); v.load(); node.remove(); },
     };
   }
 

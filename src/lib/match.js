@@ -124,7 +124,7 @@
     const links = a.links.map(linkKey).filter(Boolean);
     const link = links.some((l) => b.links.map(linkKey).includes(l));
     if (shared < 2 && !link) return 0;
-    const days = Math.abs(a.at - b.at) / 864e5;
+    const days = a.at && b.at ? Math.abs(a.at - b.at) / 864e5 : 0;
     return Math.min(1, cosine(va, vb) + (link ? 0.4 : 0)) * Math.exp(-days / 10);
   }
 

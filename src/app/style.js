@@ -26,7 +26,11 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .key.toggle{min-width:92px;color:var(--dim)}
 .key.toggle[aria-pressed=true],.key.small[aria-pressed=true]{background:var(--fill);color:var(--onfill);border-color:transparent}
 .key.small svg{width:12px;height:12px}
-.ask{position:relative;flex:1 1 260px;max-width:520px;display:flex}
+.sites{display:flex;gap:2px}
+.sites button{border:0;background:none;height:28px;padding:0 9px;border-radius:14px;color:var(--dim);font-weight:600;cursor:pointer}
+.sites button:hover{color:var(--fg)}
+.sites button[aria-pressed=true]{color:var(--fg);background:var(--key2)}
+.ask{position:relative;flex:1 1 150px;max-width:520px;display:flex}
 .ask svg{position:absolute;left:13px;top:10px;color:var(--dim);pointer-events:none}
 .ask input{width:100%;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--well);padding:0 14px 0 36px;box-shadow:inset 0 1px 3px var(--lip);font-size:13px}
 .ask input::placeholder{color:var(--dim)}
