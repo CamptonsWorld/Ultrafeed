@@ -7,9 +7,10 @@
 
   /**
    * prefs: { muted, volume, speed, look } shared by every player. set(patch) keeps a change.
+   * save: the app's own Save button, shown beside Play.
    * sources: [{ url, w, h }] best first. small: the version that fits in a tile.
    */
-  function create({ sources, spare = [], poster = "", prefs, set, small = false, at = 0, loop = true, slot = null, onprev, onnext, onexpand, onplayed, onended, onerror, onhold }) {
+  function create({ sources, spare = [], poster = "", prefs, set, small = false, at = 0, loop = true, save = null, onprev, onnext, onexpand, onlink, onhide, onplayed, onended, onerror, onhold }) {
     let src = small ? sources.findLast((s) => Math.min(s.w, s.h) >= 480) || sources[0] : sources[0];
     const v = el("video", { playsInline: true, poster, src: src.url, loop, preload: "auto" });
     v.setAttribute("disableremoteplayback", "");
@@ -28,11 +29,17 @@
     const pipKey = document.pictureInPictureEnabled ? key("pip", "Keep on top of other windows", pip) : null;
     const fullKey = key("full", "Full screen", full);
 
-    const a = small ? [playKey, muteKey] : [onprev && key("up", "Previous video", onprev), playKey, onnext && key("down", "Next video", onnext), el("span", { className: "snd" }, muteKey, vol)];
-    const b = small ? [onexpand && key("grow", "Open in Watch", onexpand)] : [speedKey, sizeKey, loopKey, pipKey, slot, fullKey];
+    const jumps = [key("back", "Back 5 seconds", () => seek(-5), "pk-more"), key("ahead", "Forward 5 seconds", () => seek(5), "pk-more")];
+    const linkKey = onlink && key("link", "Copy link", onlink, "pk-link");
+    const a = small ? [playKey, save, muteKey, jumps] : [onprev && key("up", "Previous video", onprev), playKey, onnext && key("down", "Next video", onnext), save, jumps, el("span", { className: "snd" }, muteKey, vol)];
+    const b = small ? [speedKey, linkKey, fullKey, onexpand && key("grow", "Open in Watch", onexpand)] : [speedKey, sizeKey, loopKey, pipKey, linkKey, onhide && key("hide", "Hide this video", onhide, "pk-more"), fullKey];
+    fullKey.classList.add("pk-full"); speedKey.classList.add("pk-speed");
     const hit = el("button", { type: "button", className: "hit", tabIndex: -1, "aria-hidden": "true", onclick: toggle, ondblclick: () => (small && onexpand ? onexpand() : full()) });
     const mid = el("span", { className: "mid" }, icon("play"));
-    const ui = el("div", { className: "pl-ui" }, el("div", { className: "pl-a" }, a), el("div", { className: "pl-t" }, now, pos, left), el("div", { className: "pl-b" }, b));
+    const ui = el("div", { className: "pl-ui" }, el("div", { className: "pl-a" }, a.flat()), el("div", { className: "pl-t" }, now, pos, left), el("div", { className: "pl-b" }, b));
+    // Hairline prints the time right after the first group of keys, however wide that is.
+    const wide = new ResizeObserver(() => ui.style.setProperty("--tx", ui.firstChild.offsetWidth + 10 + "px"));
+    wide.observe(ui.firstChild);
     const view = el("div", { className: "pl-view" }, v, hit, mid);
     const node = el("div", { className: "pl" + (small ? " small" : "") }, view, ui);
 
@@ -51,6 +58,7 @@
     function seek(d) { if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration - 0.05, v.currentTime + d)); wake(); }
     function full() {
       const root = node.getRootNode();
+      if (small) onhold?.(v.paused);
       if (root.fullscreenElement) document.exitFullscreen(); else node.requestFullscreen?.().catch(() => {});
     }
     function pip() { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); else v.requestPictureInPicture().catch(() => {}); }
@@ -118,7 +126,7 @@
 
     return {
       node, video: v, repeat, play, toggle, seek, full, pip, sync, touched, wake,
-      end() { ended = true; clearTimeout(idle); if (file) setTimeout(() => URL.revokeObjectURL(file), 0); v.pause(); v.removeAttribute("src"); v.load(); node.remove(); },
+      end() { ended = true; clearTimeout(idle); wide.disconnect(); if (file) setTimeout(() => URL.revokeObjectURL(file), 0); v.pause(); v.removeAttribute("src"); v.load(); node.remove(); },
     };
   }
 
@@ -141,6 +149,10 @@
 .pk:active{transform:scale(.93);transition-duration:.07s}
 .pk[aria-pressed=true]{background:rgb(255 255 255/.16)}
 .pl :focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.pk-save{gap:6px;padding:0 12px 0 10px!important}
+.pk-save:disabled{opacity:.45;cursor:not-allowed}
+.pk .spin{width:13px;height:13px}
+.pl:fullscreen video{object-fit:contain}
 .tm{font-size:12px;font-weight:600;min-width:32px}
 .tm.of{text-align:right;opacity:.72}
 .rng{--p:0%;--b:0%;-webkit-appearance:none;appearance:none;height:20px;margin:0;background:none;cursor:pointer;min-width:0}
@@ -152,7 +164,7 @@
 .pl.idle .pl-ui:has(:focus-visible){opacity:1;pointer-events:auto}
 
 /* Dock: a floating pill */
-.pl[data-look=dock] .pl-ui{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(760px,calc(100% - 28px));padding:6px 8px;border-radius:25px;background:#141417;border:1px solid rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.09),0 14px 36px rgb(0 0 0/.5)}
+.pl[data-look=dock] .pl-ui{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(1080px,calc(100% - 28px));padding:6px 8px;border-radius:25px;background:#141417;border:1px solid rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.09),0 14px 36px rgb(0 0 0/.5)}
 .pl[data-look=dock].idle .pl-ui{transform:translate(-50%,12px)}
 .pl[data-look=dock] .pk-play{background:#fafafa;color:#09090b}
 
@@ -180,12 +192,14 @@
 .pl[data-look=rail] .pl-t{grid-area:t}
 .pl[data-look=rail] .pk{width:44px;height:44px;min-width:44px;padding:0;border-radius:22px;background:#141417;border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.09)}
 .pl[data-look=rail] .pk[aria-pressed=true]{background:#3a3a41}
+.pl[data-look=rail] .pk-save{padding:0!important}.pl[data-look=rail] .pk-save span:not(.spin){display:none}
 .pl[data-look=rail] .snd{position:relative}
 .pl[data-look=rail] .vol{position:absolute;right:52px;top:12px;opacity:0;pointer-events:none;transition:opacity .12s}
 .pl[data-look=rail] .snd:is(:hover,:focus-within) .vol{opacity:1;pointer-events:auto}
 .pl[data-look=rail] .snd::before{content:"";position:absolute;right:44px;width:90px;height:44px}
 .pl[data-look=rail].idle .pl-ui{transform:translateX(12px)}
-@container (max-height:560px){.pl[data-look=rail] .pk{height:34px;border-radius:17px}.pl[data-look=rail] :is(.pl-a,.pl-b){gap:4px}.pl[data-look=rail] .vol{top:7px}}
+@container (max-height:800px){.pl[data-look=rail] .pk{height:34px;border-radius:17px}.pl[data-look=rail] :is(.pl-a,.pl-b){gap:4px}.pl[data-look=rail] .vol{top:7px}}
+@container (max-height:560px){.pl[data-look=rail] .pk-more{display:none}}
 
 /* Deck bar: controls under the picture, never on it */
 .pl[data-look=bar] .pl-ui{padding:8px 14px 12px;flex-wrap:wrap;justify-content:space-between;background:var(--card,#111113);color:var(--fg,#fafafa);border-top:1px solid var(--line,rgb(255 255 255/.11))}
@@ -196,13 +210,23 @@
 
 /* Inside a tile */
 .pl.small{--pad:8px}
-.pl[data-look=small] .pl-ui{padding:26px 8px 8px;flex-wrap:nowrap}
+.pl[data-look=small] .pl-ui{padding:26px 8px 6px;gap:0}
+.pl.small .pl-t{flex:1 0 100%;order:-1;padding:0 4px;gap:6px}
+.pl.small :is(.pl-a,.pl-b){gap:1px}
+.pl.small .pk.wide{width:auto;min-width:30px;padding:0 4px;font-size:12px}
+.pl.small .pk-save{padding:0 9px 0 7px!important}
 .pl.small .pk{width:30px;height:30px}
 .pl.small .pk svg{width:15px;height:15px}
 .pl.small .mid{width:44px;height:44px;margin:-22px}
 .pl.small .mid svg{width:18px;height:18px;margin-left:2px}
 .pl.small .tm{font-size:11px}
-@container (max-width:640px){.pl .vol,.pl .pl-b .pk[title^=Keep]{display:none}.pl[data-look=line] .pl-t{--tx:164px}.pl[data-look=line] .tm.of,.pl[data-look=line] .pl-b :is([title=Speed],[title^=Repeat]){display:none}.pl[data-look=dock] .pl-ui{flex-wrap:wrap;justify-content:space-between}.pl[data-look=dock] .pl-t{flex:1 0 100%;order:-1;padding:2px 8px 0}}
+@container (max-width:1100px){.pl[data-look=dock] .pk-more{display:none}}
+@container (max-width:900px){.pl[data-look=line] .pk-more,.pl[data-look=bar] .pk-more{display:none}}
+@container (max-width:440px){.pl.small .pk-more{display:none}}
+@container (max-width:310px){.pl.small .pk-full{display:none}}
+@container (max-width:250px){.pl.small :is(.pk-speed,.pk-link){display:none}}
+@container (max-width:480px){.pl:not(.small) .pk-save span:not(.spin){display:none}.pl:not(.small) .pk-link{display:none}}
+@container (max-width:700px){.pl:not([data-look=rail]) .vol,.pl .pl-b .pk[title^=Keep]{display:none}.pl[data-look=line] .tm.of,.pl[data-look=line] .pl-b :is([title=Speed],[title^=Repeat]){display:none}.pl[data-look=dock] .pl-ui{flex-wrap:wrap;justify-content:space-between}.pl[data-look=dock] .pl-t{flex:1 0 100%;order:-1;padding:2px 8px 0}}
 @media (prefers-reduced-motion:reduce){.pl *{transition-duration:.01ms!important}}
 `;
   globalThis.UFPlayer = { create, css, LOOKS, SPEEDS };
