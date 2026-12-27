@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ultrafeed: X with only the videos</title>
-<meta name="description" content="A browser extension that turns x.com into a deck of videos. No likes, views or captions. Search a topic, see each video once, save the MP4.">
+<title>Ultrafeed: X and Pinterest with only the videos</title>
+<meta name="description" content="A browser extension that turns X and Pinterest into a deck of videos. No likes, views or captions. Search a topic, see each video once, save the MP4.">
 <meta name="theme-color" content="#09090b">
 <link rel="canonical" href="https://camptonsworld.github.io/Ultrafeed/">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="logo-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="logo-512.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ultrafeed: X with only the videos">
+<meta property="og:title" content="Ultrafeed: X and Pinterest with only the videos">
 <meta property="og:description" content="Search a topic, see each video once, save the MP4.">
 <meta property="og:url" content="https://camptonsworld.github.io/Ultrafeed/">
 <meta property="og:image" content="https://camptonsworld.github.io/Ultrafeed/og.jpg">
@@ -122,8 +122,8 @@ footer a{padding-block:8px}
 <header><div class="wrap">
 <nav aria-label="Main"><a class="home" href="#top" id="top"><img src="logo.svg" alt="">Ultrafeed</a><a class="key quiet opt" href="#install">Install</a><a class="key quiet" href="https://github.com/CamptonsWorld/Ultrafeed">GitHub</a></nav>
 <div class="lead">
-<h1>X with only the videos.</h1>
-<div><p>Ultrafeed is a browser extension. Open x.com and the likes, views and captions are gone. Search a topic, see each video once, save the MP4.</p>
+<h1>X and Pinterest, only the videos.</h1>
+<div><p>Ultrafeed is a browser extension. Open x.com or pinterest.com and the likes, views and captions are gone. Search a topic, see each video once, save the MP4.</p>
 <div class="go"><a class="key main" href="ultrafeed.zip" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a><a class="key" href="#install">How to install</a></div></div>
 </div>
 <div id="demo" data-v="deck">
@@ -131,7 +131,7 @@ footer a{padding-block:8px}
 <div class="seg" role="group" aria-label="Compare"><button type="button" id="b-plain" aria-pressed="false">Plain X</button><button type="button" id="b-deck" aria-pressed="true">Ultrafeed</button></div></div>
 <div class="view"><div class="plain" id="plain" inert></div><div class="deck" id="deck"></div></div>
 </div>
-<p class="cap">Press Plain X to see the same posts before. In your browser, <b>Alt+U</b> switches. Sample posts and drawn videos.</p>
+<p class="cap">Press Plain X to see the same posts before. In your browser, <b>Alt+U</b> switches, and opens Ultrafeed from any other tab. Sample posts and drawn videos.</p>
 </div></header>
 
 <section><div class="wrap two">
@@ -152,7 +152,7 @@ footer a{padding-block:8px}
 </ul></div></section>
 
 <section style="padding-top:0"><div class="wrap two">
-<div><h2>MP4s, in one folder.</h2><p>Press MP4 and the best size X has goes to Downloads, in a folder called Ultrafeed. Each file is named after the person and the date. If a creator turned downloads off, the button stays grey.</p></div>
+<div><h2>MP4s, in one folder.</h2><p>Press MP4 and the best size the site has goes to Downloads, in a folder called Ultrafeed. Each file is named after the person and the date. If a creator on X turned downloads off, the button stays grey.</p></div>
 <div class="path" aria-label="Example files"><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Downloads › Ultrafeed</div><div><img src="media/sea.jpg" alt="" loading="lazy"><span>saltandsail_2026-12-24_1995.mp4</span></div><div><img src="media/train.jpg" alt="" loading="lazy"><span>alpinerail_2026-12-22_1987.mp4</span></div><div><img src="media/rocket.jpg" alt="" loading="lazy"><span>padcam_2026-12-19_1972.mp4</span></div></div>
 </div></section>
 
@@ -162,7 +162,7 @@ footer a{padding-block:8px}
 <li><h3>Unzip it</h3><p>Download the zip and unzip it somewhere it can stay.</p></li>
 <li><h3>Open extensions</h3><p>Go to <code>chrome://extensions</code> and turn on Developer mode.</p></li>
 <li><h3>Load it</h3><p>Press Load unpacked and pick the Ultrafeed folder.</p></li>
-<li><h3>Open x.com</h3><p>Sign in as usual. Ultrafeed is already there.</p></li>
+<li><h3>Open x.com or pinterest.com</h3><p>Sign in as usual. Ultrafeed is already there.</p></li>
 </ol>
 <a class="key" href="ultrafeed.zip" download>Download Ultrafeed</a>
 </div></section>
@@ -170,11 +170,11 @@ footer a{padding-block:8px}
 <section><div class="wrap">
 <h2>What it reads, and what it keeps.</h2>
 <div class="facts">
-<div><h3>It reads the page you opened</h3><p>Ultrafeed uses what X already sent your browser. It doesn't call X's private endpoints or copy your sign-in.</p></div>
+<div><h3>It reads the page you opened</h3><p>Ultrafeed uses what the site already sent your browser. It doesn't call private endpoints or copy your sign-in.</p></div>
 <div><h3>It stays in your browser</h3><p>Topics, saved videos and what you've seen are stored on your PC. There is no server and no telemetry.</p></div>
 <div><h3>It waits for you</h3><p>One press is one search. The feed loads more as you scroll, and stops soon after you do.</p></div>
 </div>
-<div class="risk"><h3>Know this first</h3><p>X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. Ultrafeed keeps the risk low, not zero. It isn't made or approved by X.</p></div>
+<div class="risk"><h3>Know this first</h3><p>X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. Pinterest's guidelines ban automation it hasn't approved. Ultrafeed keeps the risk low, not zero. It isn't made or approved by X or Pinterest. Pinterest support is new in 0.4 and has only been tested on a stand-in site so far.</p></div>
 </div></section>
 
 <footer><div class="wrap"><span>Made by Campton</span><a href="https://github.com/CamptonsWorld/Ultrafeed">Source on GitHub</a><a href="https://github.com/CamptonsWorld/LensUI">Lens, the desktop it takes its look from</a></div></footer>
