@@ -165,6 +165,38 @@
     return moments.map((m) => ({ copies: m.map((s) => s.map((i) => items[i]).sort(better)) }));
   }
 
+  /**
+   * Adds to a list that's being scrolled without moving it. Everything down to the last moment that has been
+   * on screen keeps its place and its best copy; new copies tuck in behind, and the rest goes underneath.
+   */
+  function steady(prev, next, onScreen) {
+    const top = prev.findLastIndex((m) => m.copies.some((s) => s.some(onScreen)));
+    if (top < 0) return next;
+    const head = prev.slice(0, top + 1).map((m) => ({ copies: m.copies.map((s) => [...s]) }));
+    const home = new Map();
+    for (const m of head) for (const s of m.copies) for (const r of s) { home.set(r.key, s); if (r.mediaId) home.set(r.mediaId, s); }
+    const rest = [];
+    for (const m of next) {
+      const left = [];
+      for (const s of m.copies) {
+        const at = s.find((r) => home.has(r.key) || home.has(r.mediaId));
+        if (!at) { left.push(s); continue; }
+        const set = home.get(at.key) || home.get(at.mediaId);
+        for (const r of s) if (!home.has(r.key)) { set.push(r); home.set(r.key, set); }
+      }
+      if (left.length) rest.push({ copies: left });
+    }
+    return [...head, ...rest];
+  }
+
+  /** Groups what's new against the last 120 above it, so a long scroll stays quick. */
+  function extend(prev, items, prints, query, onScreen) {
+    const top = prev.findLastIndex((m) => m.copies.some((s) => s.some(onScreen)));
+    const above = prev.slice(0, top + 1).flatMap((m) => m.copies.flat());
+    const kept = new Set(above.map((r) => r.key));
+    return steady(prev, group([...above.slice(-120), ...items.filter((r) => !kept.has(r.key))], prints, query), onScreen);
+  }
+
   function sameClip(a, b, prints) {
     const p = prints[a.mediaId], q = prints[b.mediaId];
     if (p?.frames?.length && q?.frames?.length) return sameFootage(p.frames, q.frames);
@@ -253,7 +285,7 @@
     return [k - 1, k, k + 1].some((n) => (index.byLength.get(n) || []).some(([c, ms]) => Math.abs(ms - r.ms) <= 600 && distance(c, cover) <= 6));
   }
 
-  const api = { seenIndex, wasSeen, fingerprint, distance, sameFootage, group, doubtful, alsoTry, words };
+  const api = { steady, extend, seenIndex, wasSeen, fingerprint, distance, sameFootage, group, doubtful, alsoTry, words };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.UFMatch = api;
 })();

@@ -168,6 +168,38 @@ await step("Feed goes back to the home feed, and Refresh loads it again", async 
   await page.locator(".clip").first().waitFor();
   await shot("feed");
 });
+await step("the feed keeps filling as it's scrolled, and nothing above moves", async () => {
+  state.deep = true;
+  await page.goto("https://x.com/home");
+  const parts = () => state.hits.filter((h) => h.includes("SearchTimeline")).length;
+  const at = (k) => page.evaluate((k) => { const b = document.querySelector("ultra-feed").shadowRoot.querySelector(".body"); const c = [...b.querySelectorAll(".clip a")].slice(0, 8).map((a) => a.textContent); return k ? (b.scrollTop = b.scrollHeight, c) : c; }, k);
+  await until(async () => (await page.locator(".body .clip").count()) >= 12, "filled past the first screen", 15000);
+  await at(true); await page.waitForTimeout(500); const top = await at();
+  for (let i = 0; i < 3; i++) { const had = await page.locator(".body .clip").count(); await page.mouse.move(600, 500); await page.mouse.wheel(0, 9000); await until(async () => (await page.locator(".body .clip").count()) > had, "more under " + had, 12000); }
+  assert.deepEqual(await at(), top);
+  await shot("deep");
+  // Left alone, it stops after a few steps.
+  await page.getByRole("button", { name: "View", exact: true }).click(); await page.getByRole("button", { name: "Over 5 min" }).click(); await page.keyboard.press("Escape");
+  const from = parts(); await page.waitForTimeout(17500); const rest = parts();
+  assert.ok(rest - from <= 7, `took ${rest - from} steps`);
+  await page.waitForTimeout(3000); assert.equal(parts(), rest);
+  await page.getByRole("button", { name: "Any length" }).click();
+});
+await step("Watch keeps going past the last video", async () => {
+  await page.goto("https://x.com/nasa/status/1"); await page.waitForTimeout(400);
+  await worker.evaluate(() => chrome.storage.local.set({ seen: {} }));
+  await page.goto("https://x.com/home"); await page.locator(".clip").first().waitFor();
+  await page.keyboard.press("4");
+  await page.locator(".watch").waitFor();
+  const n = () => page.locator(".info span").innerText().then((t) => t.split(" of ").map(Number));
+  const [, first] = await n();
+  for (let i = 0; i < first + 1; i++) { await page.keyboard.press("ArrowDown"); await page.waitForTimeout(60); }
+  await until(async () => { const [a, b] = await n(); return a > first && b > first; }, "past the end", 15000);
+  state.deep = false;
+  await page.goto("https://x.com/nasa/status/1"); await page.waitForTimeout(400);
+  await worker.evaluate(() => chrome.storage.local.set({ seen: {} }));
+  await page.goto("https://x.com/search?q=tornado%20filter%3Anative_video"); await page.locator(".clip").first().waitFor();
+});
 await step("Plain X is one press away, and stays", async () => {
   await page.getByRole("button", { name: "Plain X" }).click();
   assert.notEqual(await page.evaluate(() => document.elementFromPoint(300, 300).tagName), "ULTRA-FEED");

@@ -15,9 +15,9 @@
     mode: "feed", place: "feed", plain: false, sort: "top", closer: true, pauseUntil: 0,
     topics: [], feed: { id: FEED, text: "From your feed", items: [], at: 0 },
     prints: {}, saved: {}, topic: null,
-    seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m",
+    seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m", auto: "feed",
     player: { muted: true, volume: 0.8, speed: 1, look: "line", autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
-    heard: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
+    heard: 0, answers: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
   };
   const path = () => location.pathname + location.search;
   const paused = () => S.pauseUntil > Date.now();
@@ -57,6 +57,7 @@
     if (e.type === "keydown" && e.altKey && !e.ctrlKey && e.code === "KeyU") { e.preventDefault(); e.stopImmediatePropagation(); return setPlain(!S.plain || !covering); }
     if (!covering) return;
     e.stopImmediatePropagation();
+    if (e.type === "keydown") byHand();
     if (e.type !== "keydown" || e.ctrlKey || e.metaKey || e.altKey) return;
     const at = shade.activeElement;
     wakeSound();
@@ -148,16 +149,42 @@
   function more() {
     if (paused() || S.loading) return;
     S.loading = true; S.dry = false;
-    const before = S.heard;
-    document.scrollingElement.scrollTo(0, document.scrollingElement.scrollHeight);
+    // An answer with no videos in it still counts: the next part of the feed may have some.
+    const heard = S.heard, answers = S.answers, page = document.scrollingElement;
+    // Already at the bottom, a second scroll there wouldn't be noticed, so step back first.
+    if (page.scrollTop + innerHeight > page.scrollHeight - 10) page.scrollTo(0, Math.max(0, page.scrollHeight - innerHeight * 2.5));
+    requestAnimationFrame(() => page.scrollTo(0, page.scrollHeight));
     draw();
     const t0 = Date.now();
     const timer = setInterval(() => {
-      if (S.heard === before && Date.now() - t0 < 7000 && !paused()) return;
+      const got = S.heard !== heard || S.answers !== answers;
+      if (!got && Date.now() - t0 < 7000 && !paused()) return;
       clearInterval(timer);
-      S.loading = false; S.dry = S.heard === before;
+      S.loading = false; S.dry = !got; loadedAt = Date.now();
+      if (S.dry && S.waitNext) { S.waitNext = false; toast("X has nothing more right now.", "Refresh", refreshHere); }
       draw();
     }, 250);
+  }
+
+  // ---- Loading as you go ----------------------------------------------------------------------
+
+  // Follows the person: a scroll, a key or a press allows a few steps. When they stop, it stops.
+  const STEPS = 6, GAP = 2000, AWAY = 15 * 60000;
+  let steps = 0, loadedAt = 0, handAt = Date.now();
+  function byHand() { steps = 0; handAt = Date.now(); }
+  const follows = () => S.auto !== "off" && covering && !document.hidden && !leaving && !paused() && !S.unread
+    && (S.place === "feed" ? T.isHome(path()) : S.auto === "both" && !!S.topic && S.topic.queries.some((x) => x.q === T.queryOf(path())));
+  /** True while there's less than about two screens left below, or five videos in Watch. */
+  function low() {
+    if (S.mode === "watch") return S.watchFrom === "list" && S.watchList.length - S.watchAt <= 5;
+    const box = S.mode === "deck" ? cols.get(FEED)?.box : S.mode === S.place ? ui.body : null;
+    return !!box && box.scrollHeight - box.scrollTop - box.clientHeight < innerHeight * 2;
+  }
+  function fill() {
+    if (S.loading || !S.answered || !follows() || steps >= STEPS || Date.now() - handAt > AWAY) return;
+    if (Date.now() - loadedAt < (S.dry ? 20000 : GAP) || !low()) return;
+    steps++;
+    more();
   }
 
   // ---- Videos arriving ------------------------------------------------------------------------
@@ -180,7 +207,7 @@
     return { key: r.id + ":" + r.mediaId, id: r.id, mediaId: r.mediaId, kind: r.kind === "gif" ? "gif" : "video", handle: /^\w{1,15}$/.test(r.handle) ? r.handle : "", name: String(r.name || "").slice(0, 80), text: String(r.text || "").slice(0, 600), tags: strs(r.tags, 12), links: strs(r.links, 6), at: n(r.at), poster: okUrl(r.poster, "pbs.twimg.com") ? r.poster : "", ms: n(r.ms), w: n(r.w) || 16, h: n(r.h) || 9, mp4, hls, locked: r.locked === true };
   }
   function hear(m) {
-    if (m.kind === "answer") { S.answered = true; S.unread = false; return draw(); }
+    if (m.kind === "answer") { S.answers++; S.answered = true; S.unread = false; return draw(); }
     if (m.kind === "slow-down") {
       const until = Number(m.until);
       S.pauseUntil = until > Date.now() && until < Date.now() + 36e5 ? until : Date.now() + 15 * 60000;
@@ -437,6 +464,8 @@
       el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Your feed", onclick: () => setMode("feed") }, "Ultrafeed"), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, "Plain X")),
       ui.sub, ui.note, ui.body,
     );
+    for (const t of ["wheel", "pointerdown", "touchmove"]) app.addEventListener(t, byHand, { passive: true, capture: true });
+    ui.body.addEventListener("scroll", () => { if (ui.body.scrollTop > 150) steadyFor.add(here().id); }, { passive: true });
     app.addEventListener("pointerdown", (e) => { const p = e.composedPath(); if (ui.panel && !p.includes(ui.panel) && !p.includes(ui.view)) panel(null); });
     let wheeled = 0;
     app.addEventListener("wheel", (e) => {
@@ -481,6 +510,7 @@
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
+        pick("Load more as you scroll", [["off", "Off"], ["feed", "Feed"], ["both", "Feed and Hunt"]], S.auto, (v) => { S.auto = v; store.set({ auto: v }); draw(); }),
         pick("Tile size", SIZES, S.size, (v) => choose("size", v)),
         pick("Videos you've seen", [[false, "Hide"], [true, "Show"]], S.showSeen, (v) => { S.showSeen = v; draw(); soon(); }),
         people.length || videos ? el("div", { className: "field" }, el("span", {}, "Hidden"), el("div", { className: "picks" },
@@ -548,11 +578,15 @@
   }
   const postUrl = (r) => `https://x.com/${r.handle || "i"}/status/${r.id}`;
 
-  const grouped = new Map();
+  const grouped = new Map(), steadyFor = new Set();
   function groupsOf(t) {
     const sig = t.items.map((r) => r.key + (S.prints[r.mediaId] ? (S.prints[r.mediaId].frames ? 2 : 1) : 0)).join();
     let g = grouped.get(t.id);
-    if (g?.sig !== sig) grouped.set(t.id, (g = { sig, out: M.group(t.items, S.prints, t.text) }));
+    if (g?.sig !== sig) {
+      // Once they've scrolled, or are playing something, what's above stays where it is.
+      const hold = g && (steadyFor.has(t.id) || tile?.byHand || S.mode === "watch");
+      grouped.set(t.id, (g = { sig, out: hold ? M.extend(g.out, t.items, S.prints, t.text, (r) => dwell.has(r.mediaId) || tile?.r.key === r.key) : M.group(t.items, S.prints, t.text) }));
+    }
     return g.out;
   }
   const flat = (t) => shown(t).moments.flatMap((m) => m.copies);
@@ -643,7 +677,9 @@
       arrange(c.grid, m.copies.map((x) => clip(x)));
       return c.node;
     }));
-    ui.end.replaceChildren(...(live ? [moreKey(), S.dry ? el("span", { className: "dim" }, "X has nothing more for this.") : null].filter(Boolean)
+    const again = () => el("button", { className: "key quiet", onclick: refreshHere }, "Refresh");
+    ui.end.replaceChildren(...(live ? (follows() && !S.dry ? [el("span", { className: "spin" }), el("span", { className: "dim" }, "Finding more")]
+      : [moreKey(), ...(S.dry ? [el("span", { className: "dim" }, "X has nothing more for this."), again()] : [])])
       : [el("button", { className: "key", disabled: paused(), onclick: () => refresh(t) }, icon("again"), t.id === FEED ? "Refresh" : "Search again")]));
     arrange(ui.body, [ui.grid, ui.end]);
   }
@@ -664,7 +700,7 @@
       const got = shown(t);
       c.when.textContent = (t.at ? `Checked ${ago(t.at)}` : "Not checked yet") + (got.seen && !S.showSeen ? ` · ${got.seen} seen` : "");
       c.again.disabled = paused();
-      const sets = got.moments.flatMap((m) => m.copies).slice(0, 40);
+      const sets = got.moments.flatMap((m) => m.copies).slice(0, t.id === FEED ? 400 : 40);
       c.none ||= el("span", { className: "dim" });
       c.none.textContent = got.seen ? "You've seen everything here. Refresh for more." : "Refresh to fill this column.";
       arrange(c.box, sets.length ? sets.map((x) => clip(x, t.id)) : [c.none]);
@@ -689,16 +725,24 @@
     S.watchAt = r ? S.watchList.findIndex((x) => x.key === r.key) : 0;
     S.watchTime = at;
   }
-  function endWatch() { big?.end(); big = null; ui.watchFor = ""; S.watchList = []; }
+  /** Videos that arrive while watching join the end of the line. */
+  function extendWatch() {
+    if (S.watchFrom !== "list" || !S.watchList.length) return;
+    const have = new Set(S.watchList.map((x) => x.mediaId));
+    for (const set of flat(here())) if (set[0].mp4.length && !set.some((x) => have.has(x.mediaId))) S.watchList.push(set[0]);
+    if (S.waitNext && S.watchAt + 1 < S.watchList.length) { S.waitNext = false; S.watchAt++; S.watchTime = 0; ui.toast?.remove(); }
+  }
+  function endWatch() { S.waitNext = false; big?.end(); big = null; ui.watchFor = ""; S.watchList = []; }
   function watchStep(d) {
     const n = S.watchAt + d;
     if (n < 0) return;
+    if (n >= S.watchList.length && S.watchFrom === "list" && follows() && !S.dry) { S.waitNext = true; return toast("Finding more videos."); }
     if (n >= S.watchList.length) return toast("That was the last one.", S.watchFrom === "saved" ? "" : "Refresh", refreshHere);
     S.watchAt = n; S.watchTime = 0;
     draw();
   }
   function paintWatch() {
-    if (!S.watchList.length) openWatch();
+    if (!S.watchList.length) openWatch(); else extendWatch();
     const r = S.watchList[S.watchAt];
     if (!r) { big?.end(); big = null; ui.watchFor = ""; return arrange(ui.body, [el("div", { className: "watch" }, empty("Nothing to watch yet", "Hunt a topic or refresh your feed first. Videos play here one at a time."))]); }
     if (ui.watchFor !== r.key || !big?.node.isConnected) {
@@ -772,7 +816,7 @@
   function place() {
     const p = path();
     if (p !== last) {
-      last = p; arrived = Date.now(); before = M.seenIndex(S.seen); dwell.clear(); settled.clear(); S.showSeen = false; S.answered = false; S.unread = false; S.dry = false;
+      last = p; arrived = Date.now(); before = M.seenIndex(S.seen); dwell.clear(); settled.clear(); S.showSeen = false; steadyFor.clear(); grouped.clear(); byHand(); S.answered = false; S.unread = false; S.dry = false;
       const q = T.queryOf(p);
       if (q) {
         let t = S.topics.find((x) => x.queries.some((y) => y.q === q));
@@ -790,7 +834,7 @@
   }
 
   async function start() {
-    const got = await store.get(["mode", "plain", "sort", "closer", "pauseUntil", "topics", "feed", "prints", "saved", "seen", "hidden", "length", "size", "player"]);
+    const got = await store.get(["mode", "plain", "sort", "closer", "pauseUntil", "topics", "feed", "prints", "saved", "seen", "hidden", "length", "size", "auto", "player"]);
     for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player, look: got.player.picked ? got.player.look : S.player.look } : got[k];
     build();
     ready = true;
@@ -801,6 +845,7 @@
     setInterval(() => {
       if (path() !== last) place();
       watchDwell();
+      fill();
       if (covering && !S.answered && !S.unread && Date.now() - arrived > 15000) { S.unread = true; draw(); }
       if (S.pauseUntil && !paused()) { S.pauseUntil = 0; draw(); }
     }, 400);

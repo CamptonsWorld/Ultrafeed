@@ -27,7 +27,8 @@ Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` s
 
 ## What it will and won't do
 
-- Every search is one normal X page, opened by one press. More is one scroll of that page. It never searches, scrolls or clicks by itself.
+- Every search is one normal X page, opened by one press. It never searches or clicks by itself.
+- As you near the bottom of the feed, it scrolls X's page underneath so X loads its next part, one step every 2 seconds at most. After 6 steps with no scroll, key or press from you it waits, and it stops in a hidden tab. View has the switch: Off, Feed, or Feed and Hunt.
 - It reads what X already sent the page. It doesn't call X's private endpoints or copy your sign-in.
 - To compare clips it fetches their covers, and the smallest file of up to 12 look-alikes per pass, from X's media servers.
 - When X says slow down, it stops until the time X gives.

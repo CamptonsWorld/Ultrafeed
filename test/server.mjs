@@ -19,6 +19,8 @@ export const POSTS = [
 export const NEXT = [[9, "latecomer", "117", "Shelf cloud timelapse over Kansas", 640, 360, 6000]];
 const media = ([, , m, , w, h, ms, o = {}]) => ({ type: "video", id_str: m, media_url_https: `https://pbs.twimg.com/ext_tw_video_thumb/${m}/pu/img/${m}.jpg`, original_info: { width: w, height: h }, allow_download_status: { allow_download: !o.locked }, video_info: { duration_millis: ms, variants: [{ content_type: "application/x-mpegURL", url: `https://video.twimg.com/ext_tw_video/${m}/pu/pl/x.m3u8` }, { content_type: "video/mp4", bitrate: 832000, url: `https://video.twimg.com/ext_tw_video/${m}/pu/vid/avc1/${w}x${h}/${m}.mp4` }] } });
 const tags = (t) => [...t.matchAll(/#(\w+)/g)].map((x) => ({ text: x[1] }));
+/** More of the feed, for as long as it's scrolled. Every third part has no videos in it. */
+const deep = (n) => (n % 3 === 0 ? [] : [0, 1, 2, 3].map((k) => [100 + n * 4 + k, "deep" + n + "x" + k, String(900000 + n * 40 + k * 10 + 1 + (n + k) % 6), "Part " + n + " clip " + k, 640, 360, 20000 + (n * 4 + k) * 1500]));
 const answer = (posts) => ({ data: { search_by_raw_query: { search_timeline: { timeline: { instructions: [{ entries: posts.map((p) => ({ content: { itemContent: { ...(p[7]?.ad ? { promotedMetadata: { advertiser: 1 } } : {}), tweet_results: { result: { __typename: "Tweet", rest_id: id(p[0]), core: { user_results: { result: { core: { screen_name: p[1], name: p[1] } } } }, legacy: { full_text: p[3], favorite_count: 4821, entities: { hashtags: tags(p[3]), urls: [] }, extended_entities: { media: [media(p)] } } } } } } })) }] } } } } });
 function relay(posts) {
   const r = {};
@@ -36,7 +38,9 @@ const likes = `<article style="height:600px"><button onclick="window.liked=1">4,
 const oldApp = `<!doctype html><html><body><div id="react-root">${likes}</div><script>
 document.addEventListener('keydown',e=>{if(e.key==='l')window.liked=1});
 const load=(n)=>fetch('/i/api/graphql/abc/SearchTimeline?page='+n).then(r=>r.json()).catch(()=>{});
-load(1);let more=0;addEventListener('scroll',()=>{if(!more&&innerHeight+scrollY>=document.documentElement.scrollHeight-50){more=1;load(2)}});
+const deep=DEEP;load(1);let more=0,n=1;
+if(deep)addEventListener('scroll',()=>{if(!more&&innerHeight+scrollY>=document.documentElement.scrollHeight-50){more=1;setTimeout(()=>load(++n).then(()=>{const a=document.createElement('article');a.style.height='1500px';document.querySelector('#react-root').append(a);more=0}),300)}});
+else addEventListener('scroll',()=>{if(!more&&innerHeight+scrollY>=document.documentElement.scrollHeight-50){more=1;load(2)}});
 </script></body></html>`;
 const newApp = `<!doctype html><html data-app-version="1"><body><main>${likes}</main><script>
 const rec=${JSON.stringify(relay(POSTS))};
@@ -55,12 +59,12 @@ export function serve(state) {
       if (u.pathname.startsWith("/i/api/")) {
         if (state.limit) { a.writeHead(429, { "x-rate-limit-reset": String(Math.floor(Date.now() / 1000) + 600) }); return a.end(); }
         a.writeHead(200, { "content-type": "application/json" });
-        return a.end(JSON.stringify(answer(u.searchParams.get("page") === "2" ? NEXT : POSTS)));
+        return a.end(JSON.stringify(answer(u.searchParams.get("page") === "1" ? POSTS : state.deep ? deep(+u.searchParams.get("page")) : NEXT)));
       }
       a.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://pbs.twimg.com; media-src blob: https://video.twimg.com; connect-src 'self'" });
-      return a.end(state.empty ? "<!doctype html><html><body><p>changed</p></body></html>" : state.app === "new" ? newApp : oldApp);
+      return a.end(state.empty ? "<!doctype html><html><body><p>changed</p></body></html>" : state.app === "new" ? newApp : oldApp.replace("DEEP", String(!!state.deep)));
     }
-    const file = M + path.basename(u.pathname);
+    const file = M + path.basename(u.pathname).replace(/^9\d*(\d)\./, (_, d) => "11" + (+d % 6 + 1) + ".");
     if (!fs.existsSync(file)) { a.writeHead(404); return a.end(); }
     const buf = fs.readFileSync(file), type = file.endsWith("jpg") ? "image/jpeg" : "video/mp4";
     const r = /bytes=(\d+)-(\d*)/.exec(q.headers.range || "");
