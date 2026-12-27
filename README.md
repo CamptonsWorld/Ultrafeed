@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.svg" width="112" alt="Ultrafeed logo"></p>
 <h1 align="center">Ultrafeed</h1>
-<p align="center">X and Pinterest with only the videos, and Facebook with only Messenger and what you follow.</p>
+<p align="center">X and Pinterest with only the videos, and Facebook with only Messenger and the people and groups you pick.</p>
 <p align="center"><a href="https://camptonsworld.github.io/Ultrafeed/"><b>Website</b></a> · <a href="https://camptonsworld.github.io/Ultrafeed/ultrafeed.zip"><b>Download</b></a> · <a href="#load-it"><b>Install</b></a></p>
 
 ![Ultrafeed searching for northern lights: 3 copies of one video shown once, a second angle beside it, and 6 more videos](docs/hunt.webp)
@@ -38,13 +38,13 @@ If the browser asks where to save every file, turn that off in its download sett
 
 Facebook isn't a video deck. It's the normal site with most of it left out:
 
-- **Feed:** Facebook's own Feeds page, newest first, with posts from friends and the pages and groups you follow. Ads, suggestions, reel and story shelves, and anyone with a Follow or Join button beside their name are left out.
+- **Feed:** newest first, with posts from friends and your groups. Pages, ads, suggestions, and rows of reels and stories are left out until you ask for them.
+- **Filter:** every choice in one place: Friends, Groups, Pages, Suggestions, Reels, Stories, Ads, Facebook's menus and the right column. Each choice shows how many posts it hid, and one press shows them. Suggestions, reels and stories need Facebook's own Home, which isn't newest first.
 - **Messenger:** your chats, full page.
 - Search, notifications and your profile stay. The other tabs, the side columns and the Menu button go.
-- **12 hidden:** press it to see what was left out, if a post you wanted is missing.
 - **Plain**, `Alt+U` or the toolbar button: the normal Facebook, and back.
 
-It reads Facebook's labels in English only.
+It reads Facebook's labels in English only. Whether an author is a Page comes from the data Facebook sends with the feed; an author it can't tell counts as a friend.
 
 Each video site has its own feed and topics. Saved, seen and hidden videos are shared.
 

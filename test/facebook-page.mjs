@@ -24,13 +24,20 @@ const POSTS = () => ((n = 0), [
   post("sug", "Cooking Daily", "Ten soups", { meta: "<span>Suggested for you</span>" }),
   `<div data-virtualized="false" id="reels" class="post"><h3><span>Reels and short videos</span></h3>${reels}</div>`,
   `<div data-virtualized="false" id="pymk" class="post"><h3><span>People you may know</span></h3><a href="/friends/">See all</a></div>`,
-  post("page", "City Library", "Open late on Friday"),
+  post("page", "City Library", "Open late on Friday", { link: "https://www.facebook.com/CityLibrary?__cft__[0]=AZx" }),
+  post("page2", "Tram Museum", "New tram", { link: "/profile.php?id=9002&__tn__=x" }),
+  post("pro", "Dee Pro", "I paint now", { link: "/dee.pro" }),
 ].join(""));
 const nav = (label, links) => `<div role="navigation" aria-label="${label}">${links}</div>`;
 const MENU = ["/friends/", "/watch/", "/marketplace/?ref=app_tab", "/groups/feed/", "/gaming/play/"].map((h) => `<a href="${h}">${h.split("/")[1]}</a> `).join("");
+// Facebook's data for the authors: Pages are marked as extra profiles. Dee is a person in professional mode.
+const actor = (id, url, extra, page) => ({ node: { __typename: "Story", actors: [{ __typename: "User", id, url: "https://www.facebook.com/" + url }], sections: { photo: { actors: [{ __typename: "User", id, is_additional_profile_plus: extra, delegate_page: page ? { id: "5" + id, is_business_page_active: false } : null }] } } } });
+const FIRST = [actor("9001", "CityLibrary", true, true), actor("9003", "dee.pro", false, true), actor("9004", "ana", false, false)];
+const LATER = [actor("9002", "profile.php?id=9002", true, true)];
 export function facebook(state, u, a) {
+  if (u.pathname === "/api/graphql/") { a.writeHead(200, { "content-type": "text/html" }); return a.end(LATER.map((x) => JSON.stringify(x)).join("\n") + '\n{"label":"end"}'); }
   a.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; require-trusted-types-for 'script'" });
-  if (state.out) return a.end('<!doctype html><html><body><form><input name="email"><button>Log in</button></form></body></html>');
+  if (state.out) return a.end('<!doctype html><html><body><div role="banner">f</div><form><input name="email"><input name="pass" type="password"><button>Log in</button></form></body></html>');
   const home = u.pathname === "/", feeds = u.searchParams.has("sk");
   const top = `<div role="banner"><a href="/" aria-label="Facebook">f</a> <input placeholder="Search Facebook"></div>${nav("Facebook", `<a href="/">home</a> ${MENU}`)}<div class="acct" role="navigation" aria-label="Account controls and settings"><div role="button" aria-label="Menu">menu</div><div role="button" aria-label="Messenger">chats</div><div role="button" aria-label="Notifications">bell</div><div role="button" aria-label="Your profile">me</div></div>`;
   const side = feeds ? nav("Feeds", '<a href="/?filter=all&sk=h_chr">All</a> <a href="/?filter=friends&sk=h_chr">Friends</a>') : nav("Shortcuts", MENU);
@@ -44,8 +51,8 @@ body{margin:0;font:15px/1.4 system-ui;background:#f0f2f5;color:#111;padding-top:
 [aria-label=Facebook][role=navigation]{position:fixed;top:18px;left:0;right:0;text-align:center}.acct{position:fixed;top:18px;right:16px;display:flex;gap:12px}
 [aria-label=Shortcuts],[aria-label=Feeds]{position:fixed;left:16px;top:80px;width:260px}[role=complementary]{position:fixed;right:16px;top:80px;width:200px}
 [aria-label=Chats]{position:fixed;left:16px;top:80px;width:260px}[role=main]{width:640px;margin:16px auto}.post{background:#fff;border-radius:8px;padding:12px 16px;margin-bottom:14px}h3,h4{margin:0}a{color:inherit;text-decoration:none}
-</style></head><body><div style="position:absolute;left:-999px"><span id="gid1">Sponsored</span></div>${top}${body}<script>
+</style></head><body><div style="position:absolute;left:-999px"><span id="gid1">Sponsored</span></div><script type="application/json" data-sjs>${JSON.stringify({ require: [[0, FIRST]] })}</script>${top}${body}<script>
+const x=new XMLHttpRequest();x.open('POST','/api/graphql/');x.send();
 document.querySelector('[aria-label=Facebook][href="/"]').onclick=e=>{e.preventDefault();history.pushState({},'','/');document.title='Home'; document.body.append(document.createElement('i'))};
-window.more=(html)=>{};
 </script></body></html>`);
 }
