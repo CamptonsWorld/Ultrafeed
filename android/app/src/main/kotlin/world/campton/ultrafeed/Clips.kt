@@ -41,6 +41,7 @@ class Piece(ctx: Context, private val broken: () -> Unit) : FrameLayout(ctx) {
     private var media: Media? = null
     private var urls: List<String> = emptyList()
     private var tryAt = 0
+    private var again = 0
     var player: ExoPlayer? = null; private set
     private var active = false
     var held = false; private set
@@ -52,7 +53,7 @@ class Piece(ctx: Context, private val broken: () -> Unit) : FrameLayout(ctx) {
 
     fun bind(m: Media, cover: String, local: String?) {
         release()
-        media = m; tryAt = 0
+        media = m; tryAt = 0; again = 0
         urls = if (local != null) listOf(local) else m.urls
         still.visibility = VISIBLE; still.alpha = 1f
         still.scaleType = fit(m.w, m.h)
@@ -81,9 +82,14 @@ class Piece(ctx: Context, private val broken: () -> Unit) : FrameLayout(ctx) {
         p.volume = if (app.store.sound) 1f else 0f
         p.setVideoTextureView(texture)
         p.addListener(object : Player.Listener {
-            override fun onRenderedFirstFrame() { still.visibility = INVISIBLE }
+            override fun onRenderedFirstFrame() { again = 0; still.visibility = INVISIBLE }
             override fun onVideoSizeChanged(s: VideoSize) = size(s.width, s.height)
-            override fun onPlayerError(e: PlaybackException) { if (++tryAt < urls.size) open() else broken() }
+            override fun onPlayerError(e: PlaybackException) {
+                // The phone can take a decoder away, such as after a call. The file is fine, so pick up where it was.
+                val decoder = e.errorCode in 1000..1999 || e.errorCode in 4000..4999
+                if (decoder && again++ < 4) postDelayed({ if (player === p) p.prepare() }, 300L * again)
+                else if (++tryAt < urls.size) open() else broken()
+            }
         })
         open()
     }
