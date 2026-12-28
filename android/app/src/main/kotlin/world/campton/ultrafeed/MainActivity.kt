@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     private var viewer: Clips? = null
     private var tab = "feed"
     private var shownSite: Site? = null
-    private var budget = 60
+    private var budget = 30
     private var group = ""
     private var top = 0
     private var front = false
@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             if (!front) return
             shownSite?.checkIn()
             fill()
-            if (feed.waiting < 10 && budget > 0 && shownSite == null) { budget--; for (s in live()) s.step(pagesOf(s)) } else if (shownSite == null) sites.forEach { it.rest() }
+            if (feed.waiting < 10 && budget > 0 && shownSite == null) { if (live().count { it.step(pagesOf(it)) } > 0) budget-- } else if (shownSite == null) sites.forEach { it.rest() }
             look()
             main.postDelayed(this, 1000)
         }
@@ -238,7 +238,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         playing()
     }
 
-    fun refresh() { budget = 60; sites.forEach { it.again() }; if (clips.list.isNotEmpty()) say("Looking for more"); looked = "?"; look() }
+    fun refresh() { budget = 30; sites.forEach { it.again() }; if (clips.list.isNotEmpty()) say("Looking for more"); looked = "?"; look() }
 
     /** Posts lined up but not reached yet go back in the pile, so a change in Mix shows at once. */
     private fun sift() {
@@ -246,16 +246,16 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val ahead = clips.list.drop(keep)
         if (ahead.isNotEmpty()) { repeat(ahead.size) { clips.list.removeAt(clips.list.size - 1) }; clips.adapter.notifyItemRangeRemoved(keep, ahead.size) }
         feed.putBack(ahead.map { it.item }); feed.sift()
-        budget = 60; sites.forEach { it.again() }
+        budget = 30; sites.forEach { it.again() }
         fill(); store.keep()
     }
 
     override fun onItems(site: Site, items: List<Item>) { feed.take(items); fill(); look() }
-    override fun onSignedIn(site: Site) { if (shownSite === site) closeSite(); say("${site.name} is connected"); budget = 60 }
+    override fun onSignedIn(site: Site) { if (shownSite === site) closeSite(); say("${site.name} is connected"); budget = 30 }
 
     override fun onAt(index: Int) {
         if (viewer != null) return
-        budget = 60
+        budget = 30
         main.post { fill() }
         if (index >= clips.list.size - 1 && feed.waiting == 0 && live().all { it.dry }) say("That's everything new", "Look again") { refresh() }
     }
@@ -508,7 +508,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         shownSite = null
         s.hide(); webs.setPadding(0, 0, 0, 0); webBar.visibility = View.GONE
         root.findViewWithTag<View>("stack").visibility = View.VISIBLE
-        budget = 60; looked = "?"; look()
+        budget = 30; looked = "?"; look()
         if (tab == "mix") go("mix")
         playing()
     }

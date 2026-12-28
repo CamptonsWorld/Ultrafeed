@@ -19,7 +19,7 @@ Instagram and TikTok in one feed you swipe, with no likes, views or comments. Fo
 
 ## How it reads the feeds
 
-Each site's own web page sits behind the feed, signed in by you on that site. `reader.js` listens to what the page loads. When fewer than 10 posts are waiting, the app scrolls that page one step, at most every 2.5 seconds, and stops after 60 tries without a swipe from you. It never likes, follows, comments or clicks, never sees your password, and stops for at least 15 minutes when a site says slow down. Taste, saves and history stay on the phone. There is no server.
+Each site's own web page sits behind the feed, signed in by you on that site. `reader.js` listens to what the page loads. When fewer than 10 posts are waiting, the app scrolls that page one step, at most every 2.5 seconds, and stops after 30 steps without a swipe from you. It never likes, follows, comments or clicks, never sees your password, and stops for at least 15 minutes when a site says slow down. Taste, saves and history stay on the phone. There is no server.
 
 Clean video comes from the address the site plays, which has no watermark. TikTok's own Save uses a different, watermarked file.
 

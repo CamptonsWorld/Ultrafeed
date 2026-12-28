@@ -48,6 +48,8 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
     private var tried = 0
     private var nextAt = 0L
     private var slowUntil = 0L
+    private var loadBy = 0L
+    private var loaded = false
     private var resting = false
     private var wasIn = false
     /** The post a pasted link points at, while its page loads. */
@@ -90,6 +92,7 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = standIn?.invoke(r)
             override fun onPageFinished(v: WebView, url: String) {
                 v.evaluateJavascript("window.__ufShown&&__ufShown($shown)", null)
+                if (!loaded) { loaded = true; nextAt = SystemClock.elapsedRealtime() + 1500 }
             }
             override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { drop(); return true }
         }
@@ -114,23 +117,26 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
         }
     }
 
-    /** Called every second or so while the feed is short. At most one page load or one step per call. */
-    fun step(pages: List<Page>) {
+    /** Called every second or so while the feed is short. At most one page load or one step per call. True if it did either. */
+    fun step(pages: List<Page>): Boolean {
         val now = SystemClock.elapsedRealtime()
-        if (shown || wanted != null || dry || pages.isEmpty() || now < nextAt || now < slowUntil) return
+        if (shown || wanted != null || dry || pages.isEmpty() || now < nextAt || now < slowUntil) return false
         val w = make()
         if (resting) { resting = false; w.onResume() }
         val at = pages.indexOf(page)
+        // A slow connection isn't an empty feed.
+        if (at >= 0 && !loaded && now < loadBy) return false
         if (at >= 0 && steps < 6 && sinceSwitch < 25) {
             steps++; nextAt = now + 2500
             w.evaluateJavascript("window.__ufStep&&__ufStep()", null)
-            return
+            return true
         }
         // This page has given its share, or nothing more: on to the next one.
-        if (at >= 0 && steps >= 6 && ++tried >= pages.size) { dry = true; return }
+        if (at >= 0 && steps >= 6 && ++tried >= pages.size) { dry = true; return false }
         page = pages[(at + 1) % pages.size]
-        steps = 0; sinceSwitch = 0; nextAt = now + 6000
+        steps = 0; sinceSwitch = 0; loaded = false; loadBy = now + 30_000; nextAt = now + 1000
         w.loadUrl(page!!.url)
+        return true
     }
 
     /** Stops the page working while the feed has enough, to spare the battery. */
