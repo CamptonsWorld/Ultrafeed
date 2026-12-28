@@ -27,9 +27,8 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Not shrunk, so the app on the phone is the same code the emulator test runs.
+            isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("own")
         }
     }
