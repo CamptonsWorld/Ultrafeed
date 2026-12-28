@@ -106,7 +106,7 @@ class FeedTest {
         ui { act.onItems(act.sites[0], posts) }
         until("plays") { (act.clips.clip?.bar?.currentPosition ?: 0) > 300 }
         shot("b-feed")
-        for (k in 0..4) {
+        for (k in 0..9) {
             ui { act.onSave(act.clips.now!!, false) }
             until("saved $k") { app.store.saved.size > k }
             if (k == 0) shot("c-saved")

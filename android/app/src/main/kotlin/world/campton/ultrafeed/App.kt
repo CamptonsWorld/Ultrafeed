@@ -26,11 +26,13 @@ class App : Application() {
 
     private val cache by lazy { SimpleCache(File(cacheDir, "media"), LeastRecentlyUsedCacheEvictor(600L shl 20), StandaloneDatabaseProvider(this)) }
 
+    val direct: ResolvingDataSource.Factory by lazy {
+        val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(false).setConnectTimeoutMs(8000).setReadTimeoutMs(12000)
+        ResolvingDataSource.Factory(DefaultDataSource.Factory(this, http)) { spec -> withHeaders(spec) }
+    }
     /** Player, early loading and saving all read through one cache, so a watched video saves at once. */
     val media: CacheDataSource.Factory by lazy {
-        val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(false).setConnectTimeoutMs(8000).setReadTimeoutMs(12000)
-        val asked = ResolvingDataSource.Factory(DefaultDataSource.Factory(this, http)) { spec -> withHeaders(spec) }
-        CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(asked)
+        CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(direct)
             // Instagram signs its addresses anew each time, but the path still names the file.
             .setCacheKeyFactory { if (it.uri.host.orEmpty().contains("tiktok")) it.uri.toString() else it.uri.path ?: it.uri.toString() }
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)

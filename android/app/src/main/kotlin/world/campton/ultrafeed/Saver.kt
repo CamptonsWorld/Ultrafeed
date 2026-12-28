@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSourceInputStream
 import androidx.media3.datasource.DataSpec
 import java.io.IOException
@@ -24,12 +25,13 @@ class Saver(private val app: App) {
 
     private fun one(item: Item, i: Int, m: Media, group: String): Uri {
         var last: Exception = IOException("no address")
-        for (url in m.urls) try { return write(item, i, m, group, url) } catch (e: Exception) { last = e }
+        // From the cache first, then straight from the site, in case the cache is mid-write or incomplete.
+        for (url in m.urls) for (from in listOf(app.media, app.direct)) try { return write(item, i, m, group, url, from) } catch (e: Exception) { last = e; android.util.Log.w("Ultrafeed", "save ${item.key}", e) }
         throw last
     }
 
-    private fun write(item: Item, i: Int, m: Media, group: String, url: String): Uri {
-        DataSourceInputStream(app.media.createDataSource(), DataSpec(Uri.parse(url))).use { from ->
+    private fun write(item: Item, i: Int, m: Media, group: String, url: String, by: DataSource.Factory): Uri {
+        DataSourceInputStream(by.createDataSource(), DataSpec(Uri.parse(url))).use { from ->
             // Sites answer an old address with a small error page, so look before writing.
             val head = ByteArray(12)
             var n = 0

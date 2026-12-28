@@ -9,5 +9,5 @@ adb shell am instrument -w world.campton.ultrafeed.test/androidx.test.runner.And
 adb root; adb wait-for-device
 mkdir -p shots
 adb pull /sdcard/Android/data/world.campton.ultrafeed/files/shots/. shots
-adb logcat -d | grep -E "AndroidRuntime|chromium|ultrafeed|ExoPlayer" | tail -150 | tee shots/log.txt
+adb logcat -d | grep -E "AndroidRuntime|chromium|[Uu]ltrafeed|ExoPlayer" | tail -150 | tee shots/log.txt
 grep -q "^OK" result.txt

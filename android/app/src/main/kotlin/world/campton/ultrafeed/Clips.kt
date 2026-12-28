@@ -237,7 +237,7 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
             background = Ui.round(Ui.GLASS, dp(26).toFloat()); setPadding(dp(2), dp(4), dp(2), dp(4))
         }
         addView(rail, Ui.at(dp(52), Ui.WRAP, Gravity.END or Gravity.BOTTOM).apply { marginEnd = dp(10); bottomMargin = dp(28) })
-        addView(who, Ui.at(Ui.WRAP, Ui.WRAP, Gravity.START or Gravity.BOTTOM).apply { marginStart = dp(16); bottomMargin = dp(28); marginEnd = dp(80) })
+        addView(who, Ui.at(Ui.FILL, Ui.WRAP, Gravity.START or Gravity.BOTTOM).apply { marginStart = dp(16); bottomMargin = dp(28); marginEnd = dp(80) })
         // Drag along the bottom edge to move through a video.
         val seek = FrameLayout(ctx).apply {
             addView(View(ctx).apply { setBackgroundColor(0x33FFFFFF) }, Ui.at(Ui.FILL, dp(2), Gravity.BOTTOM))
