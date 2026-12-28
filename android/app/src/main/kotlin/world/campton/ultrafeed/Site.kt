@@ -90,7 +90,6 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = standIn?.invoke(r)
             override fun onPageFinished(v: WebView, url: String) {
                 v.evaluateJavascript("window.__ufShown&&__ufShown($shown)", null)
-                if (signedIn && !wasIn) { wasIn = true; CookieManager.getInstance().flush(); events.onSignedIn(this@Site) }
             }
             override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { drop(); return true }
         }
@@ -148,6 +147,9 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
         w.loadUrl(if (signIn) login else "$origin/")
         for (i in 0 until holder.childCount) holder.getChildAt(i).let { if (it !== w) it.visibility = android.view.View.INVISIBLE }
     }
+    /** Sites often finish a sign-in without loading a new page, so this is asked every second. */
+    fun checkIn() { if (shown && signedIn && !wasIn) { wasIn = true; events.onSignedIn(this) } }
+
     fun hide() {
         shown = false
         for (i in 0 until holder.childCount) holder.getChildAt(i).visibility = android.view.View.VISIBLE

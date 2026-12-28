@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         sites.forEach { it.rest() }
         feed.remember(clips.list.drop(maxOf(clips.index, 0)).map { it.item }); store.keep(true)
     }
-    override fun onDestroy() { super.onDestroy(); clips.clip?.release(); sites.forEach { it.web?.destroy() } }
+    override fun onDestroy() { super.onDestroy(); clips.release(); viewer?.release(); sites.forEach { it.web?.destroy() } }
 
     /* Layout */
 
@@ -194,6 +194,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     private val pump = object : Runnable {
         override fun run() {
             if (!front) return
+            shownSite?.checkIn()
             fill()
             if (feed.waiting < 10 && budget > 0 && shownSite == null) { budget--; for (s in live()) s.step(pagesOf(s)) } else if (shownSite == null) sites.forEach { it.rest() }
             look()
@@ -399,7 +400,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         v.reset(list.map { Clips.Entry(it.item, it.uris) }, at)
         playing()
     }
-    private fun closeViewer() { val v = viewer ?: return; viewer = null; v.run(false); v.reset(emptyList()); body.removeView(v); if (tab == "saved") go("saved") }
+    private fun closeViewer() { val v = viewer ?: return; viewer = null; v.run(false); v.release(); body.removeView(v); if (tab == "saved") go("saved") }
 
     /* Claude */
 

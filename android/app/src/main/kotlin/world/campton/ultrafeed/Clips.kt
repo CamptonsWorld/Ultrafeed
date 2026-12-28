@@ -299,6 +299,8 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         } else clip?.piece?.pause()
     }
 
+    fun release() { val rv = pager.getChildAt(0) as RecyclerView; for (i in 0 until rv.childCount) (rv.getChildAt(i) as? Clip)?.release() }
+
     fun added(from: Int) { adapter.notifyItemRangeInserted(from, list.size - from); if (index < 0 && list.isNotEmpty()) post { if (index < 0) turn(pager.currentItem) } }
     fun removeAt(i: Int) {
         if (i !in list.indices) return

@@ -40,7 +40,7 @@ class FeedTest {
     }
 
     private fun <T> ui(f: () -> T): T { var r: Result<T>? = null; ins.runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
-    private fun until(what: String, seconds: Int = 90, f: () -> Boolean) {
+    private fun until(what: String, seconds: Int = InstrumentationRegistry.getArguments().getString("seconds", "90").toInt(), f: () -> Boolean) {
         val end = SystemClock.elapsedRealtime() + seconds * 1000
         while (SystemClock.elapsedRealtime() < end) { if (ui(f)) return; SystemClock.sleep(250) }
         shot("failed"); fail("Never happened: $what")

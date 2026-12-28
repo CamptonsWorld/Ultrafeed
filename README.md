@@ -7,6 +7,8 @@
 
 Ultrafeed is a browser extension for Chrome, Edge and Brave, in the [Lens](https://github.com/CamptonsWorld/LensUI) look. Open x.com or pinterest.com and the likes, views and captions are gone. The videos in these pictures are drawn samples.
 
+There is also an [Android app](android/README.md) that puts Instagram and TikTok in one feed.
+
 ## Load it
 
 1. [Download the zip](https://camptonsworld.github.io/Ultrafeed/ultrafeed.zip) and unzip it somewhere it can stay.
