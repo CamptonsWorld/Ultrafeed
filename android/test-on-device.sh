@@ -5,9 +5,13 @@ apk=android/app/build/outputs/apk
 adb install -r -t $apk/debug/app-debug.apk
 adb install -r -t $apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -c
-adb shell am instrument -w world.campton.ultrafeed.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
 adb root; adb wait-for-device
 mkdir -p shots
-adb pull /sdcard/Android/data/world.campton.ultrafeed/files/shots/. shots
+# Each test starts as a fresh install would.
+for t in oneFeedFromTwoSites screens; do
+  adb shell pm clear world.campton.ultrafeed
+  adb shell am instrument -w -e class world.campton.ultrafeed.FeedTest#$t world.campton.ultrafeed.test/androidx.test.runner.AndroidJUnitRunner | tee -a result.txt
+  adb pull /sdcard/Android/data/world.campton.ultrafeed/files/shots/. shots
+done
 adb logcat -d | grep -E "AndroidRuntime|chromium|[Uu]ltrafeed|ExoPlayer" | tail -150 | tee shots/log.txt
-grep -q "^OK" result.txt
+[ "$(grep -c "^OK" result.txt)" = 2 ]

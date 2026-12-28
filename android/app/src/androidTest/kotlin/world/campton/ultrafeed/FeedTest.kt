@@ -115,6 +115,10 @@ class FeedTest {
         }
         ui { act.onMore(act.clips.now!!) }; shot("d-more")
         ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        ui { act.go("saved") }; SystemClock.sleep(3000); shot("e-group"); ui { act.go("claude") }; shot("f-claude"); ui { act.go("mix") }; shot("g-mix")
+        ui { act.go("saved") }
+        until("saved posts show a picture") { pictures(act.window.decorView, "@") >= 9 }; shot("e-group"); ui { act.go("claude") }; shot("f-claude"); ui { act.go("mix") }; shot("g-mix")
     }
+
+    private fun pictures(v: android.view.View, label: String): Int = if (v is android.view.ViewGroup) (0 until v.childCount).sumOf { pictures(v.getChildAt(it), label) }
+        else if (v is android.widget.ImageView && v.contentDescription?.startsWith(label) == true && v.drawable != null) 1 else 0
 }
