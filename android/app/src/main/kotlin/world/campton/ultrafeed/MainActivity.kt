@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             screen.setPadding(b.left, b.top, b.right, 0)
             webBar.setPadding(dp(16), b.top, dp(8), 0)
             if (shownSite != null) webs.setPadding(0, b.top + dp(52), 0, maxOf(b.bottom, k))
-            (pill.layoutParams as FrameLayout.LayoutParams).bottomMargin = b.bottom + dp(68)
+            (pill.layoutParams as FrameLayout.LayoutParams).bottomMargin = b.bottom + dp(112)
             pill.requestLayout()
             WindowInsetsCompat.CONSUMED
         }
@@ -369,7 +369,9 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
     /** Small pictures come from the saved files, because the sites' own cover addresses run out. */
     private fun thumb(v: ImageView, s: Saved) = app.io.execute {
-        val b = runCatching { contentResolver.loadThumbnail(Uri.parse(s.uris[0]), android.util.Size(360, 480), null) }.getOrNull()
+        val uri = Uri.parse(s.uris[0])
+        val b = runCatching { contentResolver.loadThumbnail(uri, android.util.Size(360, 480), null) }.getOrNull()
+            ?: runCatching { android.media.MediaMetadataRetriever().run { try { setDataSource(this@MainActivity, uri); getScaledFrameAtTime(0, 0, 360, 480) } finally { release() } } }.getOrNull()
         main.post { if (b != null) v.setImageBitmap(b) }
     }
     private fun savedMenu(s: Saved) = sheet("@${s.item.who}") { col, d ->

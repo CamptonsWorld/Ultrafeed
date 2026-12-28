@@ -87,4 +87,34 @@ class FeedTest {
         assertTrue("never the watermarked copy", fetched.none { "watermarked" in it })
         assertTrue("the page behind stays put", ui { act.sites.all { !it.shown } })
     }
+
+    /** Every screen with posts handed in directly, for looking at the design. */
+    @Test fun screens() {
+        val media = File(app.filesDir, "standin").apply { mkdirs() }
+        for (f in listOf(1, 2, 3, 4).flatMap { listOf("v$it.mp4", "p$it.jpg") }) File(media, f).outputStream().use { ins.context.assets.open(f).copyTo(it) }
+        ui {
+            app.rewrite = { u -> if (u.scheme == "https") Uri.fromFile(File(media, u.lastPathSegment!!)) else u }
+            Site.standIn = { WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0))) }
+            CookieManager.getInstance().removeAllCookies(null)
+        }
+        val act = ins.startActivitySync(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        shot("a-start")
+        ui { for (s in listOf("instagram", "tiktok")) CookieManager.getInstance().setCookie("https://www.$s.com", "sessionid=aaaaaaaaaaaaaaaaaaaa; Path=/; Secure") }
+        val now = System.currentTimeMillis()
+        val posts = (20..31).map { n -> Item(if (n % 2 == 0) "ig:LOOK$n" else "tt:75000000000000000$n", if (n % 2 == 0) "ig" else "tt", if (n % 2 == 0) "https://www.instagram.com/reel/LOOK$n/" else "https://www.tiktok.com/@a/video/75000000000000000$n",
+            listOf("clay.studio", "pixelgarden", "boxmaker", "nightdrive")[n % 4], "Throwing a tall vase #clay", "https://scontent.cdninstagram.com/p${n % 4 + 1}.jpg?look=$n", listOf(Media(true, listOf("https://scontent.cdninstagram.com/v${n % 4 + 1}.mp4?look=$n"), 360, 640)), 6000, now - n, "", now) }
+        ui { act.onItems(act.sites[0], posts) }
+        until("plays") { (act.clips.clip?.bar?.currentPosition ?: 0) > 300 }
+        shot("b-feed")
+        for (k in 0..4) {
+            ui { act.onSave(act.clips.now!!, false) }
+            until("saved $k") { app.store.saved.size > k }
+            if (k == 0) shot("c-saved")
+            if (k < 2) { until("picture") { act.clips.clip?.piece?.frame() != null }; ui { act.onClaude(act.clips.now!!, act.clips.clip!!.piece!!.frame()) } }
+            val at = ui { act.clips.index }; ui { act.clips.pager.currentItem = at + 1 }; until("next") { act.clips.index == at + 1 }
+        }
+        ui { act.onMore(act.clips.now!!) }; shot("d-more")
+        ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        ui { act.go("saved") }; SystemClock.sleep(3000); shot("e-group"); ui { act.go("claude") }; shot("f-claude"); ui { act.go("mix") }; shot("g-mix")
+    }
 }
