@@ -109,6 +109,26 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .panel dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:0}
 .panel dt{font-weight:600;font-variant-numeric:tabular-nums}
 .panel dd{margin:0;color:var(--fg2)}
+.seg button.new::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.news{max-width:820px;margin:0 auto;font-size:14px;line-height:1.55}
+.news>header{padding:10px 0 18px}
+.news h1{margin:0;font-size:24px;line-height:1.25;font-weight:600}
+.brief{display:grid;gap:2px;padding:0 0 20px}
+.brief .link{font-size:14px;padding:5px 0}
+.news p{margin:0;text-wrap:pretty}
+.news a{color:var(--fg2);text-underline-offset:3px;text-decoration-color:var(--line2)}
+.news a:hover{color:var(--fg);text-decoration-color:currentColor}
+.story{display:grid;gap:12px;padding:22px 0;border-top:1px solid var(--line)}
+.story>.dim:first-child{font-size:12px;margin-bottom:-8px}
+.story h2{margin:0;font-size:19px;line-height:1.3;font-weight:600;text-wrap:balance}
+.story h3{margin:0 0 3px;font-size:12.5px;font-weight:600}
+.part p{color:var(--fg2)}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sides section{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.sides h3{margin:0;font-size:13.5px}
+.sides a{margin-top:auto;padding-top:4px;font-size:12px}
+.story footer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12px}
+.news .last{padding:22px 0 10px;border-top:1px solid var(--line)}
 .spin{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
 .toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:9px 10px 9px 16px;border-radius:22px;border:1px solid var(--line2);background:var(--key2);box-shadow:0 12px 32px rgb(0 0 0/.35);z-index:5}

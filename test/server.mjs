@@ -83,6 +83,10 @@ export function serve(state) {
   const s = https.createServer({ key: fs.readFileSync(dir + "/k.pem"), cert: fs.readFileSync(dir + "/c.pem") }, (q, a) => {
     const h = q.headers.host.split(":")[0], u = new URL(q.url, "https://" + h);
     state.hits.push(h + u.pathname + u.search);
+    if (h === "raw.githubusercontent.com") {
+      a.writeHead(state.noNews ? 503 : 200, { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" });
+      return a.end(state.noNews ? "" : fs.readFileSync(state.news || new URL("./fixtures/news.json", import.meta.url)));
+    }
     if (h === "www.facebook.com") return facebook(state, u, a);
     if (h === "www.pinterest.com") return pinterest(state, u, a);
     if (/pinimg\.com$/.test(h)) {

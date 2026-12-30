@@ -1,5 +1,5 @@
-// Saves files, fingerprints covers and frames, and opens Ultrafeed. Talks only to the sites' media hosts.
-importScripts("../lib/match.js", "../lib/topics.js");
+// Saves files, fingerprints covers and frames, and opens Ultrafeed. Talks only to the sites' media hosts, and GitHub for the daily briefing.
+importScripts("../lib/match.js", "../lib/topics.js", "../lib/news.js");
 
 let line = Promise.resolve();
 /** One storage change at a time, so two tabs can't undo each other's writes. */
@@ -111,7 +111,20 @@ const hide = ({ what, id, on }) => change("hidden", { videos: {}, people: {} }, 
   if (on) all[what][id] = Date.now(); else delete all[what][id];
 });
 
+/** Gets the day's briefing, at most twice an hour unless asked. Nothing about the person is sent. */
+async function news({ force }) {
+  const kept = (await chrome.storage.local.get("news")).news;
+  if (!force && kept && Date.now() - kept.got < 30 * 60000) return {};
+  const res = await fetch(UFNews.URL, { credentials: "omit", cache: "no-cache", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(12000) });
+  if (!res.ok) return { error: "failed" };
+  const { brief } = UFNews.read(await res.json());
+  if (!brief) return { error: "failed" };
+  await chrome.storage.local.set({ news: { got: Date.now(), brief } });
+  return {};
+}
+
 const jobs = {
+  news,
   seen: (m) => seen(m.items),
   forget: () => change("seen", {}, (all) => { for (const k of Object.keys(all)) delete all[k]; }),
   hide,

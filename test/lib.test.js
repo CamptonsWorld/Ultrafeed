@@ -120,3 +120,11 @@ test("Pinterest: finds JSON inside a script's call", () => {
   const { jsonIn } = require("../src/lib/pins.js");
   assert.deepEqual(jsonIn('f("a%7B{", {"a":"}\\"{","b":[1]});').at(-1), { a: '}"{', b: [1] });
 });
+test("News: keeps a story only with both sides, two sources and safe links", () => {
+  const N = require("../src/lib/news.js"), raw = require("./fixtures/news.json");
+  const { brief, wrong } = N.read(raw);
+  assert.equal(brief.stories.length, 2);
+  for (const w of ["needs both sides", "needs two different sources", "a view's url isn't an https link"]) assert.ok(wrong.includes("story 3: " + w), w);
+  assert.equal(N.read({ ...raw, stories: raw.stories.slice(2) }).brief, null);
+  for (const x of [null, [], "x", { date: "today" }]) assert.equal(N.read(x).brief, null);
+});
