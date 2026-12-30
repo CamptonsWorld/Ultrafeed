@@ -1,0 +1,13 @@
+# Windows needs CRLF in batch files.
+*.bat -text
+
+# GitHub's Download ZIP is what friends get: only the extension, Start Here and the guide.
+/docs export-ignore
+/test export-ignore
+/tools export-ignore
+/mockup export-ignore
+/android export-ignore
+/.github export-ignore
+/package.json export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

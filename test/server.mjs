@@ -104,7 +104,7 @@ export function serve(state) {
       a.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://pbs.twimg.com; media-src blob: https://video.twimg.com; connect-src 'self'" });
       return a.end(state.empty ? "<!doctype html><html><body><p>changed</p></body></html>" : state.app === "new" ? newApp : oldApp.replace("DEEP", String(!!state.deep)));
     }
-    const file = M + path.basename(u.pathname).replace(/^9\d*(\d)\./, (_, d) => "11" + (+d % 6 + 1) + ".");
+    const file = state.file?.(path.basename(u.pathname)) || M + path.basename(u.pathname).replace(/^9\d*(\d)\./, (_, d) => "11" + (+d % 6 + 1) + ".");
     if (!fs.existsSync(file)) { a.writeHead(404); return a.end(); }
     const buf = fs.readFileSync(file), type = file.endsWith("jpg") ? "image/jpeg" : "video/mp4";
     a.setHeader("access-control-allow-origin", "*");
