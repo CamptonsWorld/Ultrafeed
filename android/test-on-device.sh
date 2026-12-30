@@ -6,6 +6,8 @@ adb install -r -t $apk/debug/app-debug.apk
 adb install -r -t $apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -c
 adb shell settings put global hide_error_dialogs 1
+# The emulator's own home app sometimes hangs at start, and its dialog then takes every touch.
+adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 adb root; adb wait-for-device
 mkdir -p shots
 # Each test starts as a fresh install would.
