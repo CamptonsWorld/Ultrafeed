@@ -1,6 +1,6 @@
 {
  "date": "2026-12-30",
- "made": "2026-12-30T18:45:17Z",
+ "made": "2026-12-30T19:23:17Z",
  "stories": [
   {
    "topic": "world",
@@ -277,8 +277,8 @@
   },
   {
    "topic": "america",
-   "title": "The Fed is raising rates again, and explains why today",
-   "what": "The Federal Reserve raised its main rate to between 4% and 4.25% on December 9, the second rise in three meetings. Notes from that meeting are due Wednesday, December 30 at 2 p.m. Eastern. Most officials expect two or three more rises in 2027. The economy grew at a 4.3% yearly pace last quarter, but payrolls fell by 6,000 in November.",
+   "title": "Almost all Fed officials expect to keep raising rates, meeting notes show",
+   "what": "The Federal Reserve raised its main rate to between 4% and 4.25% on December 9. Notes from that meeting, released Wednesday, say almost all officials expect more rises. Most said progress on bringing inflation down to 2% \"had stalled.\" A couple were open to bigger steps if that doesn't change. The economy grew at a 4.3% yearly pace last quarter, but payrolls fell by 6,000 in November.",
    "why": "Higher rates make mortgages, car loans and credit cards cost more. The aim is to slow price rises.",
    "views": [
     {
@@ -294,12 +294,16 @@
      "url": "https://finance.yahoo.com/markets/stocks/articles/wednesday-fed-minutes-could-set-012002951.html"
     }
    ],
-   "next": "Markets put the odds of another rise in January at about 85%.",
+   "next": "The next meeting is January 26 and 27. Reuters says investors expect another rise then, and one more in March or April.",
    "hunt": "Fed rate hike",
    "sources": [
     {
-     "name": "Reuters, on Freedom 96.9",
-     "url": "https://www.freedom969.com/business/fed-minutes-to-detail-debate-over-inflation-longer-term-economic-changes"
+     "name": "Reuters, on Korea Times",
+     "url": "https://www.koreatimes.co.kr/world/20261231/fed-minutes-signal-more-rate-hikes-heightened-inflation-concerns"
+    },
+    {
+     "name": "JBizNews",
+     "url": "https://jbiznews.com/fed-minutes-more-rate-hikes-december-meeting/"
     },
     {
      "name": "Charles Schwab",
