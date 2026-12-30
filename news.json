@@ -1,11 +1,11 @@
 {
  "date": "2026-12-30",
- "made": "2026-12-30T16:33:10Z",
+ "made": "2026-12-30T18:45:17Z",
  "stories": [
   {
    "topic": "world",
-   "title": "The US bombed drone sites in Havana, and Congress wants a vote before any more",
-   "what": "Early Monday, US F-35s hit a naval shipyard in Havana where the administration says Cuba was building attack drones. Trump said \"Phase 1 is not the end\" and warned Cuba against hitting back. Cuba denies having weapons meant for US territory. A UN Security Council emergency meeting on Tuesday ended without action. The reports read for this briefing gave no casualty figures.",
+   "title": "Trump says talks with Cuba are going well, but Cuba says there are no talks",
+   "what": "On Monday, US F-35s bombed warehouses at a Havana naval shipyard where the US says attack drones were stored. Cuba denies being a threat. Trump now says Secretary of State Marco Rubio is having \"extremely good talks\" with Havana. Cuba's foreign minister says there were none \"before, during or since\" the strikes. Cuba says one person was injured. US officials say no Cuban civilians or troops were hurt.",
    "why": "It opens a new conflict 90 miles from Florida, and tests whether a president can start one without asking Congress.",
    "views": [
     {
@@ -25,9 +25,13 @@
     "text": "58% oppose the strikes, 27% support them and 15% aren't sure, in a Washington Post text poll of 1,019 adults on Monday. Most Republicans back them.",
     "url": "https://www.yahoo.com/news/politics/articles/poll-finds-americans-oppose-cuba-170326861.html"
    },
-   "next": "Democrats take over both chambers on January 3 and plan a House vote on limiting the president soon after. Trump could veto it.",
+   "next": "House Democrats plan a January 5 vote on limiting the president. Bloomberg reports Rubio warned Cuba that not cooperating could bring new strikes.",
    "hunt": "Havana strike",
    "sources": [
+    {
+     "name": "Latin Times",
+     "url": "https://www.latintimes.com/trump-rubio-talks-cuba-after-havana-port-strikes-603705"
+    },
     {
      "name": "Fox News",
      "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
@@ -39,14 +43,18 @@
     {
      "name": "The Hill, on Yahoo",
      "url": "https://www.yahoo.com/news/politics/articles/poll-finds-americans-oppose-cuba-170326861.html"
+    },
+    {
+     "name": "AFP, on Malay Mail",
+     "url": "https://www.malaymail.com/news/world/2026/12/30/trump-signals-diplomatic-progress-with-cuba-as-fears-of-fresh-us-strikes-mount/248968"
     }
    ]
   },
   {
    "topic": "world",
-   "title": "More tankers burn near the Strait of Hormuz while US and Iran talks stay stuck",
-   "what": "Several oil tankers were hit or caught fire around the strait this week. Iran says tankers on unauthorized routes struck mines. British maritime officials say unidentified projectiles hit two off Oman on Monday. A sailor from India died after a drone attack on another ship. The US naval blockade of Iran continues.",
-   "why": "Much of the world's oil passes here, so trouble can raise gas prices. So far oil has stayed near $90 a barrel.",
+   "title": "A tanker is hit at a Saudi refinery as Yemen's Houthis warn ships off Saudi ports",
+   "what": "An unidentified projectile struck a tanker at Saudi Arabia's Jazan refinery on Wednesday. The crew is safe. Yemen's Houthis had just told shipping firms to avoid seven Saudi ports, calling their attacks retaliation for Saudi-led strikes on Yemeni oil sites. Near the Strait of Hormuz, Iran says two more tankers exploded on routes it hasn't approved. The US naval blockade of Iran continues.",
+   "why": "Attacks on ships now reach Saudi Arabia's Red Sea coast as well as Hormuz, which could raise gas prices. So far oil has slipped, to about $88 a barrel early Wednesday.",
    "views": [
     {
      "side": "Pressure is working",
@@ -61,27 +69,27 @@
      "url": "https://gulfnews.com/uae/middle-east-war-trump-claims-total-control-of-strait-of-hormuz-as-two-tankers-hit-off-oman-1.500798954"
     }
    ],
-   "next": "A US official told Israel's Channel 12 that Trump is considering resuming the war, but hasn't decided.",
-   "hunt": "Strait of Hormuz tanker",
+   "next": "Axios reports that Trump is considering restarting major combat against Iran in the coming weeks. Iran hasn't directly answered a US offer of direct talks.",
+   "hunt": "Jazan tanker Houthi",
    "sources": [
     {
+     "name": "Eastern Herald",
+     "url": "https://easternherald.com/market/brent-crude-oil-price-december-30-2026-us-crude-build-houthi-saudi/"
+    },
+    {
      "name": "Gulf News",
-     "url": "https://gulfnews.com/uae/middle-east-war-trump-claims-total-control-of-strait-of-hormuz-as-two-tankers-hit-off-oman-1.500798954"
+     "url": "https://gulfnews.com/world/mena/iran-war-us-israel-hold-closed-door-talks-as-trump-weighs-next-move-1.500800437"
     },
     {
-     "name": "Il Sole 24 Ore",
-     "url": "https://en.ilsole24ore.com/art/middle-east-war-latest-news-29-december-iran-three-oil-tankers-strike-mines-in-the-strait-of-hormuz-AJ6qOczC"
-    },
-    {
-     "name": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/liveblog/2026/12/30/iran-war-live-trump-says-tehran-desperate-for-deal-yemen-fighting-rages"
+     "name": "OilPrice.com",
+     "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-Says-Two-More-Oil-Tankers-Explode-Near-the-Strait-of-Hormuz.html"
     }
    ]
   },
   {
    "topic": "world",
-   "title": "Russia and Ukraine are swapping 1,400 prisoners as a New Year truce begins",
-   "what": "Each side is releasing 700 prisoners over two days, which makes this month's exchange the largest of the war. A pause in fighting is planned from Thursday to January 2, and another for January 6 to 8. The Kremlin says US, Russian and Ukrainian negotiators will meet in Abu Dhabi in January.",
+   "title": "Russia hit Ukraine's power grid just before a prisoner swap and New Year truce",
+   "what": "Ukraine says Russia fired about 350 drones and 55 missiles overnight into Wednesday. More than 420,000 homes lost power and one person died near Kyiv. Russia says it hit military and energy targets. In Russia's Kursk region, the governor says a Ukrainian strike killed three. A swap of 700 prisoners from each side still began on Wednesday. A truce is planned from Thursday to January 2, and another for January 6 to 8.",
    "why": "Thousands of families get someone back. The main dispute, who keeps which land, is still open.",
    "views": [
     {
@@ -92,21 +100,21 @@
     },
     {
      "side": "Russia isn't ready to stop",
-     "who": "Volodymyr Zelenskyy and Ukraine's Defence Ministry, in ABC Australia",
-     "say": "Ukraine counted 7,383 violations of last week's truce and says Russia is preparing \"a new massive strike.\" Russia accuses Ukraine of breaking the truce too.",
-     "url": "https://www.abc.net.au/news/2026-12-30/ukraine-russia-pow-swap-new-years/107544344"
+     "who": "Volodymyr Zelenskyy, in AP",
+     "say": "Zelenskyy says that as the attack takes away electricity, heat and water, \"it also deprives the results of diplomacy of any real meaning.\" He compares it to the attack before the last truce.",
+     "url": "https://www.cp24.com/news/world/2026/12/30/russia-knocks-out-power-and-water-supply-in-parts-of-ukraine-ahead-of-pow-swap-and-brief-truce/"
     }
    ],
-   "next": "Watch whether the truce holds through January 2.",
+   "next": "Watch whether the truce holds through January 2. The Kremlin says US, Russian and Ukrainian negotiators will meet in Abu Dhabi in January.",
    "hunt": "Ukraine prisoner swap",
    "sources": [
     {
-     "name": "AP, on News4JAX",
-     "url": "https://www.news4jax.com/business/2026/12/29/russia-and-ukraine-set-to-swap-700-pows-as-kyiv-braces-for-a-major-missile-strike/"
+     "name": "AP, on CP24",
+     "url": "https://www.cp24.com/news/world/2026/12/30/russia-knocks-out-power-and-water-supply-in-parts-of-ukraine-ahead-of-pow-swap-and-brief-truce/"
     },
     {
-     "name": "ABC Australia",
-     "url": "https://www.abc.net.au/news/2026-12-30/ukraine-russia-pow-swap-new-years/107544344"
+     "name": "RFE/RL",
+     "url": "https://www.rferl.org/a/russia-attacks-ukraine-ahead-of-ceasefire-and-pow-exchange/33930537.html"
     },
     {
      "name": "Meduza",
@@ -117,7 +125,7 @@
   {
    "topic": "ai",
    "title": "A strict AI chip export law is about to take effect without Trump's support",
-   "what": "Congress passed new limits on selling advanced AI chips and chipmaking tools to China. The House vote was 331 to 0. The law makes sellers verify where top chips are and raises the penalties for smuggling. It becomes law unless Trump vetoes it by the end of the year.",
+   "what": "Congress passed new limits on selling advanced AI chips and chipmaking tools to China. The House vote was 331 to 0. The law makes sellers verify where top chips are and raises the penalties for smuggling. Trump said on Sunday that he won't sign it but will let it \"move forward,\" which means it can become law without him.",
    "why": "It decides who gets the hardware behind the strongest AI, and could restart a trade fight that affects prices and stocks.",
    "views": [
     {
@@ -133,7 +141,7 @@
      "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/"
     }
    ],
-   "next": "The deadline for a veto is January 1. After that, watch how China responds.",
+   "next": "Al Jazeera expects it to become law in early January. After that, watch how China responds.",
    "hunt": "AI chip export law",
    "sources": [
     {
@@ -142,7 +150,7 @@
     },
     {
      "name": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/25/trump-set-to-sign-bill-seeking-ai-chip-curbs-on-china-what-we-know"
+     "url": "https://www.aljazeera.com/news/2026/12/28/trump-refuses-to-sign-us-congresss-effort-to-restrict-chip-sales-to-china"
     },
     {
      "name": "TechCrunch",
@@ -153,7 +161,7 @@
   {
    "topic": "ai",
    "title": "A hacker copied code from two of Google's newest Gemini models",
-   "what": "Google says someone used an employee's credential to get into a testing environment on Christmas Eve and Christmas Day, and copied code for Gemini 4 Hydrogen and Gemini 4 Carbon. It found no sign that customer data was reached. It hasn't said whether the trained models themselves, called weights, were taken. The attacker is unknown.",
+   "what": "Google says someone used an employee's credential to get into a testing environment on Christmas Eve and Christmas Day, and copied code for Gemini 4 Hydrogen and Gemini 4 Carbon. It found no sign that customer data was reached. It hasn't said whether the trained models themselves, called weights, were taken. The attacker is unknown. Parent company Alphabet reported the breach to US regulators.",
    "why": "With the weights, someone could run a powerful model with its safety limits removed. Outside experts say code alone matters less.",
    "views": [
     {
@@ -183,6 +191,10 @@
     {
      "name": "ABC Australia",
      "url": "https://www.abc.net.au/news/2026-12-30/stolen-google-gemini-ai-hydrogen-carbon-codes-warning/107545856"
+    },
+    {
+     "name": "Fortune",
+     "url": "https://fortune.com/2026/12/30/code-for-powerful-google-gemini-ai-models-stolen-in-christmas-cyberattack/"
     }
    ]
   },
@@ -205,7 +217,7 @@
      "url": "https://ca.finance.yahoo.com/news/former-openai-anthropic-researchers-detail-170731927.html"
     }
    ],
-   "next": "Reuters couldn't verify the claims. The statements point to internal documents that the states could ask for.",
+   "next": "Reuters couldn't verify the claims. The heads of OpenAI, Anthropic, Google and Meta, plus Elon Musk, have agreed to face a House hearing on AI safety on February 9.",
    "note": "Claude, which wrote this briefing, is made by Anthropic.",
    "hunt": "AI safety lawsuit",
    "sources": [
@@ -220,6 +232,10 @@
     {
      "name": "PYMNTS",
      "url": "https://www.pymnts.com/news/artificial-intelligence/2026/court-filings-expose-internal-clashes-over-ai-safety-at-openai-and-anthropic/"
+    },
+    {
+     "name": "The Next Web, on the hearing",
+     "url": "https://thenextweb.com/news/ai-ceos-testify-congress-february-9-musk-altman-zuckerberg"
     }
    ]
   },
@@ -262,7 +278,7 @@
   {
    "topic": "america",
    "title": "The Fed is raising rates again, and explains why today",
-   "what": "The Federal Reserve raised its main rate to between 4% and 4.25% on December 9, the second rise in three meetings. Notes from that meeting come out today at 2 p.m. Eastern. Most officials expect two or three more rises in 2027. The economy grew at a 4.3% yearly pace last quarter, but payrolls fell by 6,000 in November.",
+   "what": "The Federal Reserve raised its main rate to between 4% and 4.25% on December 9, the second rise in three meetings. Notes from that meeting are due Wednesday, December 30 at 2 p.m. Eastern. Most officials expect two or three more rises in 2027. The economy grew at a 4.3% yearly pace last quarter, but payrolls fell by 6,000 in November.",
    "why": "Higher rates make mortgages, car loans and credit cards cost more. The aim is to slow price rises.",
    "views": [
     {
