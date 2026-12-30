@@ -14,8 +14,8 @@ android {
         minSdk = 29
         targetSdk = 36
         // Raise both for every build that goes to the phone. Phones only take a higher code.
-        versionCode = (findProperty("code") as String?)?.toInt() ?: 5
-        versionName = (findProperty("label") as String?) ?: "0.2.3"
+        versionCode = (findProperty("code") as String?)?.toInt() ?: 6
+        versionName = (findProperty("label") as String?) ?: "0.3.0"
         // Where the app looks for its next version. The update test points it at the test machine.
         buildConfigField("String", "UPDATES", "\"${findProperty("updates") ?: "https://raw.githubusercontent.com/CamptonsWorld/Ultrafeed/android-updates/"}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -42,6 +42,14 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+// X's data is read by the browser extension's own parser, so there's one copy to keep right.
+val xParser = tasks.register<Copy>("xParser") {
+    from("../../src/lib/parse.js") { rename { "x-parse.js" } }
+    into(layout.buildDirectory.dir("generated/x-parser"))
+}
+android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/x-parser"))
+tasks.named("preBuild") { dependsOn(xParser) }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.17.0")

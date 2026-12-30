@@ -85,8 +85,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         build()
         onBackPressedDispatcher.addCallback(this, back)
-        val code = assets.open("parse.js").bufferedReader().readText() + "\n" + assets.open("reader.js").bufferedReader().readText()
-        sites = listOf(Site(this, "ig", "Instagram", webs, code, this), Site(this, "tt", "TikTok", webs, code, this))
+        val code = assets.open("x-parse.js").bufferedReader().readText() + "\n" + assets.open("parse.js").bufferedReader().readText() + "\n" + assets.open("reader.js").bufferedReader().readText()
+        sites = listOf(Site(this, "ig", "Instagram", webs, code, this), Site(this, "tt", "TikTok", webs, code, this), Site(this, "x", "X", webs, code, this))
         fill(); look()
         if (!Site.supported()) say("Update Android System WebView in the Play Store, then reopen Ultrafeed.")
         if (state == null) receive(intent)
@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (code == android.view.KeyEvent.KEYCODE_VOLUME_UP && !store.sound) { store.sound = true; store.keep(); clips.hear(); viewer?.hear() }
         return super.onKeyDown(code, e)
     }
-    override fun onStart() { super.onStart(); Updater.seen(this, true) }
+    override fun onStart() { super.onStart(); Updater.seen(this, true); getNews(false) }
     override fun onStop() { super.onStop(); Updater.seen(this, false) }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); receive(intent) }
@@ -155,15 +155,16 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     /** Pictures only. The names are still there for screen readers. */
     private fun tabs() {
         bar.removeAllViews()
-        for ((id, label) in listOf("feed" to "Feed", "saved" to "Saved", "claude" to "Claude", "mix" to "Mix")) {
+        for ((id, label) in listOf("feed" to "Feed", "news" to "News", "saved" to "Saved", "claude" to "Claude", "mix" to "Mix")) {
             val on = tab == id
             val n = if (id == "claude") tray.pictures.size else 0
             val v = FrameLayout(this).apply {
-                contentDescription = if (n > 0) "$label, $n waiting" else label; isSelected = on
+                val dot = n > 0 || (id == "news" && !on && app.news.fresh)
+                contentDescription = if (n > 0) "$label, $n waiting" else if (dot) "$label, new briefing" else label; isSelected = on
                 if (on) addView(View(context).apply { background = Ui.round(Ui.KEY, dp(21).toFloat(), 0) }, Ui.at(dp(60), dp(42), Gravity.CENTER))
                 addView(ImageView(context).apply { setImageDrawable(if (id == "claude") Ui.icon(context, id, 28, Ui.CLAUDE) else Ui.emoji(context, id, 28)) }, Ui.at(dp(28), dp(28), Gravity.CENTER))
-                // Pictures are waiting for Claude.
-                if (n > 0) addView(View(context).apply { background = Ui.round(Ui.FG, dp(4).toFloat(), 0) }, Ui.at(dp(8), dp(8), Gravity.CENTER).apply { leftMargin = dp(19); bottomMargin = dp(13) })
+                // Pictures are waiting for Claude, or there's a briefing you haven't read.
+                if (dot) addView(View(context).apply { background = Ui.round(Ui.FG, dp(4).toFloat(), 0) }, Ui.at(dp(8), dp(8), Gravity.CENTER).apply { leftMargin = dp(19); bottomMargin = dp(13) })
                 setOnClickListener { if (tab == id && id == "feed") refresh() else go(id) }
             }
             bar.addView(Ui.weigh(v), LinearLayout.LayoutParams(0, dp(54), 1f))
@@ -178,7 +179,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (was == "mix" && id != "mix") sift()
         screen.removeAllViews()
         screen.visibility = if (id == "feed") View.GONE else View.VISIBLE
-        when (id) { "saved" -> savedScreen(); "claude" -> claudeScreen(); "mix" -> mixScreen() }
+        when (id) { "news" -> newsScreen(); "saved" -> savedScreen(); "claude" -> claudeScreen(); "mix" -> mixScreen() }
         tabs(); look(); playing()
     }
 
@@ -251,7 +252,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fun head(s: String) = add(Ui.text(this, s, 21f, Ui.FG, true).apply { gravity = Gravity.CENTER })
         fun sub(s: String) = add(Ui.text(this, s, 14.5f, Ui.DIM).apply { gravity = Gravity.CENTER }, 8)
         when (state) {
-            "in", "in, updates" -> { head("Sign in to fill your feed"); sub("You sign in on Instagram's and TikTok's own pages. Ultrafeed never sees your password."); for (s in sites) add(Ui.key(this, "Sign in to ${s.name}", s.id == "ig", s.id) { openSite(s) }, if (s.id == "ig") 20 else 10)
+            "in", "in, updates" -> { head("Sign in to fill your feed"); sub("You sign in on each site's own page. One is enough. Ultrafeed never sees your password."); for (s in sites) add(Ui.key(this, "Sign in to ${s.name}", s.id == "ig", s.id) { openSite(s) }, if (s.id == "ig") 20 else 10)
+                sub("X can suspend accounts for this. Use a second one there.")
                 if (state != "in") { sub("Android also needs your yes, once, before Ultrafeed can update itself."); add(Ui.key(this, "Allow updates") { allowUpdates() }, 10) } }
             "off" -> { head("Every feed is off"); add(Ui.key(this, "Open Mix", true) { go("mix") }, 18) }
             "end" -> { head("Nothing new right now"); add(Ui.key(this, "Look again", true, "again") { refresh() }, 18) }
@@ -273,7 +275,12 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
 
     override fun onItems(site: Site, items: List<Item>) { feed.take(items); fill(); look() }
-    override fun onSignedIn(site: Site) { if (shownSite === site) closeSite(); say("${site.name} is connected"); budget = 30 }
+    override fun onSignedIn(site: Site) {
+        // Signing in is the choice to have the site in the feed.
+        if (Page.entries.none { it.site == site.id && it.name in store.pages }) { store.pages += Page.entries.filter { it.site == site.id && it.first }.map { it.name }; store.keep() }
+        if (shownSite === site) closeSite(); say("${site.name} is connected"); budget = 30
+        if (tab == "mix") go("mix")
+    }
 
     override fun onAt(index: Int) {
         if (viewer != null) return
@@ -323,7 +330,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 tile("hide", "Hide person") { store.hidden += item.author; store.keep(); feed.sift(); say("@${item.who} is hidden", "Undo") { store.hidden -= item.author; store.keep() }; next() },
                 tile("share", "Share") { share(item) },
                 tile(if (store.sound) "sound" else "mute", if (store.sound) "Sound off" else "Sound on") { store.sound = !store.sound; store.keep(); clips.hear(); viewer?.hear() },
-                tile(item.site, if (item.site == "ig") "Instagram" else "TikTok") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } },
+                tile(item.site, Site.NAMES.getValue(item.site)) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } },
             )
             tiles.chunked(3).forEachIndexed { n, three ->
                 col.addView(LinearLayout(this).apply { three.forEachIndexed { k, t -> addView(t, LinearLayout.LayoutParams(0, dp(84), 1f).apply { if (k > 0) marginStart = dp(8) }) } },
@@ -360,6 +367,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
     private val saving = HashSet<String>()
     private fun keep(item: Item, to: String, quiet: Boolean = false) {
+        if (item.locked) { if (!quiet) say("The creator turned downloads off"); return }
         if (!saving.add(item.key)) return
         val c = viewer ?: clips
         c.saving()
@@ -385,11 +393,11 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         col.addView(f); col.addView(Ui.key(this, "Add group", true) { val g = Saver.folder(f.text.toString()); if (f.text.isNotBlank()) { if (g !in store.groups) store.groups += g; d.dismiss(); then(g) } }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(10) })
     }
 
-    /** Saves the post behind a link shared or pasted from Instagram or TikTok. */
+    /** Saves the post behind a link shared or pasted from one of the sites. */
     fun grab(text: String) {
-        val (id, url, key) = Site.linkIn(text) ?: run { say("That isn't an Instagram or TikTok link"); return }
+        val (id, url, key) = Site.linkIn(text) ?: run { say("That isn't an Instagram, TikTok or X link"); return }
         val s = sites.first { it.id == id }
-        if (id == "ig" && !s.signedIn) { say("Sign in to Instagram first", "Sign in") { openSite(s) }; return }
+        if (id != "tt" && !s.signedIn) { say("Sign in to ${s.name} first", "Sign in") { openSite(s) }; return }
         say("Getting the video")
         s.open(url, key)
         main.postDelayed({ if (s.wanted != null) { s.wanted = null; s.again(); say("Couldn't find a video at that link", "Open it") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } } } }, 25_000)
@@ -398,7 +406,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
 
     private fun savedScreen() {
         val col = Ui.column(this).apply { setPadding(dp(16), dp(12), dp(16), dp(24)) }
-        val link = Ui.field(this, "Paste an Instagram or TikTok link").apply { isSingleLine = true; imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE; setOnEditorActionListener { v, _, _ -> grab(v.text.toString()); setText(""); true } }
+        val link = Ui.field(this, "Paste an Instagram, TikTok or X link").apply { isSingleLine = true; imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE; setOnEditorActionListener { v, _, _ -> grab(v.text.toString()); setText(""); true } }
         col.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; addView(link, LinearLayout.LayoutParams(0, Ui.WRAP, 1f)); addView(Ui.key(context, "Save", true) { grab(link.text.toString()); link.setText("") }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { marginStart = dp(8) }) })
         val names = listOf("") + store.groups
         if (group !in names) group = ""
@@ -457,6 +465,66 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
     private fun closeViewer() { val v = viewer ?: return; viewer = null; v.run(false); v.release(); body.removeView(v); if (tab == "saved") go("saved") }
 
+    /* News */
+
+    private var topic = ""
+    private val unfolded = HashSet<String>()
+    /** Headlines that weren't in the briefing read before this one. */
+    private var newTitles: Set<String> = emptySet()
+    private fun getNews(now: Boolean) = app.news.get(now) { tabs(); if (tab == "news") redrawNews(); if (now && app.news.failed && app.news.brief != null) say("Couldn't check for a newer briefing") }
+    private fun redrawNews() { val y = (screen.getChildAt(0) as? ScrollView)?.scrollY ?: 0; screen.removeAllViews(); newsScreen(); (screen.getChildAt(0) as? ScrollView)?.let { s -> s.post { s.scrollTo(0, y) } } }
+    private fun away(url: String) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.onFailure { say("No browser to open that with") } }
+
+    private fun newsScreen() {
+        val col = Ui.column(this).apply { setPadding(dp(16), dp(16), dp(16), dp(28)) }
+        fun add(v: View, gap: Int = 8, to: LinearLayout = col) = to.addView(v, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(gap) })
+        val b = app.news.brief
+        screen.addView(ScrollView(this).apply { addView(col) })
+        if (b == null) {
+            add(Ui.text(this, if (app.news.failed) "The briefing didn't load" else "Getting the briefing", 21f, Ui.FG, true))
+            if (app.news.failed) add(Ui.row(this, 8, Ui.key(this, "Try again", true) { getNews(true); redrawNews() }), 14) else getNews(false)
+            return
+        }
+        if (store.newsMade != b.made) {
+            newTitles = if (store.newsTitles.isEmpty()) emptySet() else b.stories.map { it.title }.toSet() - store.newsTitles.toSet()
+            store.newsMade = b.made; store.newsTitles = b.stories.map { it.title }; store.keep()
+        }
+        val day = java.time.LocalDate.parse(b.date)
+        add(Ui.text(this, day.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d")), 24f, Ui.FG, true), 0)
+        val late = if (day < java.time.LocalDate.now()) " Today's isn't out yet." else ""
+        add(Ui.text(this, "Updated ${android.text.format.DateUtils.getRelativeTimeSpanString(b.made, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)}.$late", 13.5f, Ui.DIM), 6)
+        val topics = Brief.TOPICS.filter { (id) -> b.stories.any { it.topic == id } }
+        if (topics.none { it.first == topic }) topic = ""
+        add(Ui.strip(this, (listOf("" to "All") + topics).map { (id, name) -> Ui.chip(this, name, topic == id) { topic = id; screen.removeAllViews(); newsScreen() } } + Ui.chip(this, "Check now", false) { say("Checking"); getNews(true) }), 14)
+        for (s in b.stories) if (topic == "" || s.topic == topic) add(story(s), 12)
+        add(Ui.text(this, "That's everything. Written by AI from the linked reports, so open a source before you rely on a detail.", 12.5f, Ui.DIM), 20)
+    }
+
+    /** Folded, a story is its headline, what happened and the two sides. A tap opens the rest. */
+    private fun story(s: Brief.Story): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; background = Ui.round(Ui.CARD, dp(18).toFloat()); setPadding(dp(16), dp(14), dp(16), dp(14))
+        val open = s.title in unfolded
+        fun add(v: View, gap: Int = 8) = addView(v, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(gap) })
+        fun part(name: String, words: String) { add(Ui.text(context, name, 13.5f, Ui.FG, true), 14); add(Ui.text(context, words, 14.5f, Ui.DIM), 4) }
+        val kind = Brief.TOPICS.first { it.first == s.topic }.second
+        add(Ui.text(context, if (s.title in newTitles) "$kind, new" else kind, 12.5f, if (s.title in newTitles) Ui.CLAUDE else Ui.DIM, true), 0)
+        add(Ui.text(context, s.title, 17.5f, Ui.FG, true), 6)
+        add(Ui.text(context, s.what, 14.5f, Ui.FG))
+        if (open) part("Why it matters", s.why)
+        for (v in s.views) add(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL; background = Ui.round(Ui.KEY, dp(12).toFloat()); setPadding(dp(12), dp(10), dp(12), dp(10))
+            addView(Ui.text(context, v.side, 14f, Ui.FG, true))
+            if (open) { addView(Ui.text(context, v.say, 14f, Ui.FG).apply { setPadding(0, dp(6), 0, 0) }); addView(Ui.text(context, v.who, 12.5f, Ui.DIM).apply { setPadding(0, dp(6), 0, 0) }); setOnClickListener { away(v.url) } }
+        }, if (v === s.views[0]) 12 else 6)
+        if (open) {
+            s.poll?.let { p -> part("What people think", p.name); getChildAt(childCount - 1).setOnClickListener { away(p.url) } }
+            if (s.next.isNotEmpty()) part("What's next", s.next)
+            if (s.note.isNotEmpty()) add(Ui.text(context, s.note, 13f, Ui.DIM), 12)
+            add(Ui.strip(context, s.sources.map { x -> Ui.chip(context, x.name, false) { away(x.url) } }), 14)
+        } else add(Ui.text(context, "Read both sides", 13.5f, Ui.DIM, true), 12)
+        setOnClickListener { if (!unfolded.remove(s.title)) unfolded += s.title; redrawNews() }
+    }
+
     /* Claude */
 
     override fun onClaude(item: Item, picture: Bitmap?) {
@@ -480,7 +548,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         tray.add(picture, item.link); feed.ranker.learn(item, 1.5); tabs(); c.hop()
         if (tray.note.isBlank()) tray.note = "Look at each post, tell me in a line what it is and why it might be useful, and sort them into groups: ${store.groups.joinToString(", ")}, or a better one. End with a list I can save."
         if (store.saved.none { it.item.key == item.key }) keep(item, store.group.ifEmpty { store.groups.firstOrNull() ?: "Saved" }, true)
-        say("Saved. ${tray.pictures.size} for Claude", "Send now") { sendTray() }
+        say((if (item.locked) "Not saved, the creator turned downloads off. " else "Saved. ") + "${tray.pictures.size} for Claude", "Send now") { sendTray() }
     }
     private fun sendTray() {
         val project = store.projects.firstOrNull { it.name == store.project }?.name.orEmpty()
@@ -542,9 +610,10 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fun add(v: View, gap: Int = 8) = col.addView(v, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(gap) })
         fun head(s: String) = add(Ui.text(this, s, 15f, Ui.FG, true), 26)
         for (s in sites) {
-            add(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name, Ui.FG) }, if (s === sites[0]) first else 26)
+            add(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name + if (s.signedIn) ", signed in" else "", Ui.FG) }, if (s === sites[0]) first else 26)
             add(Ui.strip(this, Page.entries.filter { it.site == s.id }.map { p -> Ui.chip(this, p.label, p.name in store.pages) { if (!store.pages.remove(p.name)) store.pages += p.name; again() } } + Ui.chip(this, if (s.signedIn) "Open site" else "Sign in", false) { leave(); openSite(s) }))
         }
+        add(Ui.text(this, "X is the strictest: it can suspend an account for pages that scroll themselves. Ultrafeed goes slower there, but a second account is safer.", 13.5f, Ui.DIM), 10)
         if (tilt.there) {
             head("Flick forward")
             add(Ui.strip(this, listOf(Ui.chip(this, "Saves and sends to Claude", store.tilt) { store.tilt = !store.tilt; tilt.listen(store.tilt); again() })))
@@ -564,7 +633,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         add(Ui.strip(this, listOf(0 to "Any", 30 to "Up to 30 s", 60 to "Up to 1 min", 180 to "Up to 3 min").map { (n, l) -> Ui.chip(this, l, store.maxSeconds == n) { store.maxSeconds = n; again() } }))
         head("Pictures")
         add(Ui.strip(this, listOf(true to "Videos and pictures", false to "Only videos").map { (b, l) -> Ui.chip(this, l, store.photos == b) { store.photos = b; again() } }))
-        if (store.hidden.isNotEmpty()) { head("Hidden people"); add(Ui.strip(this, store.hidden.map { h -> Ui.chip(this, "@${h.substring(3)}  ×", false) { store.hidden -= h; again() } })) }
+        if (store.hidden.isNotEmpty()) { head("Hidden people"); add(Ui.strip(this, store.hidden.map { h -> Ui.chip(this, "@${h.substringAfter(":")}  ×", false) { store.hidden -= h; again() } })) }
         head("What it has learned")
         val liked = store.taste.filter { it.value > 1 && it.key.startsWith("#") }.entries.sortedByDescending { it.value }.take(8).joinToString(", ") { it.key.drop(1) }
         add(Ui.text(this, if (liked.isEmpty()) "Nothing yet. It learns from what you finish, save and skip." else "You lean toward $liked.", 13.5f, Ui.DIM))

@@ -32,6 +32,9 @@ class Store(ctx: Context) {
     var sound = true
     var tilt = true
     var told = false
+    /** The briefing read last: when it was made, and its headlines. */
+    var newsMade = 0L
+    var newsTitles: List<String> = emptyList()
     var group = ""
     var project = ""
 
@@ -49,7 +52,7 @@ class Store(ctx: Context) {
         if (o != null) {
             order = runCatching { Order.valueOf(o.optString("order")) }.getOrDefault(order)
             more = o.optString("more"); less = o.optString("less"); maxSeconds = o.optInt("maxSeconds")
-            photos = o.optBoolean("photos", true); sound = o.optBoolean("sound", true); tilt = o.optBoolean("tilt", true); told = o.optBoolean("told"); group = o.optString("group"); project = o.optString("project")
+            photos = o.optBoolean("photos", true); sound = o.optBoolean("sound", true); tilt = o.optBoolean("tilt", true); told = o.optBoolean("told"); newsMade = o.optLong("newsMade"); newsTitles = o.optJSONArray("newsTitles")?.let { a -> (0 until a.length()).map(a::getString) } ?: emptyList(); group = o.optString("group"); project = o.optString("project")
         }
         if (projects.isEmpty() && o == null) { projects += Project("UI ideas", ""); projects += Project("Game ideas", "") }
     }
@@ -58,7 +61,7 @@ class Store(ctx: Context) {
         while (seen.size > 6000) seen.remove(seen.first())
         val o = JSONObject().put("seen", JSONArray(seen.toList())).put("hidden", JSONArray(hidden.toList())).put("groups", JSONArray(groups)).put("pages", JSONArray(pages.toList()))
             .put("taste", JSONObject(taste as Map<*, *>)).put("order", order.name).put("more", more).put("less", less).put("maxSeconds", maxSeconds)
-            .put("photos", photos).put("sound", sound).put("tilt", tilt).put("told", told).put("group", group).put("project", project)
+            .put("photos", photos).put("sound", sound).put("tilt", tilt).put("told", told).put("newsMade", newsMade).put("newsTitles", JSONArray(newsTitles)).put("group", group).put("project", project)
             .put("saved", JSONArray(saved.map { JSONObject().put("item", it.item.json()).put("group", it.group).put("uris", JSONArray(it.uris)).put("at", it.at) }))
             .put("projects", JSONArray(projects.map { JSONObject().put("name", it.name).put("link", it.link) }))
             .put("queue", JSONArray(queue.take(40).map { it.json() }))
