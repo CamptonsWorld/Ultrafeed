@@ -19,17 +19,17 @@ Instagram and TikTok in one feed you swipe, with no likes, views or comments. Fo
 
 ## How it reads the feeds
 
-Each site's own web page sits behind the feed, signed in by you on that site. `reader.js` listens to what the page loads. When fewer than 10 posts are waiting, the app scrolls that page one step, at most every 2.5 seconds, and stops after 30 steps without a swipe from you. It never likes, follows, comments or clicks, never sees your password, and stops for at least 15 minutes when a site says slow down. Taste, saves and history stay on the phone. There is no server: the app talks to the two sites, and to this repository's release page for updates.
+Each site's own web page sits behind the feed, signed in by you on that site. `reader.js` listens to what the page loads. When fewer than 10 posts are waiting, the app scrolls that page one step, at most every 2.5 seconds, and stops after 30 steps without a swipe from you. It never likes, follows, comments or clicks, never sees your password, and stops for at least 15 minutes when a site says slow down. Taste, saves and history stay on the phone. There is no server: the app talks to the two sites, and to this repository's `android-updates` branch for updates.
 
 Clean video comes from the address the site plays, which has no watermark. TikTok's own Save uses a different, watermarked file.
 
 ## How it updates itself
 
-Allow it once: **Mix**, then **Allow updates**, then turn on Android's switch for Ultrafeed. From then on it looks at the [`android` release](https://github.com/CamptonsWorld/Ultrafeed/releases/tag/android) a few times a day over Wi-Fi, and installs a newer version once you've been out of the app for ten minutes. Android 12 and newer ask nothing; Android 10 and 11 ask each time. "Updates itself" in Mix turns it off.
+Allow it once: **Mix**, then **Allow updates**, then turn on Android's switch for Ultrafeed. From then on it looks at the [`android-updates` branch](https://github.com/CamptonsWorld/Ultrafeed/tree/android-updates) a few times a day over Wi-Fi, and installs a newer version once you've been out of the app for ten minutes. Android 12 and newer ask nothing; Android 10 and 11 ask each time. "Updates itself" in Mix turns it off.
 
 The app checks the file against the hash in `latest.json`, and Android refuses any file not signed with the same key.
 
-To ship a version: raise `versionCode` and `versionName` in `app/build.gradle.kts`, build and sign it, upload the APK to the `android` release, and only then replace `latest.json`:
+To ship a version: raise `versionCode` and `versionName` in `app/build.gradle.kts`, build and sign it, then push the APK and a new `latest.json` to the `android-updates` branch in one commit:
 
     {"code":3,"name":"0.2.1","file":"Ultrafeed-0.2.1.apk","sha256":"<sha256 of the APK>"}
 

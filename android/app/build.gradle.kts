@@ -17,7 +17,7 @@ android {
         versionCode = (findProperty("code") as String?)?.toInt() ?: 2
         versionName = (findProperty("label") as String?) ?: "0.2.0"
         // Where the app looks for its next version. The update test points it at the test machine.
-        buildConfigField("String", "UPDATES", "\"${findProperty("updates") ?: "https://github.com/CamptonsWorld/Ultrafeed/releases/download/android/"}\"")
+        buildConfigField("String", "UPDATES", "\"${findProperty("updates") ?: "https://raw.githubusercontent.com/CamptonsWorld/Ultrafeed/android-updates/"}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

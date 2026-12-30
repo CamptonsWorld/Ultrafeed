@@ -19,7 +19,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/** What `latest.json` on the release page says. */
+/** What `latest.json` on the updates branch says. */
 class Update(val code: Int, val name: String, val url: String, val sha256: String) {
     companion object {
         fun of(text: String, base: String): Update? = runCatching {
