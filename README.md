@@ -9,18 +9,71 @@ Ultrafeed is a browser extension for Chrome, Edge and Brave, in the [Lens](https
 
 ## Install
 
-On Windows, about two minutes:
+About two minutes, in Chrome, Edge or Brave on a computer. [The same guide as a page](https://camptonsworld.github.io/Ultrafeed/install/) has copy buttons.
 
-1. **[Download Ultrafeed](https://github.com/CamptonsWorld/Ultrafeed/archive/refs/heads/main.zip)**.
-2. Right-click the zip, choose **Extract All**, and open the new folder.
-3. Double-click **Start Here**. If Windows warns about it, press **More info**, then **Run anyway**. It's a [short script you can read](Start%20Here.bat): it copies Ultrafeed to your user folder and opens the guide.
-4. Follow the guide's three steps in your browser: open the extensions page, turn on **Developer mode**, press **Load unpacked**.
+X has suspended people for using extensions before. Read [what it will and won't do](#what-it-will-and-wont-do) first, and don't use an account you can't afford to lose.
 
-Then open x.com, signed in as usual. Read [what it will and won't do](#what-it-will-and-wont-do) first: X has suspended people for using extensions.
+### 1. Download Ultrafeed
 
-**Newer version:** do 1 to 3 again, then press the round arrow on Ultrafeed's card on the extensions page.
+**[Download Ultrafeed](https://github.com/CamptonsWorld/Ultrafeed/archive/refs/heads/main.zip)**, then click **Ultrafeed-main** in the browser's download list to open it.
 
-**Mac or Linux:** extract the zip somewhere it can stay, open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the folder with `manifest.json` in it.
+![The browser's download list with Ultrafeed-main.zip in it](guide/download.webp)
+
+### 2. Double-click Start Here
+
+Open the **Ultrafeed-main** folder and double-click **Start Here**. You don't have to extract anything. It puts Ultrafeed in a folder that stays, copies the address for step 3, and opens the guide with your folder filled in.
+
+![The Ultrafeed-main folder, with Start Here ringed at the bottom](guide/start.webp)
+
+<details><summary><b>Windows shows a warning?</b></summary>
+
+That's normal for a small script that isn't from a store. If you got it from this page, press **More info**, then **Run anyway**. If it asks "Do you want to run this file?", press **Run**. You can [read the script](Start%20Here.bat) first.
+
+![Windows protected your PC: More info, then Run anyway](guide/warning.webp)
+
+</details>
+
+<details><summary><b>On a Mac or Linux?</b></summary>
+
+Start Here is for Windows. Extract the zip, move the **Ultrafeed-main** folder somewhere it can stay, such as Documents, and open **Install Guide** inside it.
+
+</details>
+
+### 3. Open your extensions page
+
+Press `Ctrl` `T` for a new tab, then `Ctrl` `V` and `Enter`. If something else gets pasted, type `chrome://extensions` (or `edge://extensions`).
+
+![A new tab with chrome://extensions in the address bar](guide/address.webp)
+
+### 4. Turn on Developer mode
+
+The switch is at the top right of that page. In Edge it's in the menu on the left.
+
+![The extensions page, with the Developer mode switch ringed at the top right](guide/developer.webp)
+
+### 5. Load Ultrafeed
+
+Press **Load unpacked**. Press Copy in the guide, paste into the **Folder** box and press **Select Folder**. The folder is `C:\Users\your name\Ultrafeed`.
+
+![Load unpacked, then the folder's address in the Folder box, then Select Folder](guide/load.webp)
+
+### 6. Open X, Pinterest or Facebook
+
+Sign in as usual and Ultrafeed is already there. Tabs that were already open need a reload.
+
+![Ultrafeed on x.com, with only the videos](guide/done.webp)
+
+### Later
+
+**Newer version:** double-click **Start Here** in your Ultrafeed folder. It downloads the newest one. Then press the round arrow on Ultrafeed's card on the extensions page. What you saved stays.
+
+<details><summary><b>Where's the round arrow?</b></summary>
+
+![Ultrafeed's card on the extensions page, with the round arrow ringed](guide/update.webp)
+
+</details>
+
+**Something's off?** The guide has a list of what can go wrong, or [say what you see](https://github.com/CamptonsWorld/Ultrafeed/issues).
 
 Pinterest (0.4) and Facebook (0.5) have only been tested on stand-in sites so far.
 
@@ -93,6 +146,6 @@ Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows m
 | `src/bg/` | Downloads, cover and frame fingerprints |
 | `src/app/` | The screens |
 
-`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `node tools/check-news.mjs news.json` checks a briefing before it's published. `node tools/header-gif.mjs news.json` films the picture at the top. `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
+`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `node tools/check-news.mjs news.json` checks a briefing before it's published. `node tools/header-gif.mjs news.json` films the picture at the top. `node tools/guide-pics.mjs` draws the guide's pictures. `npm run pack` makes the zip, and the website's copy of the guide. The website is `docs/`.
 
 Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). Icons follow [Lucide](https://lucide.dev).

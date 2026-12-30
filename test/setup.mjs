@@ -24,6 +24,10 @@ export const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => { if (m.type() === "error" && /ultrafeed|extension/i.test(m.text())) errors.push(m.text()); });
 export const worker = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
+// Adding the extension opens the guide's last page. Close it, so the page under test stays the one in front.
+const guide = ctx.pages().find((p) => p.url().includes("Guide")) || (await ctx.waitForEvent("page", { timeout: 5000 }).catch(() => null));
+if (!guide) throw new Error("the guide didn't open when the extension was added");
+await guide.close(); await page.bringToFront();
 export const get = (k) => worker.evaluate((k) => chrome.storage.local.get(k), k);
 export const until = async (fn, what, ms = 20000) => { const t = Date.now(); for (;;) { const v = await fn(); if (v) return v; if (Date.now() - t > ms) { if (shots) await page.screenshot({ path: shots + "/fail.png" }); throw new Error("Timed out: " + what); } await page.waitForTimeout(150); } };
 let n = 0;
