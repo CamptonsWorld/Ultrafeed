@@ -36,4 +36,7 @@ jobs:
           script: bash android/test-on-device.sh
       - if: always()
         run: |
-          for f in $(find shots -name '*.png'); do n=$(basename $f .png); convert $f -resize 540x -quality 80 /tmp/$n.jpg; echo "SHOT $n $(base64 -w0 /tmp/$n.jpg)"; done
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          /tmp/v/bin/python -c 'import glob,io,base64,os; from PIL import Image
+          for f in glob.glob("shots/**/*.png",recursive=True):
+            m=Image.open(f).convert("RGB"); m.thumbnail((540,1300)); b=io.BytesIO(); m.save(b,"JPEG",quality=85); print("SHOT",os.path.basename(f)[:-4],base64.b64encode(b.getvalue()).decode())'
