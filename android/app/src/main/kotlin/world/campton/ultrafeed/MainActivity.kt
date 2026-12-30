@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     private val app by lazy { application as App }
     private val store by lazy { app.store }
     private val saver by lazy { Saver(app) }
+    private val updater by lazy { Updater(this) }
     private val tray by lazy { Tray(this) }
     private val main = Handler(Looper.getMainLooper())
     lateinit var feed: Feed; private set
@@ -87,7 +88,10 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fill(); look()
         if (!Site.supported()) say("Update Android System WebView in the Play Store, then reopen Ultrafeed.")
         if (state == null) receive(intent)
+        updater.news()?.let { main.postDelayed({ say(it) }, 1200) }
     }
+    override fun onStart() { super.onStart(); Updater.seen(this, true) }
+    override fun onStop() { super.onStop(); Updater.seen(this, false) }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); receive(intent) }
     override fun onResume() { super.onResume(); front = true; playing(); main.post(pump) }
@@ -143,7 +147,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             val n = if (id == "claude") tray.pictures.size else 0
             val v = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; contentDescription = label; isSelected = on
-                addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, icon, 22, if (on) Ui.FG else Ui.DIM)) }, LinearLayout.LayoutParams(dp(22), dp(22)))
+                addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, icon, 24, if (id == "claude") Ui.CLAUDE else if (on) Ui.FG else Ui.DIM)) }, LinearLayout.LayoutParams(dp(24), dp(24)))
                 addView(Ui.text(context, if (n > 0) "$label $n" else label, 11f, if (on) Ui.FG else Ui.DIM, true).apply { setPadding(0, dp(3), 0, 0) }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
                 setOnClickListener { if (tab == id && id == "feed") refresh() else go(id) }
             }
@@ -195,6 +199,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         override fun run() {
             if (!front) return
             shownSite?.checkIn()
+            askUpdate()
             fill()
             if (feed.waiting < 10 && budget > 0 && shownSite == null) { if (live().count { it.step(pagesOf(it)) } > 0) budget-- } else if (shownSite == null) sites.forEach { it.rest() }
             look()
@@ -435,7 +440,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val words = Ui.field(this, "What should Claude do with it?", note).apply { minLines = 3; gravity = Gravity.TOP; doAfterTextChanged { note = it.toString() } }
         add(words)
         val project = store.projects.firstOrNull { it.name == store.project }
-        add(Ui.key(this, "Send to the Claude app", true) {
+        add(Ui.key(this, "Send to the Claude app", true, "claude", Ui.CLAUDE) {
             if (tray.pictures.isEmpty() && note.isBlank()) say("Add a picture or a note first")
             else if (tray.send(project?.name.orEmpty(), note)) say("Handed to Claude", "Clear these") { tray.pictures.forEach(tray::remove); note = ""; if (tab == "claude") go("claude") else tabs() }
             else say("Install the Claude app first")
@@ -491,7 +496,30 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val liked = store.taste.filter { it.value > 1 && it.key.startsWith("#") }.entries.sortedByDescending { it.value }.take(8).joinToString(", ") { it.key.drop(1) }
         add(Ui.text(this, if (liked.isEmpty()) "Nothing yet. It learns from what you finish, save and skip." else "You lean toward $liked.", 13.5f, Ui.DIM))
         if (store.taste.isNotEmpty()) add(Ui.row(this, 8, Ui.chip(this, "Start over", false) { val old = HashMap(store.taste); store.taste.clear(); again(); say("Forgotten", "Undo") { store.taste.putAll(old); if (tab == "mix") again() } }))
+        head("Version ${BuildConfig.VERSION_NAME}")
+        add(Ui.strip(this, listOf(Ui.chip(this, "Updates itself", updater.on) { updater.on = !updater.on; again() }, Ui.chip(this, "Check now", false) { lookForUpdate() })))
+        add(Ui.text(this, if (updater.on) "New versions arrive over Wi-Fi and install while you're not using the app." else "New versions wait until you press Check now.", 13.5f, Ui.DIM))
         screen.addView(ScrollView(this).apply { addView(col) })
+    }
+
+    /* Updates */
+
+    /** Android wants a yes: always before Android 12, and otherwise when it decides to. */
+    private fun askUpdate() {
+        val q = updater.question ?: return
+        Updater.question = null
+        say("An update is ready", "Install") { runCatching { startActivity(q) } }
+    }
+    private fun lookForUpdate() {
+        say("Checking")
+        app.io.execute {
+            val state = updater.run(true) { true }
+            main.post { when (state) {
+                Updater.State.CURRENT -> say("You have the newest version")
+                Updater.State.OFFLINE -> say("Couldn't reach the update page")
+                else -> say("Installing. Ultrafeed will close.")
+            } }
+        }
     }
 
     /* The sites themselves */

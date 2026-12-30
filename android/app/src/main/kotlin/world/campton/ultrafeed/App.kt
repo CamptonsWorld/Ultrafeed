@@ -21,6 +21,8 @@ class App : Application() {
     val store by lazy { Store(this) }
     val io = Executors.newFixedThreadPool(3)!!
 
+    override fun onCreate() { super.onCreate(); Updater.schedule(this) }
+
     /** Set by the emulator test, to serve stand-in files instead of the real ones. */
     var rewrite: (Uri) -> Uri = { it }
 

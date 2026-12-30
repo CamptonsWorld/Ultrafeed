@@ -13,8 +13,11 @@ android {
         applicationId = "world.campton.ultrafeed"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // Raise both for every build that goes to the phone. Phones only take a higher code.
+        versionCode = (findProperty("code") as String?)?.toInt() ?: 2
+        versionName = (findProperty("name") as String?) ?: "0.2.0"
+        // Where the app looks for its next version. The update test points it at the test machine.
+        buildConfigField("String", "UPDATES", "\"${findProperty("updates") ?: "https://github.com/CamptonsWorld/Ultrafeed/releases/download/android/"}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -32,6 +35,7 @@ android {
             signingConfig = signingConfigs.findByName("own")
         }
     }
+    buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

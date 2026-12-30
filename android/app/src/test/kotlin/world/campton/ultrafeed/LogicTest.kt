@@ -48,4 +48,10 @@ class LogicTest {
         assertNull(Saver.kind(b("<!doctype html>".take(12))))
         assertEquals("a b", Saver.folder("a/b.."))
     }
+    @Test fun anUpdateComesOnlyFromItsOwnPage() {
+        val sha = "a".repeat(64)
+        fun of(file: String, s: String = sha) = Update.of("""{"code":3,"name":"0.3.0","file":"$file","sha256":"$s"}""", "https://x/")
+        assertEquals("https://x/Ultrafeed-0.3.0.apk", of("Ultrafeed-0.3.0.apk")!!.url)
+        assertNull(of("https://evil.io/a.apk")); assertNull(of("../a.apk")); assertNull(of("a.apk", "abc")); assertNull(Update.of("<html>", "https://x/"))
+    }
 }
