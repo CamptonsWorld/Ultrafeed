@@ -334,6 +334,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fill()
         val name = Ui.text(this, "@${item.who}", 16f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(16), dp(18), dp(8), dp(10)) }
         val topics = store.more + "\n" + store.less
+        hidePill.run()
         c.widen(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(name, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP)); addView(scroll, LinearLayout.LayoutParams(Ui.FILL, 0, 1f))
