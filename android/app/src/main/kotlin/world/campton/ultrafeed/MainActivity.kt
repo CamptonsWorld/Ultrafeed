@@ -235,7 +235,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fun head(s: String) = add(Ui.text(this, s, 21f, Ui.FG, true).apply { gravity = Gravity.CENTER })
         fun sub(s: String) = add(Ui.text(this, s, 14.5f, Ui.DIM).apply { gravity = Gravity.CENTER }, 8)
         when (state) {
-            "in" -> { head("Sign in to fill your feed"); sub("You sign in on Instagram's and TikTok's own pages. Ultrafeed never sees your password."); for (s in sites) add(Ui.key(this, "Sign in to ${s.name}", s.id == "ig") { openSite(s) }, if (s.id == "ig") 20 else 10) }
+            "in" -> { head("Sign in to fill your feed"); sub("You sign in on Instagram's and TikTok's own pages. Ultrafeed never sees your password."); for (s in sites) add(Ui.key(this, "Sign in to ${s.name}", s.id == "ig", s.id) { openSite(s) }, if (s.id == "ig") 20 else 10) }
             "off" -> { head("Every feed is off"); add(Ui.key(this, "Open Mix", true) { go("mix") }, 18) }
             "end" -> { head("Nothing new right now"); add(Ui.key(this, "Look again", true, "again") { refresh() }, 18) }
             "wait" -> { add(ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Ui.FG) }); sub("Getting your feeds") }
@@ -474,7 +474,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fun head(s: String) = add(Ui.text(this, s, 15f, Ui.FG, true), 26)
         val again = { val y = (screen.getChildAt(0) as ScrollView).scrollY; screen.removeAllViews(); mixScreen(); (screen.getChildAt(0) as ScrollView).let { s -> s.post { s.scrollTo(0, y) } }; store.keep() }
         for (s in sites) {
-            if (s !== sites[0]) head(s.name) else add(Ui.text(this, s.name, 15f, Ui.FG, true), 4)
+            add(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name, Ui.FG) }, if (s === sites[0]) 4 else 26)
             add(Ui.strip(this, Page.entries.filter { it.site == s.id }.map { p -> Ui.chip(this, p.label, p.name in store.pages) { if (!store.pages.remove(p.name)) store.pages += p.name; again() } } + Ui.chip(this, if (s.signedIn) "Open site" else "Sign in", false) { openSite(s) }))
         }
         head("Order")
@@ -528,7 +528,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         shownSite = s
         root.findViewWithTag<View>("stack").visibility = View.INVISIBLE
         webBar.removeAllViews(); webBar.visibility = View.VISIBLE
-        webBar.addView(Ui.text(this, s.name, 15f, Ui.FG, true), LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
+        webBar.addView(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name, Ui.FG) }, LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
         webBar.addView(Ui.key(this, "Done") { closeSite() }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = dp(4); bottomMargin = dp(4) })
         s.show(!s.signedIn)
         ViewCompat.requestApplyInsets(root); playing()
