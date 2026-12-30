@@ -73,8 +73,12 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .who{z-index:2;align-items:center;position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;opacity:0;transition:opacity .12s;pointer-events:none}
 .clip:hover .who,.clip:focus-within .who{opacity:1}
 .who a{pointer-events:auto;padding:3px 8px;border-radius:6px;background:rgb(9 9 11/.78);color:#fafafa;text-decoration:none;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:28px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;min-height:28px}
 .foot .grow{min-width:0}
+.foot .at{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--fg)}
+.foot .copies{flex:1 0 100%}
+[data-size=s] .foot .copy{width:28px;padding:0}[data-size=s] .foot .copy span{display:none}
+.heard{border-color:var(--fg)}
 .link{border:0;background:none;padding:4px 0;font-size:12px;color:var(--fg2);cursor:pointer;text-align:left}
 .link:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
 .others{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -136,6 +140,8 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .body.is-watch~.toast{bottom:92px}
 .back{--bg:#09090b;--key:#1b1b1f;--key2:#232328;--well:#050506;--fg:#fafafa;--line:rgb(255 255 255/.2);--hi:rgb(255 255 255/.09);--lip:rgb(0 0 0/.55);--spring:cubic-bezier(.34,1.4,.5,1);position:fixed;left:14px;bottom:14px;z-index:2147483646;color:var(--fg);font:600 12px/1.4 "Arial Rounded MT Bold","Segoe UI Variable",system-ui,sans-serif}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* The bar stays on one line: Refresh and Sound keep their pictures and drop their words. */
+@media (max-width:1500px){.bar{gap:8px}.bar .key:not(.slim){padding:0 10px}.bar .ask{flex-basis:120px}.key.slim{font-size:0;gap:0;width:36px;min-width:0;padding:0}}
 @media (max-width:760px){.bar{padding:10px 12px}.body{padding:12px 12px 32px}.sub{padding:8px 12px 0}.name{display:none}.col{flex-basis:min(330px,86vw)}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.spin{animation-duration:2.4s}}
 `;

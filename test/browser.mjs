@@ -2,6 +2,9 @@ import assert from "node:assert";
 import { page, worker, state, get, until, step, shot, finish } from "./setup.mjs";
 const searches = () => state.hits.filter((h) => h.startsWith("x.com/search")).length;
 
+// One at a time here. test/together.mjs covers every video at once.
+await worker.evaluate(() => chrome.storage.local.set({ player: { all: false } }));
+
 await step("covers x.com/home and shows the feed's videos", async () => {
   await page.goto("https://x.com/home");
   await page.locator(".clip").first().waitFor();
