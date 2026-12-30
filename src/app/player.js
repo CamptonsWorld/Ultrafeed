@@ -8,17 +8,19 @@
   /**
    * prefs: { muted, volume, speed, look } shared by every player. set(patch) keeps a change.
    * save: the app's own Save button, shown beside Play.
+   * quiet: starts without sound or its controls showing, for one of many playing at once. hush(on) changes the sound.
    * sources: [{ url, w, h }] best first. small: the version that fits in a tile.
    */
-  function create({ sources, spare = [], poster = "", prefs, set, small = false, at = 0, loop = true, save = null, onprev, onnext, onexpand, onlink, onhide, onplayed, onended, onerror, onhold }) {
+  function create({ sources, spare = [], poster = "", prefs, set, small = false, quiet = false, at = 0, loop = true, save = null, onprev, onnext, onexpand, onlink, onhide, onplayed, onended, onerror, onhold, onlead }) {
     let src = small ? sources.findLast((s) => Math.min(s.w, s.h) >= 480) || sources[0] : sources[0];
     const v = el("video", { playsInline: true, poster, src: src.url, loop, preload: "auto" });
     v.setAttribute("disableremoteplayback", "");
     const key = (name, label, fn, cls = "") => el("button", { type: "button", className: "pk " + cls, title: label, "aria-label": label, onclick: (e) => { e.stopPropagation(); fn(); } }, icon(name));
+    let hushed = quiet;
     const swap = (b, name, label) => { if (b.dataset.i === name) return; b.dataset.i = name; b.replaceChildren(icon(name)); b.title = label; b.setAttribute("aria-label", label); };
 
     const playKey = key("play", "Play", toggle, "pk-play");
-    const muteKey = key("mute", "Sound on", () => set({ muted: !prefs.muted }));
+    const muteKey = key("mute", "Sound on", () => { const on = v.muted; if (hushed) onlead?.(); set({ muted: !on }); });
     const vol = el("input", { type: "range", min: 0, max: 100, className: "rng vol", "aria-label": "Volume", oninput: () => set({ volume: vol.value / 100, muted: vol.value === "0" }) });
     const now = el("span", { className: "tm" }, "0:00"), left = el("span", { className: "tm of" }, "0:00");
     const pos = el("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, className: "rng pos", "aria-label": "Position", oninput: () => { if (v.duration) v.currentTime = (pos.value / 1000) * v.duration; } });
@@ -52,6 +54,8 @@
     function play() {
       return v.play().catch((e) => { if (e.name !== "NotAllowedError" || v.muted) return; blocked = true; v.muted = true; sync(); return v.play().catch(() => {}); });
     }
+    /** Taking the sound counts as starting it, so the browser may refuse that too. */
+    function hush(on) { if (hushed === on) return; hushed = on; const going = !v.paused; sync(); if (!on && going) play(); }
     function touched() { if (blocked) { blocked = false; sync(); } }
     function toggle() { if (v.paused) play(); else v.pause(); onhold?.(v.paused); wake(); }
     function repeat(on) { v.loop = on; loopKey.setAttribute("aria-pressed", on); }
@@ -71,7 +75,7 @@
     }
     function sync() {
       node.dataset.look = small ? "small" : prefs.look;
-      v.muted = prefs.muted || blocked;
+      v.muted = prefs.muted || blocked || hushed;
       v.volume = prefs.volume;
       v.defaultPlaybackRate = v.playbackRate = prefs.speed;
       vol.value = v.muted ? 0 : Math.round(prefs.volume * 100);
@@ -94,7 +98,7 @@
       if (!told && played >= Math.min(2, (d || 2) * 0.7)) { told = true; onplayed?.(); }
     }
     for (const e of ["timeupdate", "progress", "loadedmetadata", "seeked"]) v.addEventListener(e, tick);
-    v.addEventListener("play", () => { node.classList.add("on"); swap(playKey, "pause", "Pause"); wake(); });
+    v.addEventListener("play", () => { node.classList.add("on"); swap(playKey, "pause", "Pause"); if (quiet && !node.matches(":hover")) node.classList.add("idle"); else wake(); });
     v.addEventListener("pause", () => { node.classList.remove("on", "idle"); swap(playKey, "play", "Play"); });
     v.addEventListener("ended", () => onended?.());
     let others = [...spare];
@@ -125,7 +129,7 @@
     sync();
 
     return {
-      node, video: v, repeat, play, toggle, seek, full, pip, sync, touched, wake,
+      node, video: v, repeat, play, toggle, seek, full, pip, sync, touched, wake, hush,
       end() { ended = true; clearTimeout(idle); wide.disconnect(); if (file) setTimeout(() => URL.revokeObjectURL(file), 0); v.pause(); v.removeAttribute("src"); v.load(); node.remove(); },
     };
   }

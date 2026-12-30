@@ -29,6 +29,8 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Feed:** the videos in your home feed. Refresh loads it again.
 - **Hunt:** a topic, or `@name` for one person's videos. X's own search words work too.
 - **Deck:** your feed and your topics side by side, each with its own refresh.
+- **Play all:** in the top bar, or `E`. Every video on screen plays at once, up to 48. Point at one to hear it: only one has sound. Turn it off to play one at a time.
+- **Under each video:** its @name, which copies when you press it, and **Link**, which copies the link to the post.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything you kept, searchable.
 - **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.
@@ -55,7 +57,7 @@ A video you've seen (2 seconds played, or 4 on screen) is left out after the nex
 
 Hover a video for **Save** beside Play, sound, back and forward 5 seconds, speed, copy link, full screen and Open in Watch. Small tiles show fewer. Save puts the MP4 in your folder and the video in Saved.
 
-Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `C` copy link, `H` hide. `?` lists them all.
+Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `C` copy link, `H` hide. `?` lists them all.
 
 ## What it will and won't do
 
@@ -64,7 +66,7 @@ Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` s
 - It reads what the site already sent the page. It doesn't call private endpoints or copy your sign-in.
 - To compare clips it fetches their covers, and the smallest file of up to 12 look-alikes per pass, from the site's media servers.
 - When the site says slow down, it stops for a while.
-- Autoplay loads the video on screen from the site's media server, as the site does. Watch also loads the next one early.
+- Autoplay loads the video on screen from the site's media server, as the site does. Play all loads every video on screen, so it uses more data. Watch also loads the next one early.
 - Topics, saved and seen videos and fingerprints stay in this browser. There is no server and no telemetry.
 - The briefing is one public file, `news.json` on this repository's `news` branch. The extension downloads it from GitHub when you open Ultrafeed or News, at most twice an hour unless you press Refresh, and sends nothing about you. An AI writes it from published reports, and it can be wrong, so each story links to its sources.
 - X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. Pinterest's [guidelines](https://policy.pinterest.com/en/community-guidelines) ban automation it hasn't approved. The risk is lower this way, not zero.

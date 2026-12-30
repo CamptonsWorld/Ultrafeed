@@ -21,7 +21,7 @@
     topics: [], feed: { id: FEED, text: "From your feed", items: [], at: 0 },
     prints: {}, saved: {}, topic: null,
     seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m", auto: "feed",
-    player: { muted: true, volume: 0.8, speed: 1, look: "line", autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
+    player: { muted: true, volume: 0.8, speed: 1, look: "line", all: true, autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answers: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
     news: null, newsRead: null, newsFresh: new Set(), newsTopic: "all", newsBusy: false, newsFailed: false,
   };
@@ -51,7 +51,7 @@
     arrange(shade, on ? [app] : signIn ? [] : [back]);
     quiet();
     if (on) for (const v of document.querySelectorAll("video")) v.pause();
-    else { stopTile(); big?.video.pause(); }
+    else { stopAll(); big?.video.pause(); }
   }
   // Keeps the page underneath out of the tab order and away from screen readers.
   const quiet = () => { if (document.body && document.readyState === "complete") document.body.inert = covering; };
@@ -76,7 +76,7 @@
     const p = S.mode === "watch" ? big : tile?.p;
     const r = S.mode === "watch" ? S.watchList[S.watchAt] : tile?.r;
     const act = {
-      "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }),
+      "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }), e: playAll,
       " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r),
       ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
       ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
@@ -301,7 +301,7 @@
     const id = what === "people" ? personOf(r) : r.mediaId;
     const set = (on) => { if (on) S.hidden[what][id] = Date.now(); else delete S.hidden[what][id]; ask("hide", { what, id, on }); };
     set(true);
-    if (tile && gone(tile.r)) stopTile();
+    for (const x of [...tiles.values()]) if (gone(x.r)) stopTile(x);
     if (S.mode === "watch") {
       const was = S.watchList;
       S.watchList = was.filter((x) => !gone(x));
@@ -377,7 +377,8 @@
     }
     return b;
   }
-  const copyLink = (r) => navigator.clipboard.writeText(new URL(postUrl(r), siteFor(r).origin).href).then(() => toast("Link copied."), () => toast("Your browser blocked the copy."));
+  const copy = (text, said) => navigator.clipboard.writeText(text).then(() => toast(said), () => toast("Your browser blocked the copy."));
+  const copyLink = (r) => copy(new URL(postUrl(r), siteFor(r).origin).href, "Link copied.");
   async function show(s) {
     const got = await ask("show", { downloadId: s.downloadId });
     if (got?.error) toast("That file isn't where it was saved.");
@@ -389,12 +390,18 @@
   function setPlayer(patch) {
     Object.assign(S.player, patch);
     store.set({ player: S.player });
-    tile?.p.sync(); big?.sync();
+    // Switching between one and all starts over, from where each video was.
+    if ("all" in patch) stopAll();
+    if (patch.autoplay === false) for (const t of [...tiles.values()]) if (S.player.all || !t.byHand) stopTile(t);
+    for (const t of tiles.values()) t.p.sync();
+    big?.sync(); heard();
     if ("autoplay" in patch) big?.repeat(!S.player.autoplay);
-    if (patch.autoplay === false && tile && !tile.byHand) stopTile();
     if (patch.autoplay) autoplay();
     draw();
   }
+  /** Every video on screen at once, or one at a time. Both are kinds of autoplay, so turning this on turns that on. */
+  const together = () => S.player.all && S.player.autoplay;
+  const playAll = () => setPlayer(together() ? { all: false, autoplay: true } : { all: true, autoplay: true });
   function stepSpeed(d) {
     const all = UFPlayer.SPEEDS, n = all.indexOf(S.player.speed) + d;
     if (all[n]) { setPlayer({ speed: all[n] }); toast(`Speed ${all[n]}×`); }
@@ -403,61 +410,97 @@
   const wakeSound = () => { tile?.p.touched(); big?.touched(); };
   app.addEventListener("pointerdown", wakeSound, true);
 
-  // One tile plays at a time.
+  // Every tile that's playing, by its screen. "tile" is the one the keys act on, and the only one with sound.
+  const tiles = new Map(), MOST = 48;
   let tile = null, big = null;
-  const inView = new Set(), dwell = new Map(), clipOf = new WeakMap();
+  // inView: most of it shows. partly: enough shows to play along with the rest.
+  const inView = new Set(), partly = new Set(), dwell = new Map(), clipOf = new WeakMap();
   const eye = new IntersectionObserver((list) => {
-    for (const e of list) if (e.isIntersecting && e.intersectionRatio >= 0.6) inView.add(e.target); else inView.delete(e.target);
-    if (tile && !inView.has(tile.screen)) stopTile();
+    for (const e of list) {
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) inView.add(e.target); else inView.delete(e.target);
+      if (!e.isIntersecting) partly.delete(e.target); else if (e.intersectionRatio >= 0.2) partly.add(e.target);
+    }
+    for (const t of [...tiles.values()]) if (!(together() ? partly : inView).has(t.screen)) stopTile(t);
     soon();
-  }, { threshold: [0, 0.6] });
+  }, { threshold: [0, 0.2, 0.6] });
   let soonTimer;
   const soon = () => { clearTimeout(soonTimer); soonTimer = setTimeout(autoplay, 220); };
 
-  function stopTile() {
-    if (!tile) return;
-    const t = tile;
-    tile = null;
+  function stopTile(t = tile) {
+    if (!t || tiles.get(t.screen) !== t) return;
+    tiles.delete(t.screen);
+    if (tile === t) tile = null;
+    // Scrolled back to, it goes on from here.
+    clipOf.get(t.screen).from = t.all ? t.p.video.currentTime : 0;
     t.p.end();
-    t.screen.classList.remove("playing");
+    t.screen.classList.remove("playing", "heard");
   }
+  const stopAll = () => { for (const t of [...tiles.values()]) stopTile(t); };
+  /** Gives one playing tile the sound and the keys. */
+  function lead(screen) {
+    const t = tiles.get(screen);
+    if (!t || t === tile) return;
+    tile?.p.hush(true);
+    tile = t;
+    t.p.hush(false);
+    heard();
+  }
+  /** Outlines the tile the sound comes from, when others are playing too. */
+  const heard = () => { for (const t of tiles.values()) t.screen.classList.toggle("heard", t === tile && t.all && !S.player.muted); };
   function play(screen, byHand) {
-    const c = clipOf.get(screen), r = c.copies[0];
-    if (tile?.screen === screen) return;
+    const c = clipOf.get(screen), r = c.copies[0], all = together();
+    if (tiles.has(screen)) return lead(screen);
     if (!plays(r)) { if (byHand) open(postUrl(r), "_blank", "noopener"); return; }
-    stopTile();
+    if (!all) stopAll();
     c.slot = el("span", { className: "slot" }, saveKey(c.copies, PK));
     const p = UFPlayer.create({
-      ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, small: true, loop: byHand || !S.player.autoplay, save: c.slot, onlink: () => copyLink(r),
-      onexpand: () => { const at = p.video.currentTime; stopTile(); setMode("watch", r, at); },
+      ...playing(r), poster: r.poster, prefs: S.player, set: setPlayer, small: true, quiet: all, at: (all && c.from) || 0, loop: all || byHand || !S.player.autoplay, save: c.slot, onlink: () => copyLink(r),
+      onexpand: () => { const at = p.video.currentTime; stopAll(); setMode("watch", r, at); },
       onplayed: () => markSeen(c.copies),
-      onhold: () => { if (tile) { tile.byHand = true; p.repeat(true); } },
+      onhold: (paused) => { t.byHand = true; t.held = paused; lead(screen); p.repeat(true); },
+      onlead: () => lead(screen),
       onended: () => nextTile(screen),
-      onerror: () => { if (tile?.p !== p) return; stopTile(); c.broken = true; if (byHand) toast(`${siteFor(r).name} didn't send that video. The ${siteFor(r).post} may be gone.`); },
+      onerror: () => { if (tiles.get(screen) !== t) return; stopTile(t); c.broken = true; if (byHand) toast(`${siteFor(r).name} didn't send that video. The ${siteFor(r).post} may be gone.`); },
     });
+    const t = { screen, r, p, byHand, all, held: false };
     screen.append(p.node);
     screen.classList.add("playing");
-    tile = { screen, r, p, byHand };
+    tiles.set(screen, t);
+    if (!all || byHand) lead(screen);
     p.play();
   }
-  const order = () => [...inView].filter((n) => n.isConnected && !clipOf.get(n).broken && plays(clipOf.get(n).copies[0])).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+  const canPlay = (n) => n.isConnected && !clipOf.get(n).broken && plays(clipOf.get(n).copies[0]);
+  const order = () => [...inView].filter(canPlay).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
   function nextTile(screen) {
     const all = order(), n = all[(all.indexOf(screen) + 1) % all.length];
     if (!n || n === screen) return tile?.p.play();
     play(n, false);
   }
-  /** Starts the tile nearest the middle of the screen, unless one is already playing. */
-  function autoplay() {
-    if (!S.player.autoplay || !covering || S.mode === "watch" || tile || document.hidden || leaving) return;
+  /** Tiles, nearest the middle of the screen first. */
+  function nearest(list) {
     const x = innerWidth / 2, y = innerHeight * 0.42;
-    let best = null, near = Infinity;
-    for (const n of order()) {
-      const b = n.getBoundingClientRect(), d = Math.hypot((b.left + b.width / 2 - x) * 0.4, b.top + b.height / 2 - y);
-      if (d < near) { near = d; best = n; }
-    }
-    if (best) play(best, false);
+    const far = (n) => { const b = n.getBoundingClientRect(); return Math.hypot((b.left + b.width / 2 - x) * 0.4, b.top + b.height / 2 - y); };
+    return list.map((n) => [far(n), n]).sort((a, b) => a[0] - b[0]).map(([, n]) => n);
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (tile && !tile.byHand) stopTile(); } else { soon(); if (covering && ready) getNews(); } });
+  /** Starts what should be playing: every tile on screen, or the one nearest the middle unless one already is. */
+  function autoplay() {
+    if (!S.player.autoplay || !covering || S.mode === "watch" || document.hidden || leaving) return;
+    if (!together()) { if (!tile) { const [best] = nearest(order()); if (best) play(best, false); } return; }
+    // Browsers stop making players somewhere past 70, so only the nearest ones run.
+    const want = nearest([...partly].filter(canPlay)).slice(0, MOST), keep = new Set(want);
+    for (const t of [...tiles.values()]) if (!keep.has(t.screen)) stopTile(t);
+    for (const n of want) {
+      const t = tiles.get(n);
+      if (!t) play(n, false);
+      // Moving a tile on the page pauses its video.
+      else if (t.p.video.paused && !t.held) t.p.play();
+    }
+    if (!tile && want.length) lead(want[0]);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { soon(); if (covering && ready) getNews(); return; }
+    for (const t of [...tiles.values()]) if (t.all) t.p.video.pause(); else if (!t.byHand) stopTile(t);
+  });
   function watchDwell() {
     if (!covering || document.hidden || S.mode === "watch" || S.mode === "saved") return;
     for (const n of inView) {
@@ -480,9 +523,10 @@
     ui.slide = el("i");
     ui.seg = el("div", { className: "seg", role: "group", "aria-label": "Mode" }, ui.slide, MODES.map(([id, name]) => el("button", { type: "button", "data-mode": id, onclick: () => setMode(id) }, name)));
     ui.sort = el("button", { type: "button", className: "key quiet", title: "Which posts X puts first", onclick: () => { S.sort = S.sort === "top" ? "latest" : "top"; store.set({ sort: S.sort }); const t = S.topic; if (S.mode === "hunt" && t && !paused()) hunt(t.text, currentWords(t)); else draw(); } });
-    ui.again = el("button", { type: "button", className: "key", title: "Refresh (R)", onclick: refreshHere }, icon("again"), "Refresh");
+    ui.again = el("button", { type: "button", className: "key slim", title: "Refresh (R)", onclick: refreshHere }, icon("again"), "Refresh");
     ui.auto = el("button", { type: "button", className: "key toggle", title: "Play videos as they come into view (A)", onclick: () => setPlayer({ autoplay: !S.player.autoplay }) }, icon("play"), "Autoplay");
-    ui.sound = el("button", { type: "button", className: "key toggle", title: "Sound on or off (M)", onclick: () => setPlayer({ muted: !S.player.muted }) });
+    ui.all = el("button", { type: "button", className: "key toggle", title: "Play every video on screen at once (E)", onclick: playAll }, icon("all"), "Play all");
+    ui.sound = el("button", { type: "button", className: "key toggle slim", title: "Sound on or off (M)", onclick: () => setPlayer({ muted: !S.player.muted }) });
     ui.view = el("button", { type: "button", className: "key quiet", "aria-haspopup": "dialog", onclick: () => panel(ui.panel ? null : "view") }, icon("view"), "View");
     ui.sub = el("div", { className: "sub" });
     ui.note = el("div", { className: "note", role: "status", hidden: true });
@@ -491,7 +535,7 @@
     ui.end = el("div", { className: "end" });
     app.append(
       el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Your feed", onclick: () => setMode("feed") }, "Ultrafeed"),
-        el("nav", { className: "sites", "aria-label": "Site" }, Object.values(SITES).map((x) => el("button", { type: "button", "aria-pressed": String(x === T), onclick: () => x !== T && ask("open", { site: x.id }) }, x.name))), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, `Plain ${T.name}`)),
+        el("nav", { className: "sites", "aria-label": "Site" }, Object.values(SITES).map((x) => el("button", { type: "button", "aria-pressed": String(x === T), onclick: () => x !== T && ask("open", { site: x.id }) }, x.name))), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.all, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, `Plain ${T.name}`)),
       ui.sub, ui.note, ui.body,
     );
     for (const t of ["wheel", "pointerdown", "touchmove"]) app.addEventListener(t, byHand, { passive: true, capture: true });
@@ -510,7 +554,7 @@
   function setMode(mode, r, at) {
     if (mode === S.mode && !r) return;
     if (mode === "feed" && !T.isHome(path())) { if (paused()) return; S.mode = "feed"; return void store.set({ mode }).then(() => go(T.home)); }
-    stopTile();
+    stopAll();
     if (mode === "watch") openWatch(r, at);
     else endWatch();
     if (mode === "feed" || mode === "hunt") S.place = mode;
@@ -528,7 +572,7 @@
     if (!on && !T.covers(path())) return location.assign(T.home);
     place();
   }
-  const choose = (k, v) => { S[k] = v; store.set({ [k]: v }); stopTile(); draw(); soon(); };
+  const choose = (k, v) => { S[k] = v; store.set({ [k]: v }); stopAll(); draw(); soon(); };
 
   // The View sheet and the shortcuts. Each choice shows what's on now, and hidden people can be brought back here.
   function panel(kind) {
@@ -537,7 +581,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -575,7 +619,8 @@
       const start = el("button", { className: "go", type: "button", "aria-label": `Play video${r.handle ? " from @" + r.handle : ""}` }, el("span", {}, icon("play")));
       start.addEventListener("click", () => play(screen, true));
       let hover;
-      screen.addEventListener("pointerenter", () => { if (S.player.autoplay) hover = setTimeout(() => { if (!tile?.byHand) play(screen, false); }, 260); });
+      screen.addEventListener("pointerenter", () => { if (S.player.autoplay) hover = setTimeout(() => { if (together() || !tile?.byHand) play(screen, false); }, 260); });
+      screen.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) lead(screen); });
       screen.addEventListener("pointerleave", () => clearTimeout(hover));
       if (r.poster) screen.append(el("img", { src: siteFor(r).small(r.poster), alt: "", loading: "lazy" }));
       screen.append(start);
@@ -601,9 +646,11 @@
       c.sig = sig;
       const [, foot, others] = c.node.children;
       foot.replaceChildren(
-        copies.length > 1 ? el("button", { className: "link grow", type: "button", "aria-expanded": String(c.open), onclick: () => { c.open = !c.open; draw(); } }, `${copies.length} copies · best one shown`) : el("span", { className: "grow" }),
+        r.handle ? el("button", { type: "button", className: "link at", title: `Copy @${r.handle}`, "aria-label": `Copy @${r.handle}`, onclick: () => copy("@" + r.handle, `@${r.handle} copied.`) }, "@" + r.handle) : el("span", { className: "grow" }),
         ...(seen ? [el("span", { className: "dim" }, "Seen")] : []),
+        el("button", { type: "button", className: "key small copy", title: `Copy the ${siteFor(r).post}'s link`, "aria-label": `Copy link${r.handle ? " to @" + r.handle + "'s video" : ""}`, onclick: () => copyLink(r) }, icon("link"), el("span", {}, "Link")),
         saveKey(copies),
+        ...(copies.length > 1 ? [el("button", { className: "link copies", type: "button", "aria-expanded": String(c.open), onclick: () => { c.open = !c.open; draw(); } }, `${copies.length} copies · best one shown`)] : []),
       );
       c.near.replaceChildren(saveKey(copies, ROUND));
       c.slot?.replaceChildren(saveKey(copies, PK));
@@ -621,7 +668,7 @@
     if (g?.sig !== sig) {
       // Once they've scrolled, or are playing something, what's above stays where it is.
       const hold = g && (steadyFor.has(t.id) || tile?.byHand || S.mode === "watch");
-      grouped.set(t.id, (g = { sig, out: hold ? M.extend(g.out, t.items, S.prints, t.text, (r) => dwell.has(r.mediaId) || tile?.r.key === r.key) : M.group(t.items, S.prints, t.text) }));
+      grouped.set(t.id, (g = { sig, out: hold ? M.extend(g.out, t.items, S.prints, t.text, (r) => dwell.has(r.mediaId) || [...tiles.values()].some((x) => x.r.key === r.key)) : M.group(t.items, S.prints, t.text) }));
     }
     return g.out;
   }
@@ -644,6 +691,7 @@
     ui.again.disabled = S.mode === "news" ? S.newsBusy : paused() || leaving || S.mode === "saved";
     ui.seg.querySelector("[data-mode=news]").classList.toggle("new", newsIsNew());
     ui.auto.setAttribute("aria-pressed", String(S.player.autoplay));
+    ui.all.setAttribute("aria-pressed", String(together()));
     ui.sound.setAttribute("aria-pressed", String(!S.player.muted));
     if (ui.sound.dataset.on !== String(S.player.muted)) { ui.sound.dataset.on = String(S.player.muted); ui.sound.replaceChildren(icon(S.player.muted ? "mute" : "sound"), S.player.muted ? "Muted" : "Sound"); }
     app.dataset.size = S.size;
@@ -652,7 +700,9 @@
     paintNote();
     paintSub(t, list);
     ({ feed: paintList, hunt: paintList, deck: paintDeck, watch: paintWatch, saved: paintSaved, news: paintNews })[S.mode](t, list);
-    if (tile && !tile.screen.isConnected) stopTile();
+    for (const t of [...tiles.values()]) if (!t.screen.isConnected) stopTile(t);
+    // Tiles this draw moved have paused. Start them again.
+    if ([...tiles.values()].some((t) => t.all && !t.held && t.p.video.paused)) soon();
   }
   function paintNote() {
     let kids = null;
