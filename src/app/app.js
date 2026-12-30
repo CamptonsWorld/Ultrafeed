@@ -23,6 +23,7 @@
     seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m", auto: "feed",
     player: { muted: true, volume: 0.8, speed: 1, look: "line", autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answers: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
+    news: null, newsRead: null, newsFresh: new Set(), newsTopic: "all", newsBusy: false, newsFailed: false,
   };
   const path = () => location.pathname + location.search;
   const paused = () => S.pauseUntil > Date.now();
@@ -80,7 +81,7 @@
       ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
       ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
       ArrowDown: S.mode === "watch" ? () => watchStep(1) : null, ArrowUp: S.mode === "watch" ? () => watchStep(-1) : null,
-      1: () => setMode("feed"), 2: () => setMode("hunt"), 3: () => setMode("deck"), 4: () => setMode("watch"), 5: () => setMode("saved"),
+      1: () => setMode("feed"), 2: () => setMode("hunt"), 3: () => setMode("deck"), 4: () => setMode("watch"), 5: () => setMode("saved"), 6: () => setMode("news"),
     }[k];
     if (!act || (e.repeat && !k.startsWith("Arrow"))) return;
     e.preventDefault();
@@ -147,6 +148,7 @@
   }
   /** Refresh, for whatever is on screen. The feed loads again; a topic is searched again. */
   function refreshHere() {
+    if (S.mode === "news") return getNews(true);
     if (S.mode === "saved" || leaving) return;
     refresh(S.mode === "deck" || S.place === "feed" || !S.topic ? S.feed : S.topic);
   }
@@ -455,7 +457,7 @@
     }
     if (best) play(best, false);
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (tile && !tile.byHand) stopTile(); } else soon(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (tile && !tile.byHand) stopTile(); } else { soon(); if (covering && ready) getNews(); } });
   function watchDwell() {
     if (!covering || document.hidden || S.mode === "watch" || S.mode === "saved") return;
     for (const n of inView) {
@@ -469,7 +471,7 @@
   // ---- Screen ---------------------------------------------------------------------------------
 
   const ui = {};
-  const MODES = [["feed", "Feed"], ["hunt", "Hunt"], ["deck", "Deck"], ["watch", "Watch"], ["saved", "Saved"]];
+  const MODES = [["feed", "Feed"], ["hunt", "Hunt"], ["deck", "Deck"], ["watch", "Watch"], ["saved", "Saved"], ["news", "News"]];
   /** The list on screen, or the one Watch was opened from. */
   const here = () => (S.place === "feed" ? S.feed : S.topic || NONE);
   function build() {
@@ -517,6 +519,7 @@
     ui.input.value = mode !== "saved" && S.place === "hunt" && S.topic ? S.topic.text : "";
     if (mode === "hunt" && !S.topic) ui.input.focus();
     ui.body.scrollTop = 0;
+    if (mode === "news") getNews();
     draw(); look(); soon();
   }
   function setPlain(on) {
@@ -534,7 +537,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 5", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -638,7 +641,8 @@
     ui.input.placeholder = S.mode === "saved" ? "Search saved videos" : T.sorts ? "Topic or @name" : "Topic";
     ui.sort.textContent = S.sort === "top" ? "Top first" : "Newest first";
     ui.sort.hidden = S.mode !== "hunt" || !T.sorts;
-    ui.again.disabled = paused() || leaving || S.mode === "saved";
+    ui.again.disabled = S.mode === "news" ? S.newsBusy : paused() || leaving || S.mode === "saved";
+    ui.seg.querySelector("[data-mode=news]").classList.toggle("new", newsIsNew());
     ui.auto.setAttribute("aria-pressed", String(S.player.autoplay));
     ui.sound.setAttribute("aria-pressed", String(!S.player.muted));
     if (ui.sound.dataset.on !== String(S.player.muted)) { ui.sound.dataset.on = String(S.player.muted); ui.sound.replaceChildren(icon(S.player.muted ? "mute" : "sound"), S.player.muted ? "Muted" : "Sound"); }
@@ -647,7 +651,7 @@
     const list = S.mode === "feed" || S.mode === "hunt" ? shown(t) : null;
     paintNote();
     paintSub(t, list);
-    ({ feed: paintList, hunt: paintList, deck: paintDeck, watch: paintWatch, saved: paintSaved })[S.mode](t, list);
+    ({ feed: paintList, hunt: paintList, deck: paintDeck, watch: paintWatch, saved: paintSaved, news: paintNews })[S.mode](t, list);
     if (tile && !tile.screen.isConnected) stopTile();
   }
   function paintNote() {
@@ -661,7 +665,7 @@
     ui.note.replaceChildren(...(kids || []));
   }
   function paintSub(t, list) {
-    const kids = [];
+    const kids = S.mode === "news" ? newsPicks() : [];
     if (list && t.items.length) {
       if (list.count) kids.push(el("span", { className: "label" }, plural(list.count, "video")));
       if (list.seen) kids.push(el("button", { type: "button", className: "key small", "aria-pressed": String(S.showSeen), onclick: () => { S.showSeen = !S.showSeen; draw(); soon(); } }, S.showSeen ? `Hide ${list.seen} seen` : `Show ${list.seen} seen`));
@@ -672,7 +676,7 @@
       }
       if (S.comparing) kids.push(el("span", { className: "label" }, "Comparing clips"));
     }
-    const sig = kids.map((k) => k.textContent + k.disabled).join("|") + S.mode;
+    const sig = kids.map((k) => k.textContent + k.disabled).join("|") + S.mode + (S.mode === "news" ? S.newsTopic : "");
     if (ui.sub.dataset.sig === sig) return;
     ui.sub.dataset.sig = sig;
     ui.sub.hidden = !kids.length;
@@ -823,6 +827,64 @@
     arrange(ui.body, [ui.savedGrid]);
   }
 
+  // ---- News -----------------------------------------------------------------------------------
+
+  const newsIsNew = () => !!S.news && S.mode !== "news" && S.news.brief.made !== S.newsRead?.made;
+  async function getNews(force) {
+    if (S.newsBusy) return;
+    S.newsBusy = true; draw();
+    const got = await ask("news", { force: !!force });
+    S.news = (await store.get("news")).news || null;
+    S.newsBusy = false; S.newsFailed = !!got?.error;
+    if (force && S.newsFailed && S.news) toast("Couldn't check for a newer briefing.");
+    draw();
+  }
+  function newsPicks() {
+    const all = S.news?.brief.stories || [];
+    const has = UFNews.TOPICS.filter(([id]) => all.some((s) => s.topic === id));
+    if (has.length < 2) return [];
+    return [["all", "All"], ...has].map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(S.newsTopic === id), onclick: () => { S.newsTopic = id; ui.body.scrollTop = 0; draw(); } }, name));
+  }
+  const away = (url, text, className = "") => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", className }, text);
+  function story(s) {
+    const part = (name, ...kids) => el("div", { className: "part" }, el("h3", {}, name), ...kids);
+    return el("article", { className: "story" },
+      el("span", { className: "dim" }, UFNews.TOPICS.find(([id]) => id === s.topic)[1], S.newsFresh.has(s.title) ? el("b", {}, "New") : null),
+      el("h2", {}, s.title), el("p", {}, s.what),
+      part("Why it matters", el("p", {}, s.why)),
+      el("div", { className: "sides" }, s.views.map((v) => el("section", {}, el("h3", {}, v.side), el("p", {}, v.say), away(v.url, v.who)))),
+      s.poll ? part("What people think", el("p", {}, s.poll.text + " ", away(s.poll.url, "See the poll"))) : null,
+      s.next ? part("What's next", el("p", {}, s.next)) : null,
+      s.note ? el("p", { className: "dim" }, s.note) : null,
+      el("footer", {}, el("span", { className: "dim" }, "Sources"), s.sources.map((x) => away(x.url, x.name)), el("span", { className: "grow" }),
+        s.hunt ? el("button", { type: "button", className: "key small", disabled: paused(), title: `Search ${T.name} for ${s.hunt}`, onclick: () => hunt(s.hunt) }, icon("play"), "Find videos") : null));
+  }
+  function paintNews() {
+    const b = S.news?.brief;
+    if (!b) return arrange(ui.body, [S.newsFailed ? empty("The briefing didn't load", "Check your connection, then try again.", el("button", { type: "button", className: "key", onclick: () => getNews(true) }, "Try again")) : empty("Getting the briefing", "One moment.")]);
+    if (S.newsRead?.made !== b.made) {
+      // Marks what wasn't in the briefing they read last. The first one has nothing to compare with.
+      const had = S.newsRead?.titles;
+      S.newsFresh = new Set(had ? b.stories.map((s) => s.title).filter((t) => !had.includes(t)) : []);
+      S.newsRead = { made: b.made, titles: b.stories.map((s) => s.title) };
+      store.set({ newsRead: S.newsRead });
+    }
+    const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const sig = [b.date, b.made, S.newsTopic, paused(), today, ago(b.made)].join();
+    if (ui.newsSig !== sig || !ui.news) {
+      ui.newsSig = sig;
+      const list = b.stories.filter((s) => S.newsTopic === "all" || s.topic === S.newsTopic);
+      const day = new Date(b.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      const nodes = list.map(story);
+      ui.news = el("div", { className: "news" },
+        el("header", {}, el("h1", {}, day), el("p", { className: "dim" }, `${plural(list.length, "story", "stories")} · updated ${ago(b.made)}${b.date < today ? " · today's isn't out yet" : ""}`)),
+        S.newsTopic === "all" && nodes.length > 2 ? el("nav", { className: "brief", "aria-label": "Stories" }, list.map((s, i) => el("button", { type: "button", className: "link", onclick: () => nodes[i].scrollIntoView() }, s.title, S.newsFresh.has(s.title) ? el("b", {}, "New") : null))) : null,
+        nodes,
+        el("p", { className: "dim last" }, "That's everything. Written by AI from the linked reports, so open a source before you rely on a detail."));
+    }
+    arrange(ui.body, [ui.news]);
+  }
+
   let toastTimer;
   function toast(text, action, fn) {
     clearTimeout(toastTimer);
@@ -869,7 +931,7 @@
   }
 
   async function start() {
-    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "seen", "hidden", "length", "size", "auto", "player"]);
+    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "seen", "hidden", "length", "size", "auto", "player", "news", "newsRead"]);
     for (const k of OWN) if (own(k) !== k && own(k) in got) { got[k] = got[own(k)]; delete got[own(k)]; }
     for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player, look: got.player.picked ? got.player.look : S.player.look } : got[k];
     build();
@@ -887,10 +949,13 @@
       if (S.pauseUntil && !paused()) { S.pauseUntil = 0; draw(); }
     }, 400);
     look();
+    if (covering) getNews();
   }
 
   chrome.storage.onChanged.addListener((c, area) => {
     if (area !== "local") return;
+    if (c.news) S.news = c.news.newValue || null;
+    if (c.newsRead) S.newsRead = c.newsRead.newValue || null;
     if (c.saved) S.saved = c.saved.newValue || {};
     if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};
     if (c.hidden) S.hidden = c.hidden.newValue || { videos: {}, people: {} };

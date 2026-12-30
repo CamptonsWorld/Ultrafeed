@@ -31,6 +31,7 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Deck:** your feed and your topics side by side, each with its own refresh.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything you kept, searchable.
+- **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.
 - **View:** the player's look, video length, tile size, and what you've hidden.
 - **Plain X**, **Plain Pinterest:** the normal site. `Alt+U` or the toolbar button switches either way.
 
@@ -65,6 +66,7 @@ Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` s
 - When the site says slow down, it stops for a while.
 - Autoplay loads the video on screen from the site's media server, as the site does. Watch also loads the next one early.
 - Topics, saved and seen videos and fingerprints stay in this browser. There is no server and no telemetry.
+- The briefing is one public file, `news.json` on this repository's `news` branch. The extension downloads it from GitHub when you open Ultrafeed or News, at most twice an hour unless you press Refresh, and sends nothing about you. An AI writes it from published reports, and it can be wrong, so each story links to its sources.
 - X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. Pinterest's [guidelines](https://policy.pinterest.com/en/community-guidelines) ban automation it hasn't approved. The risk is lower this way, not zero.
 
 ## How it's built
@@ -76,10 +78,11 @@ Keys: `R` refresh, `A` autoplay, `M` sound, `Space` play, arrows move, `,` `.` s
 | `src/page/pins-reader.js`, `src/lib/pins.js` | The same two jobs for Pinterest |
 | `src/lib/topics.js` | What differs between the two sites |
 | `src/lib/match.js` | Copies, same moment, and Also try |
+| `src/lib/news.js` | What a story needs before it's shown: both sides, two sources, safe links |
 | `src/facebook/` | Leaves out the parts of Facebook you don't use |
 | `src/bg/` | Downloads, cover and frame fingerprints |
 | `src/app/` | The screens |
 
-`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
+`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `node tools/check-news.mjs news.json` checks a briefing before it's published. `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
 
 Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). Icons follow [Lucide](https://lucide.dev).
