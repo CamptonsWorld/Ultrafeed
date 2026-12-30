@@ -30,7 +30,7 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Hunt:** a topic, or `@name` for one person's videos. X's own search words work too.
 - **Deck:** your feed and your topics side by side, each with its own refresh.
 - **Play all:** in the top bar, or `E`. Every video on screen plays at once, up to 48. Point at one to hear it: only one has sound. Turn it off to play one at a time.
-- **Under each video:** its @name, which copies when you press it, and **Link**, which copies the link to the post.
+- **Under each video:** its @name, which copies when you press it, **Link**, which copies the link to the post, and **Save**, which puts the MP4 in `Downloads\Ultrafeed`. Once it says Saved, press it to see the file.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything you kept, searchable.
 - **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.

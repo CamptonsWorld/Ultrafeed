@@ -347,9 +347,21 @@
   const plays = (r) => playing(r).sources.length > 0;
   const savable = (r) => r.mp4.length > 0 || siteFor(r).mp4From(r.hls).length > 0;
   const savedOf = (copies) => copies.map((r) => S.saved[r.mediaId]).find((s) => s && s.state !== "failed");
+  // Saves pressed on this page, so only this page says when they land.
+  const mine = new Set();
+  function landed() {
+    for (const id of mine) {
+      const s = S.saved[id];
+      if (s?.state === "done") toast("Saved to Downloads › Ultrafeed.", "Show in folder", () => show(s));
+      else if (s?.state === "failed") toast("That didn't save. Try once more.");
+      if (s && s.state !== "saving") mine.delete(id);
+    }
+  }
   async function save(r) {
     if (r.locked || !savable(r) || S.saved[r.mediaId]?.state === "saving") return;
+    mine.add(r.mediaId);
     const got = await ask("save", { record: r });
+    if (got?.error) mine.delete(r.mediaId);
     if (got?.error) toast(got.error === "none" ? `${siteFor(r).name} has no MP4 for this one, only a stream.` : `That didn't save. Try once more, or open the ${siteFor(r).post} itself.`);
   }
   const PK = "pk wide pk-save", ROUND = "key round near";
@@ -364,13 +376,13 @@
       b.title = "Show in folder";
       b.setAttribute("aria-label", foot ? "Saved" : "Saved, show in folder");
       b.addEventListener("click", () => show(s));
-    } else if (s) { b.disabled = true; b.title = "Saving"; face(el("span", { className: "spin" }), foot ? "MP4" : "Saving"); }
+    } else if (s) { b.disabled = true; b.title = "Saving"; face(el("span", { className: "spin" }), "Saving"); }
     else {
-      face(icon("save"), foot ? "MP4" : "Save");
+      face(icon("save"), "Save");
       if (r.locked) { b.disabled = true; b.title = "The creator turned downloads off"; }
       else if (!savable(r)) { b.disabled = true; b.title = `${siteFor(r).name} has no MP4 for this one, only a stream`; }
       else {
-        b.title = "Save the MP4 (S)";
+        b.title = "Save the MP4 to Downloads › Ultrafeed (S)";
         b.setAttribute("aria-label", foot ? `Save MP4${r.handle ? " from @" + r.handle : ""}` : "Save the MP4");
         b.addEventListener("click", (e) => { e.stopPropagation(); save(r); });
       }
@@ -871,7 +883,7 @@
   function paintSaved() {
     const f = S.filter.toLowerCase();
     const list = Object.values(S.saved).filter((s) => s.state !== "failed").sort((a, b) => b.at - a.at).filter((s) => !f || (s.record.text + " @" + s.record.handle + " " + s.record.tags.join(" ")).toLowerCase().includes(f));
-    if (!list.length) return arrange(ui.body, [f ? empty("Nothing saved matches that", "Search looks at the post's words and its @name.") : empty("Nothing saved yet", "Press MP4 on any video. It lands in Downloads › Ultrafeed and shows up here.")]);
+    if (!list.length) return arrange(ui.body, [f ? empty("Nothing saved matches that", "Search looks at the post's words and its @name.") : empty("Nothing saved yet", "Press Save on any video. It lands in Downloads › Ultrafeed and shows up here.")]);
     ui.savedGrid ||= el("div", { className: "grid" });
     arrange(ui.savedGrid, list.map((s) => clip([s.record], "saved")));
     arrange(ui.body, [ui.savedGrid]);
@@ -1027,7 +1039,7 @@
     if (area !== "local") return;
     if (c.news) S.news = c.news.newValue || null;
     if (c.newsRead) S.newsRead = c.newsRead.newValue || null;
-    if (c.saved) S.saved = c.saved.newValue || {};
+    if (c.saved) { S.saved = c.saved.newValue || {}; landed(); }
     if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};
     if (c.hidden) S.hidden = c.hidden.newValue || { videos: {}, people: {} };
     if (c[own("pauseUntil")]) S.pauseUntil = c[own("pauseUntil")].newValue || 0;

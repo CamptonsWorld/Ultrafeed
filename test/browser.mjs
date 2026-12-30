@@ -39,7 +39,11 @@ await step("keys never reach X", async () => {
   assert.equal(await page.evaluate(() => window.liked), undefined);
 });
 await step("saves the MP4 into Downloads/Ultrafeed under a readable name", async () => {
+  // The button says Save, right beside Link.
+  assert.deepEqual(await page.locator(".moment .clip").first().locator(".foot .key").allInnerTexts(), ["Link", "Save"]);
   await page.locator(".moment .clip").first().getByRole("button", { name: /Save MP4/ }).click();
+  await page.getByText("Saved to Downloads › Ultrafeed.").waitFor();
+  await page.getByRole("button", { name: "Show in folder", exact: true }).waitFor();
   await until(async () => Object.values((await get("saved")).saved || {})[0]?.state === "done", "saved");
   const s = Object.values((await get("saved")).saved)[0];
   assert.equal(s.record.h, 720);
