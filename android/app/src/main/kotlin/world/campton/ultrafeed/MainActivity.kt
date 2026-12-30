@@ -223,19 +223,32 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             main.postDelayed(this, 1000)
         }
     }
-    private fun pagesOf(s: Site) = Page.entries.filter { it.site == s.id && it.name in store.pages }
+    private fun pagesOf(s: Site): List<Stop> {
+        val own = Page.entries.filter { it.site == s.id && it.name in store.pages }.map { Stop(it.name, it.url) }
+        if (s.id != "tt" || own.isEmpty() || !store.tags) return own
+        // TikTok's own page for each topic that's on, a different one each day.
+        val day = (System.currentTimeMillis() / 86_400_000).toInt()
+        return own + Topic.entries.filter { it.name in store.topics && it.tags.isNotEmpty() }.map { Stop("", "https://www.tiktok.com/tag/" + it.tags[day % it.tags.size]) }
+    }
     private fun live() = sites.filter { it.signedIn && pagesOf(it).isNotEmpty() }
 
     /** Keeps four posts lined up. Choosing them late lets the order follow what was just watched. */
     private fun fill() {
         val from = clips.list.size
         val shown = clips.list.map { it.item }.takeLast(6).toMutableList()
-        while (clips.list.size < maxOf(clips.index, 0) + 5) { val i = feed.next(shown) ?: break; clips.list += Clips.Entry(i, null); shown += i }
+        while (clips.list.size < maxOf(clips.index, 0) + 5) {
+            // A post the app can't place only comes in when nothing on your topics has turned up for a while.
+            val now = android.os.SystemClock.elapsedRealtime()
+            val i = feed.next(shown, clips.list.size <= clips.index + 1 && (now - fed > 8000 || live().all { it.dry })) ?: break
+            fed = now; clips.list += Clips.Entry(i, null); shown += i
+        }
         if (clips.list.size > from) clips.added(from)
     }
 
     /** What the feed's cover says. It starts as nothing real, so the first look always draws or clears it. */
-    private var looked = ""
+    private var looked = "?"
+    /** When a post was last lined up. */
+    private var fed = android.os.SystemClock.elapsedRealtime()
     val covered get() = empty.visibility == View.VISIBLE
     private fun look() {
         val signed = sites.any { it.signedIn }
@@ -258,7 +271,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 sub("X can suspend accounts for this. Use a second one there.")
                 if (state != "in") { sub("Android also needs your yes, once, before Ultrafeed can update itself."); add(Ui.key(this, "Allow updates") { allowUpdates() }, 10) } }
             "off" -> { head("Every feed is off"); add(Ui.key(this, "Open Mix", true) { go("mix") }, 18) }
-            "end" -> { head("Nothing new right now"); add(Ui.key(this, "Look again", true, "again") { refresh() }, 18) }
+            "end" -> { head("Nothing new right now"); if (store.topics.size < Topic.entries.size) sub("Nothing new on your topics, that is."); add(Ui.key(this, "Look again", true, "again") { refresh() }, 18); add(Ui.key(this, "Choose topics") { go("mix") }, 10) }
             "wait" -> { add(ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Ui.FG) }); sub("Getting your feeds") }
         }
         playing()
@@ -267,12 +280,12 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     fun refresh() { budget = 30; sites.forEach { it.again() }; if (clips.list.isNotEmpty()) say("Looking for more"); looked = "?"; look() }
 
     /** Posts lined up but not reached yet go back in the pile, so a change in Mix shows at once. */
-    private fun sift() {
+    private fun sift(look: Boolean = true) {
         val keep = maxOf(clips.index, -1) + 1
         val ahead = clips.list.drop(keep)
         if (ahead.isNotEmpty()) { repeat(ahead.size) { clips.list.removeAt(clips.list.size - 1) }; clips.adapter.notifyItemRangeRemoved(keep, ahead.size) }
         feed.putBack(ahead.map { it.item }); feed.sift()
-        budget = 30; sites.forEach { it.again() }
+        if (look) { budget = 30; sites.forEach { it.again() } }
         fill(); store.keep()
     }
 
@@ -327,9 +340,9 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 setOnClickListener { c.narrow(); go() }; Ui.weigh(this)
             }
             val tiles = listOf(
-                tile("plus", "More like this") { feed.ranker.learn(item, 3.0); store.keep(); say("Noted") },
-                tile("minus", "Less like this") { feed.ranker.learn(item, -4.0); store.keep(); next() },
-                tile("hide", "Hide person") { store.hidden += item.author; store.keep(); feed.sift(); say("@${item.who} is hidden", "Undo") { store.hidden -= item.author; store.keep() }; next() },
+                tile("plus", "See more") { seeMore(item) },
+                tile("minus", "See less") { seeLess(item) },
+                tile("hide", "Hide person") { hide(item) },
                 tile("share", "Share") { share(item) },
                 tile(if (store.sound) "sound" else "mute", if (store.sound) "Sound off" else "Sound on") { store.sound = !store.sound; store.keep(); clips.hear(); viewer?.hear() },
                 tile(item.site, Site.NAMES.getValue(item.site)) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } },
@@ -348,6 +361,50 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             orientation = LinearLayout.VERTICAL
             addView(name, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP)); addView(scroll, LinearLayout.LayoutParams(Ui.FILL, 0, 1f))
         }) { if (changed || topics != store.more + "\n" + store.less) main.post { sift() } }
+    }
+    /** The feed's topic label opens the same strip, with only the topic switches in it. */
+    override fun onTopics(item: Item) {
+        if (viewer != null) return
+        val col = Ui.column(this).apply { setPadding(dp(14), 0, dp(6), dp(20)) }
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(col) }
+        var changed = false
+        fun fill() { col.removeAllViews(); topicSwitches(col) { changed = true; store.keep(); val y = scroll.scrollY; fill(); scroll.post { scroll.scrollTo(0, y) } } }
+        fill(); hidePill.run()
+        clips.widen(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(Ui.text(context, "What shows in your feed", 16f, Ui.FG, true).apply { setPadding(dp(16), dp(18), dp(8), dp(12)) }); addView(scroll, LinearLayout.LayoutParams(Ui.FILL, 0, 1f))
+        }) { if (changed) main.post { sift() } }
+    }
+
+    private fun seeMore(item: Item) { feed.ranker.learn(item, 4.0); store.keep(); if (viewer == null) sift(false); say("You'll see more like this") }
+    private fun seeLess(item: Item) { feed.ranker.learn(item, -5.0); store.keep(); if (viewer == null) sift(false); next(); say("You'll see less like this") }
+    private fun hide(item: Item) { store.hidden += item.author; store.keep(); if (viewer == null) sift(false); say("@${item.who} is hidden", "Undo") { store.hidden -= item.author; store.keep() }; next() }
+
+    /** Holding the three dots: a small menu beside them. The square stays shut. */
+    override fun onQuick(item: Item, by: View) {
+        val col = Ui.column(this).apply { background = Ui.round(Ui.CARD, dp(20).toFloat()); setPadding(dp(6), dp(6), dp(6), dp(6)) }
+        val w = android.widget.PopupWindow(col, dp(236), Ui.WRAP, true).apply { elevation = dp(12).toFloat(); isOutsideTouchable = true; setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)) }
+        fun row(icon: String, label: String, go: () -> Unit) = col.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(48); setPadding(dp(12), 0, dp(12), 0); background = Ui.round(Ui.CARD, dp(14).toFloat(), 0)
+            addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, icon, 22, Ui.FG)) }, LinearLayout.LayoutParams(dp(22), dp(22)))
+            addView(Ui.text(context, label, 15f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(14), 0, 0, 0) })
+            setOnClickListener { w.dismiss(); go() }; Ui.weigh(this)
+        }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP))
+        row("plus", "See more") { seeMore(item) }
+        row("minus", "See less") { seeLess(item) }
+        item.about.top?.let { t -> if (viewer == null && t.name in store.topics) row("close", "Turn off ${t.label}") {
+            store.topics -= t.name; store.keep(); sift(); next(); say("${t.label} is off", "Undo") { store.topics += t.name; store.keep(); sift() }
+        } }
+        row("hide", "Hide @${item.who}") { hide(item) }
+        row("save", "Save to a group") { onSave(item, true) }
+        row("share", "Share") { share(item) }
+        row(item.site, "Open in ${Site.NAMES.getValue(item.site)}") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } }
+        col.measure(View.MeasureSpec.makeMeasureSpec(dp(236), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+        val at = IntArray(2); by.getLocationInWindow(at)
+        by.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); hidePill.run()
+        w.showAtLocation(root, Gravity.TOP or Gravity.START, at[0] - dp(236) - dp(12), maxOf(top + dp(8), at[1] + by.height - col.measuredHeight))
+        col.alpha = 0f; col.scaleX = .9f; col.scaleY = .9f; col.pivotX = dp(236).toFloat(); col.pivotY = col.measuredHeight.toFloat()
+        col.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140)
     }
     override fun onLink(item: Item) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", item.link)); say("Link copied") }
     private fun next() { val c = viewer ?: clips; if (c.index + 1 < c.list.size) c.pager.currentItem = c.index + 1 }
@@ -608,11 +665,21 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
 
     /** Every setting, for the Mix tab and the pane over a video. [leave] closes what they're in, [again] redraws it after a change. */
+    /** Every topic is one tap: white shows, dark stays out. */
+    private fun topicSwitches(col: LinearLayout, first: Int = 0, again: () -> Unit) {
+        fun add(v: View, gap: Int) = col.addView(v, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(gap) })
+        add(Ui.text(this, "Topics", 15f, Ui.FG, true), first)
+        add(Ui.flow(this, Topic.entries.map { t -> Ui.chip(this, t.label, t.name in store.topics) { if (!store.topics.remove(t.name)) store.topics += t.name; again() } }), 10)
+        add(Ui.text(this, "White shows. Dark stays out.", 13.5f, Ui.DIM), 10)
+        add(Ui.flow(this, listOf(Ui.chip(this, "Posts it can't place", store.unsure) { store.unsure = !store.unsure; again() }, Ui.chip(this, "TikTok's topic pages", store.tags) { store.tags = !store.tags; again() })), 14)
+        add(Ui.text(this, "Posts it can't place only fill gaps. Topic pages let Ultrafeed look on TikTok for the topics that are on, not just in your For You feed.", 13.5f, Ui.DIM), 10)
+    }
     private fun settings(col: LinearLayout, first: Int, leave: () -> Unit, again: () -> Unit) {
         fun add(v: View, gap: Int = 8) = col.addView(v, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(gap) })
         fun head(s: String) = add(Ui.text(this, s, 15f, Ui.FG, true), 26)
+        topicSwitches(col, first, again)
         for (s in sites) {
-            add(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name + if (s.signedIn) ", signed in" else "", Ui.FG) }, if (s === sites[0]) first else 26)
+            add(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name + if (s.signedIn) ", signed in" else "", Ui.FG) }, 26)
             add(Ui.strip(this, Page.entries.filter { it.site == s.id }.map { p -> Ui.chip(this, p.label, p.name in store.pages) { if (!store.pages.remove(p.name)) store.pages += p.name; again() } } + Ui.chip(this, if (s.signedIn) "Open site" else "Sign in", false) { leave(); openSite(s) }))
         }
         add(Ui.text(this, "X is the strictest: it can suspend an account for pages that scroll themselves. Ultrafeed goes slower there, but a second account is safer.", 13.5f, Ui.DIM), 10)
@@ -628,7 +695,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             addView(Ui.text(context, o.label, 14.5f, Ui.FG, true)); addView(Ui.text(context, o.about, 13f, Ui.DIM).apply { setPadding(0, dp(4), 0, 0) })
             setOnClickListener { store.order = o; again() }
         })
-        head("Topics")
+        head("Your own words")
         add(Ui.field(this, "More of: ceramics, game ui, @name", store.more).apply { doAfterTextChanged { store.more = it.toString(); store.keep() } })
         add(Ui.field(this, "None of: politics, @name", store.less).apply { doAfterTextChanged { store.less = it.toString(); store.keep() } })
         head("Length")

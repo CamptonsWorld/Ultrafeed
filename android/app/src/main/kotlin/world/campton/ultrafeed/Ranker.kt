@@ -11,6 +11,7 @@ class Ranker(private val taste: MutableMap<String, Double>) {
     /** Watched to the end +1, skipped at once -0.6, saved or sent +3, hidden -6. */
     fun learn(item: Item, amount: Double) {
         bump("@" + item.author, amount)
+        item.about.top?.let { bump("*" + it.name, amount * 0.3) }
         for (w in words(item.text)) bump("#$w", amount * 0.4)
         if (taste.size > 3000) taste.entries.sortedBy { kotlin.math.abs(it.value) }.take(500).forEach { taste.remove(it.key) }
     }
@@ -19,7 +20,7 @@ class Ranker(private val taste: MutableMap<String, Double>) {
 
     fun score(item: Item): Double {
         val known = words(item.text).mapNotNull { taste["#$it"] }
-        return (taste["@" + item.author] ?: 0.0) + (if (known.isEmpty()) 0.0 else known.average())
+        return (taste["@" + item.author] ?: 0.0) + (if (known.isEmpty()) 0.0 else known.average()) + (item.about.top?.let { taste["*" + it.name] } ?: 0.0) * 0.5
     }
 
     /** The next post from [pool], given the ones just shown (newest last). Null if nothing fits. */
@@ -32,7 +33,8 @@ class Ranker(private val taste: MutableMap<String, Double>) {
             Order.NEW -> open.maxByOrNull { it.at }
             Order.EVEN -> open.firstOrNull { it.site != last.lastOrNull()?.site } ?: open.firstOrNull()
             Order.TASTE -> open.maxByOrNull { i ->
-                score(i) + wanted(i) - (if (last.takeLast(2).let { l -> l.size == 2 && l.all { it.site == i.site } }) 1.5 else 0.0)
+                score(i) + wanted(i) - (if (last.takeLast(2).let { l -> l.size == 2 && l.all { it.site == i.site } }) 1.5 else 0.0) -
+                    (if (i.about.top != null && last.takeLast(2).let { l -> l.size == 2 && l.all { it.about.top == i.about.top } }) 1.5 else 0.0)
             }
         }
     }

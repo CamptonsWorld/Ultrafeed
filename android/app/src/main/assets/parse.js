@@ -43,7 +43,11 @@
     }
     media = media.filter((m) => m.urls.length);
     if (!media.length) return null;
+    // What TikTok itself says the post is about: its labels, the writing on the video and the searches it suggests.
+    const labels = [...(Array.isArray(o.diversificationLabels) ? o.diversificationLabels : []), ...(o.IsAigc || o.isAigc ? ["AI generated"] : [])].filter((l) => typeof l === "string").slice(0, 6);
+    const hint = [...(o.stickersOnItem || []).flatMap((s) => s?.stickerText || []), ...(o.suggestedWords || []), ...(o.textExtra || []).map((t) => t?.hashtagName && "#" + t.hashtagName)].filter((t) => typeof t === "string").join(" \n ").slice(0, 600);
     return {
+      labels, hint,
       key: "tt:" + o.id, site: "tt", link: `https://www.tiktok.com/@${who}/${o.imagePost ? "photo" : "video"}/${o.id}`,
       who, text: o.desc || "", cover: web(v.originCover) || web(v.cover) || (media[0].video ? "" : media[0].urls[0]),
       media, ms: (v.duration || 0) * 1000, at: Number(o.createTime || 0) * 1000, ad: !!(o.isAd || o.ad_info || o.adInfo),

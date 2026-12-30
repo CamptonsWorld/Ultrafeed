@@ -14,8 +14,8 @@ android {
         minSdk = 29
         targetSdk = 36
         // Raise both for every build that goes to the phone. Phones only take a higher code.
-        versionCode = (findProperty("code") as String?)?.toInt() ?: 7
-        versionName = (findProperty("label") as String?) ?: "0.3.1"
+        versionCode = (findProperty("code") as String?)?.toInt() ?: 8
+        versionName = (findProperty("label") as String?) ?: "0.4.0"
         // Where the app looks for its next version. The update test points it at the test machine.
         buildConfigField("String", "UPDATES", "\"${findProperty("updates") ?: "https://raw.githubusercontent.com/CamptonsWorld/Ultrafeed/android-updates/"}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
