@@ -126,7 +126,9 @@ class FeedTest {
         ui { act.flicked() }
         assertEquals("only once", 3, File(app.filesDir, "tray").list()!!.size)
         ui { act.onMore(act.clips.now!!) }; shot("d-more")
+        assertTrue("the strip is wide", ui { act.clips.wide })
         ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        until("Back closes it") { !act.clips.wide }; shot("d-narrow")
         ui { act.go("saved") }
         until("saved posts show a picture") { pictures(act.window.decorView, "@") >= 9 }; shot("e-group"); ui { act.go("claude") }; shot("f-claude"); ui { act.go("mix") }; shot("g-mix")
     }

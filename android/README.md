@@ -11,7 +11,7 @@ Instagram and TikTok in one feed you swipe, with no likes, views or comments. Fo
 - **Save** writes the MP4 to `Movies/Ultrafeed/<group>` (pictures go to `Pictures/Ultrafeed/<group>`), so each group is also an album in your gallery. Hold Save to pick the group.
 - **Any link:** in Instagram or TikTok press Share, then "Save MP4 in Ultrafeed". Or paste the link in Saved.
 - **Claude:** queue the picture on screen, add your own, write a note, pick a project, send.
-- **Three dots:** a square pane over the video with everything you can do with the post, and all of the Mix settings.
+- **Three dots:** the side buttons widen into a square with everything you can do with the post, and all of the Mix settings.
 - **Mix:** which feeds, their order (Learns from you, Even mix, Newest first), topics you want more or none of, length, pictures or only videos.
 
 ## What it can't do
@@ -34,7 +34,7 @@ The app checks the file against the hash in `latest.json`, and Android refuses a
 
 To ship a version: raise `versionCode` and `versionName` in `app/build.gradle.kts`, build and sign it, then push the APK and a new `latest.json` to the `android-updates` branch in one commit:
 
-    {"code":5,"name":"0.2.3","file":"Ultrafeed-0.2.3.apk","sha256":"<sha256 of the APK>"}
+    {"code":6,"name":"0.2.4","file":"Ultrafeed-0.2.4.apk","sha256":"<sha256 of the APK>"}
 
 ## Build it
 

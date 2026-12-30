@@ -239,7 +239,15 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     private val save = Ui.iconKey(ctx, "save", "Save MP4", 28) { now?.let { host.onSave(it, false) } }.apply { setOnLongClickListener { now?.let { host.onSave(it, true) }; true } }
     private val hold = ImageView(ctx).apply { setImageDrawable(Ui.icon(ctx, "feed", 54, 0xCCFFFFFF.toInt())); visibility = GONE }
     private val line = View(ctx).apply { setBackgroundColor(Ui.FG); pivotX = 0f; scaleX = 0f }
-    private val rail: View
+    private val keys: View
+    /** The strip of side buttons. The three dots widen it from where it sits, and its options fill the new space. */
+    private val rail = FrameLayout(ctx).apply { clipToOutline = true; isClickable = true }
+    private val drawer = FrameLayout(ctx).apply { visibility = GONE }
+    private val more = Ui.iconKey(ctx, "more", "More") { if (wide) narrow() else now?.let(host::onMore) }
+    private val away = View(ctx).apply { visibility = GONE; contentDescription = "Close options"; setOnClickListener { narrow() } }
+    private var closed: (() -> Unit)? = null
+    private var growing: android.animation.ValueAnimator? = null
+    var wide = false; private set
 
     val now: Item? get() = list.getOrNull(index)?.item
     val clip: Clip? get() = holder(index)?.clip
@@ -267,13 +275,17 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         addView(hold, Ui.at(Ui.WRAP, Ui.WRAP, Gravity.CENTER))
         addView(wave, Ui.at(Ui.FILL, dp(150), Gravity.CENTER).apply { marginStart = dp(28); marginEnd = dp(28) })
         val link = Ui.iconKey(ctx, "link", "Copy link") { now?.let(host::onLink) }
-        val more = Ui.iconKey(ctx, "more", "More") { now?.let(host::onMore) }
-        rail = Ui.column(ctx, 6, link, save, claude, more).apply {
+        keys = Ui.column(ctx, 6, link, save, claude, more).apply {
             for (i in 0 until childCount) getChildAt(i).let { it.layoutParams.width = dp(48); it.layoutParams.height = dp(48) }
-            background = Ui.round(Ui.GLASS, dp(26).toFloat()); setPadding(dp(2), dp(4), dp(2), dp(4))
+            setPadding(dp(2), dp(4), dp(2), dp(4))
         }
+        rail.background = Ui.round(Ui.GLASS, dp(26).toFloat())
+        rail.addView(drawer, Ui.at(0, 0, Gravity.END or Gravity.BOTTOM).apply { marginEnd = dp(52) })
+        rail.addView(keys, Ui.at(dp(52), Ui.WRAP, Gravity.END or Gravity.BOTTOM))
         addView(rail, Ui.at(dp(52), Ui.WRAP, Gravity.END or Gravity.BOTTOM).apply { marginEnd = dp(10); bottomMargin = dp(28) })
         addView(who, Ui.at(Ui.FILL, Ui.WRAP, Gravity.START or Gravity.BOTTOM).apply { marginStart = dp(16); bottomMargin = dp(28); marginEnd = dp(80) })
+        // Above the picture, the name and the wave, below the strip.
+        addView(away, Ui.at(Ui.FILL, Ui.FILL)); rail.bringToFront()
         // Drag along the bottom edge to move through a video.
         val seek = FrameLayout(ctx).apply {
             addView(View(ctx).apply { setBackgroundColor(0x33FFFFFF) }, Ui.at(Ui.FILL, dp(2), Gravity.BOTTOM))
@@ -294,8 +306,49 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         line.scaleX = f.toFloat()
     }
 
+    /** Grows the strip to the left and up into a square, with [options] beside the buttons. */
+    fun widen(options: View, then: () -> Unit) {
+        if (wide) return
+        wide = true; closed = then
+        val side = minOf(width - dp(20), height - dp(80), dp(560))
+        drawer.removeAllViews(); drawer.addView(options, Ui.at(Ui.FILL, Ui.FILL))
+        drawer.layoutParams = (drawer.layoutParams as LayoutParams).apply { width = side - dp(52); height = side }
+        drawer.alpha = 0f; drawer.visibility = VISIBLE; away.visibility = VISIBLE
+        more.setImageDrawable(Ui.icon(context, "close", 24, Ui.FG)); more.contentDescription = "Close options"
+        grow(side, maxOf(side, keys.height), 1f, 260) {}
+    }
+    fun narrow() {
+        if (!wide) return
+        wide = false; away.visibility = GONE
+        more.setImageDrawable(Ui.icon(context, "more", 26, Ui.FG)); more.contentDescription = "More"
+        (context.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(windowToken, 0)
+        grow(dp(52), keys.height, 0f, 190) { drawer.visibility = GONE; drawer.removeAllViews(); rail.layoutParams = rail.layoutParams.apply { height = Ui.WRAP } }
+        closed?.also { closed = null }?.invoke()
+    }
+    private fun grow(w: Int, h: Int, shown: Float, ms: Long, done: () -> Unit) {
+        growing?.cancel()
+        val w0 = rail.width; val h0 = rail.height; val a0 = drawer.alpha
+        growing = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = ms; interpolator = android.view.animation.DecelerateInterpolator(2f)
+            addUpdateListener { val f = it.animatedValue as Float
+                rail.layoutParams = rail.layoutParams.apply { width = (w0 + (w - w0) * f).toInt(); height = (h0 + (h - h0) * f).toInt() }
+                drawer.alpha = a0 + (shown - a0) * f
+                // Darker as it opens, so the options read clearly over a bright video.
+                val open = if (shown > 0) f else 1 - f
+                (rail.background as android.graphics.drawable.GradientDrawable).setColor(android.graphics.Color.argb((184 + 60 * open).toInt(), 9, 9, 11))
+            }
+            var stopped = false
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationCancel(a: android.animation.Animator) { stopped = true }
+                override fun onAnimationEnd(a: android.animation.Animator) { if (!stopped) done() }
+            })
+            start()
+        }
+    }
+
     private fun turn(p: Int) {
         if (p == index || p >= list.size) return
+        narrow()
         leave()
         clip?.play(false)
         index = p; since = SystemClock.elapsedRealtime(); far = 0.0

@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             when {
                 w != null && w.canGoBack() -> w.goBack()
                 shownSite != null -> closeSite()
+                (viewer ?: clips).wide -> (viewer ?: clips).narrow()
                 viewer != null -> closeViewer()
                 tab != "feed" -> go("feed")
                 else -> { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
@@ -170,6 +171,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
 
     fun go(id: String) {
+        clips.narrow()
         closeViewer()
         val was = tab
         tab = id
@@ -299,11 +301,10 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
     override fun isSaved(item: Item) = store.saved.any { it.item.key == item.key }
 
-    /** A square pane over the video: what can be done with this post, then every setting from Mix. */
+    /** What the three dots show in the widened strip: what can be done with this post, then every setting from Mix. */
     override fun onMore(item: Item) {
-        val d = Dialog(this, android.R.style.Theme_Material_Dialog_NoActionBar)
-        val side = minOf(resources.displayMetrics.widthPixels - dp(24), resources.displayMetrics.heightPixels - dp(48), dp(520))
-        val col = Ui.column(this).apply { setPadding(dp(16), 0, dp(16), dp(24)) }
+        val c = viewer ?: clips
+        val col = Ui.column(this).apply { setPadding(dp(14), 0, dp(6), dp(20)) }
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(col) }
         var changed = false
         fun fill() {
@@ -313,8 +314,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; contentDescription = label
                 background = Ui.round(Ui.KEY, dp(16).toFloat()); setPadding(dp(4), 0, dp(4), 0)
                 addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, icon, 24, Ui.FG)) }, LinearLayout.LayoutParams(dp(24), dp(24)))
-                addView(Ui.text(context, label, 12.5f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
-                setOnClickListener { d.dismiss(); go() }; Ui.weigh(this)
+                addView(Ui.text(context, label, 11.5f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
+                setOnClickListener { c.narrow(); go() }; Ui.weigh(this)
             }
             val tiles = listOf(
                 tile("plus", "More like this") { feed.ranker.learn(item, 3.0); store.keep(); say("Noted") },
@@ -328,25 +329,15 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 col.addView(LinearLayout(this).apply { three.forEachIndexed { k, t -> addView(t, LinearLayout.LayoutParams(0, dp(84), 1f).apply { if (k > 0) marginStart = dp(8) }) } },
                     LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { if (n > 0) topMargin = dp(8) })
             }
-            settings(col, 26, { d.dismiss() }) { val y = scroll.scrollY; changed = true; store.keep(); fill(); scroll.post { scroll.scrollTo(0, y) } }
+            settings(col, 26, { c.narrow() }) { val y = scroll.scrollY; changed = true; store.keep(); fill(); scroll.post { scroll.scrollTo(0, y) } }
         }
         fill()
-        val top = LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(6), dp(6), dp(4))
-            addView(Ui.text(context, "@${item.who}", 16f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
-            addView(Ui.iconKey(context, "close", "Close", 22) { d.dismiss() }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        }
-        d.setContentView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; background = Ui.round(Ui.BG, dp(28).toFloat()); clipToOutline = true
-            addView(top, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP)); addView(scroll, LinearLayout.LayoutParams(Ui.FILL, 0, 1f))
-        })
+        val name = Ui.text(this, "@${item.who}", 16f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(16), dp(18), dp(8), dp(10)) }
         val topics = store.more + "\n" + store.less
-        d.setOnDismissListener { if (changed || topics != store.more + "\n" + store.less) sift() }
-        d.window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)); setGravity(Gravity.CENTER); setLayout(side, side)
-            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND); setDimAmount(.82f); setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        }
-        d.show()
+        c.widen(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(name, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP)); addView(scroll, LinearLayout.LayoutParams(Ui.FILL, 0, 1f))
+        }) { if (changed || topics != store.more + "\n" + store.less) main.post { sift() } }
     }
     override fun onLink(item: Item) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", item.link)); say("Link copied") }
     private fun next() { val c = viewer ?: clips; if (c.index + 1 < c.list.size) c.pager.currentItem = c.index + 1 }
@@ -481,7 +472,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     private val tilt by lazy { Tilt(this) { flicked() } }
     fun flicked() {
         val c = viewer ?: clips
-        if (!front || !hasWindowFocus() || shownSite != null || (tab != "feed" && viewer == null)) return
+        if (!front || c.wide || !hasWindowFocus() || shownSite != null || (tab != "feed" && viewer == null)) return
         val item = c.now ?: return
         val picture = c.clip?.piece?.frame() ?: run { say("Wait for the picture to load"); return }
         if (tray.has(item.link)) { say("Already lined up for Claude", "Send now") { sendTray() }; return }
