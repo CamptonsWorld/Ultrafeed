@@ -83,6 +83,7 @@ export function serve(state) {
   const s = https.createServer({ key: fs.readFileSync(dir + "/k.pem"), cert: fs.readFileSync(dir + "/c.pem") }, (q, a) => {
     const h = q.headers.host.split(":")[0], u = new URL(q.url, "https://" + h);
     state.hits.push(h + u.pathname + u.search);
+    if (h === "claude.ai") { a.writeHead(200, { "content-type": "text/html" }); return a.end("<!doctype html><title>Claude</title><textarea></textarea>"); }
     if (h === "raw.githubusercontent.com") {
       a.writeHead(state.noNews ? 503 : 200, { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" });
       return a.end(state.noNews ? "" : fs.readFileSync(state.news || new URL("./fixtures/news.json", import.meta.url)));

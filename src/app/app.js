@@ -67,7 +67,7 @@
     if (e.type !== "keydown" || e.ctrlKey || e.metaKey || e.altKey) return;
     const at = shade.activeElement;
     wakeSound();
-    if (at?.type === "text") { if (e.key === "Escape") at.blur(); return; }
+    if (at?.type === "text") { if (e.key === "Escape") { at.blur(); if (at.closest(".note-box")) closeNote(); } return; }
     // A control reached with Tab keeps its own keys. One that was clicked doesn't hold on to them.
     const own = at?.matches?.(":focus-visible") && (at.tagName === "BUTTON" || at.tagName === "INPUT" || at.tagName === "A");
     if (own && (e.key === " " || e.key === "Enter" || (at.type === "range" && e.key.startsWith("Arrow")))) return;
@@ -77,7 +77,7 @@
     const r = S.mode === "watch" ? S.watchList[S.watchAt] : tile?.r;
     const act = {
       "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }), e: playAll,
-      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r),
+      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r), n: () => S.mode !== "watch" && tile && openNote(clipOf.get(tile.screen)),
       ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
       ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
       ArrowDown: S.mode === "watch" ? () => watchStep(1) : null, ArrowUp: S.mode === "watch" ? () => watchStep(-1) : null,
@@ -391,6 +391,39 @@
   }
   const copy = (text, said) => navigator.clipboard.writeText(text).then(() => toast(said), () => toast("Your browser blocked the copy."));
   const copyLink = (r) => copy(new URL(postUrl(r), siteFor(r).origin).href, "Link copied.");
+
+  // ---- Sending to Claude ----------------------------------------------------------------------
+
+  // One note is open at a time. Its frames are drawn while it's being typed, so sending doesn't wait.
+  let note = null;
+  function closeNote() { const n = note; note = null; n?.box.remove(); n?.c.node.querySelector(".to-claude")?.setAttribute("aria-expanded", "false"); }
+  function openNote(c) {
+    if (note?.c === c) return closeNote();
+    closeNote();
+    const r = c.copies[0], picture = ask("sheet", { record: r }).then((got) => got?.png || "");
+    const input = el("input", { type: "text", "aria-label": "Note for Claude", placeholder: "Add a note, or just press Enter", autocomplete: "off", maxLength: 1000 });
+    const go = el("button", { type: "submit", className: "key", title: "Send to Claude (Enter)", "aria-label": "Send" }, icon("claude"));
+    const box = el("form", { className: "note-box", onsubmit: (e) => { e.preventDefault(); send(); } }, input, go, el("p", {}, "In Claude, Ctrl+V adds the frames, Enter sends."));
+    let sent = false;
+    async function send() {
+      if (sent) return;
+      sent = true;
+      go.replaceChildren(el("span", { className: "spin" }));
+      // The page has to be in front to copy, so the picture goes first and Claude opens second.
+      const late = new Promise((ok) => setTimeout(ok, 6000, ""));
+      const png = Promise.race([picture, late]).then((b64) => { if (!b64) throw new Error("none"); return new Blob([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], { type: "image/png" }); });
+      png.catch(() => {});
+      const copied = await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(() => true, () => false);
+      const got = await ask("claude", { text: UFClaude.message(r, siteFor(r), input.value, copied) });
+      if (got?.error) { sent = false; go.replaceChildren(icon("claude")); return toast("Claude didn't open. Try once more."); }
+      if (note?.box === box) closeNote();
+      toast(copied ? "Opened in Claude. Ctrl+V there adds the frames." : "Opened in Claude, without a picture.");
+    }
+    note = { c, box };
+    c.node.append(box);
+    c.node.querySelector(".to-claude")?.setAttribute("aria-expanded", "true");
+    input.focus();
+  }
   async function show(s) {
     const got = await ask("show", { downloadId: s.downloadId });
     if (got?.error) toast("That file isn't where it was saved.");
@@ -593,7 +626,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["N", "Send to Claude, with a note"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -661,6 +694,7 @@
         r.handle ? el("button", { type: "button", className: "link at", title: `Copy @${r.handle}`, "aria-label": `Copy @${r.handle}`, onclick: () => copy("@" + r.handle, `@${r.handle} copied.`) }, "@" + r.handle) : el("span", { className: "grow" }),
         ...(seen ? [el("span", { className: "dim" }, "Seen")] : []),
         el("button", { type: "button", className: "key small copy", title: `Copy the ${siteFor(r).post}'s link`, "aria-label": `Copy link${r.handle ? " to @" + r.handle + "'s video" : ""}`, onclick: () => copyLink(r) }, icon("link"), el("span", {}, "Link")),
+        el("button", { type: "button", className: "key small to-claude", title: "Send to Claude (N)", "aria-label": `Send${r.handle ? " @" + r.handle + "'s" : " this"} video to Claude`, "aria-expanded": String(note?.c === c), onclick: () => openNote(c) }, icon("claude")),
         saveKey(copies),
         ...(copies.length > 1 ? [el("button", { className: "link copies", type: "button", "aria-expanded": String(c.open), onclick: () => { c.open = !c.open; draw(); } }, `${copies.length} copies · best one shown`)] : []),
       );

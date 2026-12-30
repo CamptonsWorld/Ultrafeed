@@ -1,5 +1,5 @@
 // Saves files, fingerprints covers and frames, and opens Ultrafeed. Talks only to the sites' media hosts, and GitHub for the daily briefing.
-importScripts("../lib/match.js", "../lib/topics.js", "../lib/news.js");
+importScripts("../lib/match.js", "../lib/topics.js", "../lib/news.js", "../lib/claude.js");
 
 let line = Promise.resolve();
 /** One storage change at a time, so two tabs can't undo each other's writes. */
@@ -53,15 +53,27 @@ async function covers(items) {
 }
 
 let room = null;
+/** The hidden page where videos can be opened and drawn. */
+const openRoom = () =>
+  (room ||= (async () => {
+    if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: "src/bg/frames.html", reasons: ["BLOBS"], justification: "Compares a few frames of two videos to see if they are copies, and draws a few onto one picture to send to Claude." });
+  })().catch((e) => { room = null; throw e; }));
 async function frames(items) {
   const todo = items.filter((i) => from(i.url, MEDIA)).slice(0, 12);
   if (!todo.length) return;
-  room ||= (async () => {
-    if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: "src/bg/frames.html", reasons: ["BLOBS"], justification: "Compares a few frames of two videos to see if they are copies." });
-  })().catch((e) => { room = null; throw e; });
-  await room;
+  await openRoom();
   const found = await chrome.runtime.sendMessage({ to: "frames", items: todo });
   if (found) await remember(found);
+}
+
+/** Six moments of a video on one picture, or its cover when the file can't be read. */
+async function sheet({ record: r }) {
+  const files = (r?.mp4 || []).filter((v) => from(v.url, MEDIA));
+  // Big enough to read what's on screen, then the smallest.
+  const clear = files.findLast((v) => Math.min(v.w, v.h) >= 360) || files[0];
+  await openRoom();
+  const png = await chrome.runtime.sendMessage({ to: "sheet", videos: [...new Set([clear?.url, files.at(-1)?.url].filter(Boolean))], cover: from(r?.poster, IMAGES) ? r.poster : "" });
+  return png ? { png } : { error: "none" };
 }
 
 /** For a video that came only as a stream: the first MP4 beside it that really exists. */
@@ -124,6 +136,8 @@ async function news({ force }) {
 }
 
 const jobs = {
+  sheet,
+  claude: async (m, tab) => { await go(tab, UFClaude.url(String(m.text).slice(0, 4000))); },
   news,
   seen: (m) => seen(m.items),
   forget: () => change("seen", {}, (all) => { for (const k of Object.keys(all)) delete all[k]; }),

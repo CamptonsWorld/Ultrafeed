@@ -60,7 +60,7 @@ await step("the row under a video fits at every tile size", async () => {
     await page.getByRole("button", { name: "View", exact: true }).click();
     await page.getByRole("button", { name: size, exact: true }).click(); await page.keyboard.press("Escape");
     await page.mouse.move(5, 835); await page.waitForTimeout(600); await allOn(); await shot("all-" + size.toLowerCase());
-    const bad = await page.evaluate(() => [...document.querySelector("ultra-feed").shadowRoot.querySelectorAll(".foot")].filter((f) => { const k = [...f.children].map((x) => x.getBoundingClientRect()), w = f.getBoundingClientRect(); return k.some((r, i) => r.right > w.right + 1 || (i && r.top < k[i - 1].bottom && r.left < k[i - 1].right)) || k[0].width < 40; }).length);
+    const bad = await page.evaluate(() => [...document.querySelector("ultra-feed").shadowRoot.querySelectorAll(".foot")].filter((f) => { const k = [...f.children].map((x) => x.getBoundingClientRect()), w = f.getBoundingClientRect(); return k.some((r, i) => r.right > w.right + 1 || (i && r.top < k[i - 1].bottom && r.left < k[i - 1].right)) || k[0].width < 70 || k[3].top - k[1].top > 1 || [...f.querySelectorAll(".key svg")].some((g) => { const a = g.getBoundingClientRect(), b = g.parentNode.getBoundingClientRect(); return a.left < b.left || a.right > b.right; }) || (k.length < 5 && w.height > 40); }).length);
     assert.equal(bad, 0, size);
   }
 });

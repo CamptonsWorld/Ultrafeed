@@ -77,7 +77,16 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .foot .grow{min-width:0}
 .foot .at{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--fg)}
 .foot .copies{flex:1 0 100%}
-[data-size=s] .foot .copy{width:28px;padding:0}[data-size=s] .foot .copy span{display:none}
+svg.claude{fill:#d97757;stroke:none}
+.foot .to-claude{width:28px;padding:0}.foot .to-claude svg{width:14px;height:14px}
+.to-claude[aria-expanded=true]{background:var(--key2);border-color:var(--line2)}
+.note-box{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.note-box input{flex:1;min-width:0;height:32px;border-radius:16px;border:1px solid var(--line2);background:var(--well);padding:0 12px;font-size:12.5px}
+.note-box input::placeholder{color:var(--dim)}
+.note-box .key{height:32px;width:36px;padding:0;border-radius:16px;background:#d97757;border-color:transparent;color:#fff}
+.note-box .key svg{fill:#fff}
+.note-box p{flex:1 0 100%;margin:0;font-size:11.5px;color:var(--dim)}
+[data-size=s] .foot .key{width:28px;padding:0}[data-size=s] .foot .key span:not(.spin){display:none}
 .heard{border-color:var(--fg)}
 .link{border:0;background:none;padding:4px 0;font-size:12px;color:var(--fg2);cursor:pointer;text-align:left}
 .link:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}

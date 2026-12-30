@@ -128,3 +128,12 @@ test("News: keeps a story only with both sides, two sources and safe links", () 
   assert.equal(N.read({ ...raw, stories: raw.stories.slice(2) }).brief, null);
   for (const x of [null, [], "x", { date: "today" }]) assert.equal(N.read(x).brief, null);
 });
+
+test("the message for Claude carries the note, or asks for an explanation, and names the picture only when there is one", () => {
+  const C = require("../src/lib/claude.js"), r = { id: "7", handle: "stormy", text: "Barn hit & gone #tornado\n\nwow" };
+  const m = C.message(r, T.SITES.x, "  is this real? ", true);
+  assert.ok(m.startsWith("is this real?\n\nVideo by @stormy on X: https://x.com/stormy/status/7\n\n"));
+  assert.match(m, /"Barn hit & gone #tornado wow"/); assert.match(m, /attached picture/);
+  assert.match(C.message(r, T.SITES.x, "", false), /^Explain this video/); assert.ok(!/picture/.test(C.message(r, T.SITES.x, "", false)));
+  assert.equal(new URL(C.url(m)).searchParams.get("q"), m);
+});
