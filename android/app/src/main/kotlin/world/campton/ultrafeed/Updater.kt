@@ -152,7 +152,8 @@ class UpdateJob : JobService() {
     override fun onStartJob(p: JobParameters): Boolean {
         val u = Updater(this)
         if (!u.on) return false
-        Thread { u.run(false) { Updater.away() && u.allowed }; jobFinished(p, false) }.start()
+        // When the connection drops, Android tries again after half a minute, then ever less often.
+        Thread { val s = u.run(false) { Updater.away() && u.allowed }; jobFinished(p, s == Updater.State.OFFLINE) }.start()
         return true
     }
     override fun onStopJob(p: JobParameters) = true

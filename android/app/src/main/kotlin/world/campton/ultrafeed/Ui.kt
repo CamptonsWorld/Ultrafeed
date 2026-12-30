@@ -60,7 +60,7 @@ object Ui {
     fun key(c: Context, label: String, main: Boolean = false, icon: String? = null, fill: Int = if (main) FG else KEY, go: () -> Unit) = text(c, label, 14f, if (main) BG else FG, true).apply {
         gravity = Gravity.CENTER; minHeight = dp(44); setPadding(dp(18), dp(8), dp(18), dp(8))
         background = round(fill, dp(22).toFloat(), if (main) 0 else LINE)
-        if (icon != null) { text = beside(c, icon, label, if (main) BG else FG) }
+        if (icon != null) { text = beside(c, icon, label, if (main && icon != "claude") BG else FG) }
         setOnClickListener { go() }; weigh(this)
     }
 
