@@ -153,7 +153,7 @@ footer a{padding-block:8px}
 </ul></div></section>
 
 <section style="padding-top:0"><div class="wrap two">
-<div><h2>MP4s, in one folder.</h2><p>Press MP4 and the best size the site has goes to Downloads, in a folder called Ultrafeed. Each file is named after the person and the date. If a creator on X turned downloads off, the button stays grey.</p></div>
+<div><h2>MP4s, in one folder.</h2><p>Press Save and the best size the site has goes to Downloads, in a folder called Ultrafeed. Each file is named after the person and the date. If a creator on X turned downloads off, the button stays grey.</p></div>
 <div class="path" aria-label="Example files"><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Downloads › Ultrafeed</div><div><img src="media/sea.jpg" alt="" loading="lazy"><span>saltandsail_2026-12-24_1995.mp4</span></div><div><img src="media/train.jpg" alt="" loading="lazy"><span>alpinerail_2026-12-22_1987.mp4</span></div><div><img src="media/rocket.jpg" alt="" loading="lazy"><span>padcam_2026-12-19_1972.mp4</span></div></div>
 </div></section>
 
@@ -185,7 +185,7 @@ const $ = (id) => document.getElementById(id);
 const svg = (d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const SAVE = "M12 4v11M7 10.5l5 5 5-5M5 20h14", OK = "M5 12.5l4.5 4.5L19 7.5";
 const V = { aurora: ["Northern lights over a lake", "0:48"], pines: ["Northern lights above a tent", "0:31"], sea: ["Sailboat at sunset", "0:22"], balloons: ["Hot-air balloons over dunes", "1:04"], city: ["City at night", "0:37"], jelly: ["Jellyfish", "0:52"], rocket: ["Rocket launch", "1:15"], train: ["Red train in the snow", "0:41"] };
-const tile = (k, note = "") => `<div><button type="button" class="scr" data-k="${k}" aria-label="Play: ${V[k][0]}"><img src="media/${k}.jpg" alt="${V[k][0]}"><i>${svg("M7 4.5v15l12-7.5z")}</i><small>${V[k][1]}</small></button><div class="foot"><span>${note}</span><button type="button" class="mp4">${svg(SAVE)}MP4</button></div></div>`;
+const tile = (k, note = "") => `<div><button type="button" class="scr" data-k="${k}" aria-label="Play: ${V[k][0]}"><img src="media/${k}.jpg" alt="${V[k][0]}"><i>${svg("M7 4.5v15l12-7.5z")}</i><small>${V[k][1]}</small></button><div class="foot"><span>${note}</span><button type="button" class="mp4">${svg(SAVE)}Save</button></div></div>`;
 $("deck").innerHTML = `<div class="same"><p>Same moment<span>2 clips</span></p>${tile("aurora", "3 copies, best one shown")}${tile("pines")}</div>` + ["sea", "balloons", "jelly", "city", "rocket", "train"].map((k) => tile(k)).join("");
 const P = [["North Cabin", "northcabin", "aurora", "You are NOT ready for this 🤯 northern lights over the lake tonight, sound on", "412", "3.1K", "48K", "2.9M", "#1d6b63"], ["Sky Watch", "skywatch", "aurora", "This is unreal. Follow for more 👇", "96", "870", "11K", "640K", "#4f3b86"], ["Best Deals", "bestdeals", "balloons", "Ad · Up to 70% off balloon rides this week only", "3", "1", "12", "1.1M", "#c8433a"]];
 $("plain").innerHTML = `<div class="col">` + P.map(([n, h, k, t, a, b, c, d, col]) => `<div class="post"><span class="av" style="background:${col}"></span><div><b>${n}</b> <span class="m">@${h}</span></div><div>${t}</div><img src="media/${k}.jpg" alt=""><div class="n"><span>${a} replies</span><span>${b} reposts</span><span>${c} likes</span><span>${d} views</span></div></div>`).join("") + `</div>`;
