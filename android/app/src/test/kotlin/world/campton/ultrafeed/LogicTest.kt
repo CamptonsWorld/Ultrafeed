@@ -48,6 +48,22 @@ class LogicTest {
         assertNull(Saver.kind(b("<!doctype html>".take(12))))
         assertEquals("a b", Saver.folder("a/b.."))
     }
+    /** Plays a turn of [degrees] over [ms] through the detector, as a smooth push that starts and ends still. */
+    private fun turn(degrees: Double, ms: Int, axis: Int = 0): Boolean {
+        val f = Flick(); var hit = false; val n = ms / 10
+        for (i in 0..n + 10) {
+            val v = if (i > n) 0.0 else -Math.toRadians(degrees) * Math.PI / 2 / (ms / 1000.0) * Math.sin(Math.PI * i / n)
+            val at = FloatArray(3).also { it[axis] = v.toFloat() }
+            if (f.feel(1_000_000_000L + i * 10_000_000L, at[0], at[1], at[2])) hit = true
+        }
+        return hit
+    }
+    @Test fun aFlickForwardIsNotOrdinaryHandling() {
+        assertTrue("quick flick", turn(45.0, 200)); assertTrue("small quick flick", turn(32.0, 160))
+        assertFalse("put down flat", turn(85.0, 600)); assertFalse("dropped onto the sofa", turn(90.0, 300))
+        assertFalse("slow lean", turn(40.0, 700)); assertFalse("a tremble", turn(8.0, 60))
+        assertFalse("backward", turn(-45.0, 200)); assertFalse("turned over", turn(45.0, 200, 1)); assertFalse("turned round", turn(45.0, 200, 2))
+    }
     @Test fun anUpdateComesOnlyFromItsOwnPage() {
         val sha = "a".repeat(64)
         fun of(file: String, s: String = sha) = Update.of("""{"code":3,"name":"0.3.0","file":"$file","sha256":"$s"}""", "https://x/")

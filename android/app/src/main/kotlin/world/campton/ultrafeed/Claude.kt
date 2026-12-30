@@ -13,6 +13,10 @@ import java.io.File
 class Tray(private val act: Activity) {
     private val dir = File(act.filesDir, "tray").apply { mkdirs() }
     private val from = act.getSharedPreferences("tray", 0)
+    /** What to ask Claude. Kept, so an update or a restart doesn't lose it. */
+    var note: String
+        get() = from.getString("note", "").orEmpty()
+        set(v) = from.edit().putString("note", v).apply()
     val pictures: List<File> get() = dir.listFiles().orEmpty().filter { it.length() > 0 }.sortedBy { it.name }
 
     fun add(b: Bitmap, link: String) {
@@ -27,6 +31,7 @@ class Tray(private val act: Activity) {
             val big = maxOf(info.size.width, info.size.height); if (big > 2400) d.setTargetSampleSize(big / 2400 + 1)
         }, "")
     }.isSuccess
+    fun has(link: String) = pictures.any { from.getString(it.name, "") == link }
     fun remove(f: File) { f.delete(); from.edit().remove(f.name).apply() }
 
     private fun uri(f: File) = FileProvider.getUriForFile(act, "world.campton.ultrafeed.files", f)

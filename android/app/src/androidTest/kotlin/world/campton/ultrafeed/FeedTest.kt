@@ -106,6 +106,12 @@ class FeedTest {
         ui { act.onItems(act.sites[0], posts) }
         until("plays") { (act.clips.clip?.bar?.currentPosition ?: 0) > 300 }
         shot("b-feed")
+        slide(act, .75f, .1f) {}
+        assertFalse("sliding left to the end is silent", ui { app.store.sound })
+        slide(act, .15f, .75f) { shot("b-volume") }
+        assertTrue("sliding right brings the sound back", ui { app.store.sound })
+        assertTrue("and loud", app.getSystemService(android.media.AudioManager::class.java).let { it.getStreamVolume(3) > it.getStreamMaxVolume(3) / 2 })
+        assertEquals("the feed stays on the same post", 0, ui { act.clips.index })
         for (k in 0..9) {
             ui { act.onSave(act.clips.now!!, false) }
             until("saved $k") { app.store.saved.size > k }
@@ -113,10 +119,22 @@ class FeedTest {
             if (k < 2) { until("picture") { act.clips.clip?.piece?.frame() != null }; ui { act.onClaude(act.clips.now!!, act.clips.clip!!.piece!!.frame()) } }
             val at = ui { act.clips.index }; ui { act.clips.pager.currentItem = at + 1 }; until("next") { act.clips.index == at + 1 }
         }
+        until("picture") { act.clips.clip?.piece?.frame() != null && act.hasWindowFocus() }
+        ui { act.flicked() }; shot("d-flick")
+        until("a flick saves the post") { app.store.saved.size > 10 }
+        assertEquals("and lines it up for Claude", 3, File(app.filesDir, "tray").list()!!.size)
+        ui { act.flicked() }
+        assertEquals("only once", 3, File(app.filesDir, "tray").list()!!.size)
         ui { act.onMore(act.clips.now!!) }; shot("d-more")
         ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         ui { act.go("saved") }
         until("saved posts show a picture") { pictures(act.window.decorView, "@") >= 9 }; shot("e-group"); ui { act.go("claude") }; shot("f-claude"); ui { act.go("mix") }; shot("g-mix")
+    }
+
+    private fun slide(act: MainActivity, from: Float, to: Float, held: () -> Unit) {
+        val v = act.window.decorView; val y = v.height * .4f; val t = SystemClock.uptimeMillis()
+        fun touch(what: Int, x: Float) = ins.sendPointerSync(android.view.MotionEvent.obtain(t, SystemClock.uptimeMillis(), what, x * v.width, y, 0))
+        touch(0, from); for (i in 1..12) touch(2, from + (to - from) * i / 12); held(); touch(1, to); SystemClock.sleep(300)
     }
 
     private fun pictures(v: android.view.View, label: String): Int = if (v is android.view.ViewGroup) (0 until v.childCount).sumOf { pictures(v.getChildAt(it), label) }

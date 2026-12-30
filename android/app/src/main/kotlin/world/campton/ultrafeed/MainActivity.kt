@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         feed = Feed(store)
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         build()
         onBackPressedDispatcher.addCallback(this, back)
         val code = assets.open("parse.js").bufferedReader().readText() + "\n" + assets.open("reader.js").bufferedReader().readText()
@@ -92,16 +93,21 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (news != null) main.postDelayed({ say(news) }, 1200)
         else if (state == null && updater.on && !updater.allowed && sites.any { it.signedIn }) main.postDelayed({ say("Let Ultrafeed update itself", "Allow") { allowUpdates() } }, 1200)
     }
+    /** Turning the phone's volume up also ends silence in the app. */
+    override fun onKeyDown(code: Int, e: android.view.KeyEvent?): Boolean {
+        if (code == android.view.KeyEvent.KEYCODE_VOLUME_UP && !store.sound) { store.sound = true; store.keep(); clips.hear(); viewer?.hear() }
+        return super.onKeyDown(code, e)
+    }
     override fun onStart() { super.onStart(); Updater.seen(this, true) }
     override fun onStop() { super.onStop(); Updater.seen(this, false) }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); receive(intent) }
     override fun onResume() {
-        super.onResume(); front = true; playing(); main.post(pump)
+        super.onResume(); front = true; playing(); main.post(pump); tilt.listen(store.tilt)
         if (asking && updater.allowed) { asking = false; say("Ultrafeed updates itself now"); if (tab == "mix") go("mix") }
     }
     override fun onPause() {
-        super.onPause(); front = false
+        super.onPause(); front = false; tilt.listen(false)
         main.removeCallbacks(pump)
         clips.run(false); viewer?.run(false)
         sites.forEach { it.rest() }
@@ -271,6 +277,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (viewer != null) return
         budget = 30
         main.post { fill() }
+        if (index == 1 && !store.told) { store.told = true; store.keep(); say(if (tilt.there) "Slide sideways for volume. Flick the phone forward to send a post to Claude." else "Slide sideways for volume.", "Got it") }
         if (index >= clips.list.size - 1 && feed.waiting == 0 && live().all { it.dry }) say("That's everything new", "Look again") { refresh() }
     }
     override fun onLeft(item: Item, watched: Double, ms: Long) {
@@ -292,16 +299,56 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
     override fun isSaved(item: Item) = store.saved.any { it.item.key == item.key }
 
-    override fun onMore(item: Item) = sheet("@${item.who}") { col, d ->
-        fun add(label: String, go: () -> Unit) = col.addView(line(label) { d.dismiss(); go() })
-        if (item.text.isNotEmpty()) col.addView(Ui.text(this, item.text, 13.5f, Ui.DIM).apply { maxLines = 6; setTextIsSelectable(true); setPadding(0, 0, 0, dp(8)) })
-        add("More like this") { feed.ranker.learn(item, 3.0); store.keep(); say("Noted") }
-        add("Less like this") { feed.ranker.learn(item, -4.0); store.keep(); next() }
-        add("Hide @${item.who}") { store.hidden += item.author; store.keep(); feed.sift(); say("@${item.who} is hidden", "Undo") { store.hidden -= item.author; store.keep() }; next() }
-        add("Share") { share(item) }
-        add("Copy link") { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", item.link)); say("Link copied") }
-        add("Open in ${if (item.site == "ig") "Instagram" else "TikTok"}") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } }
+    /** A square pane over the video: what can be done with this post, then every setting from Mix. */
+    override fun onMore(item: Item) {
+        val d = Dialog(this, android.R.style.Theme_Material_Dialog_NoActionBar)
+        val side = minOf(resources.displayMetrics.widthPixels - dp(24), resources.displayMetrics.heightPixels - dp(48), dp(520))
+        val col = Ui.column(this).apply { setPadding(dp(16), 0, dp(16), dp(24)) }
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(col) }
+        var changed = false
+        fun fill() {
+            col.removeAllViews()
+            if (item.text.isNotEmpty()) col.addView(Ui.text(this, item.text, 13.5f, Ui.DIM).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, 0, 0, dp(12)) })
+            fun tile(icon: String, label: String, go: () -> Unit) = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; contentDescription = label
+                background = Ui.round(Ui.KEY, dp(16).toFloat()); setPadding(dp(4), 0, dp(4), 0)
+                addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, icon, 24, Ui.FG)) }, LinearLayout.LayoutParams(dp(24), dp(24)))
+                addView(Ui.text(context, label, 12.5f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
+                setOnClickListener { d.dismiss(); go() }; Ui.weigh(this)
+            }
+            val tiles = listOf(
+                tile("plus", "More like this") { feed.ranker.learn(item, 3.0); store.keep(); say("Noted") },
+                tile("minus", "Less like this") { feed.ranker.learn(item, -4.0); store.keep(); next() },
+                tile("hide", "Hide person") { store.hidden += item.author; store.keep(); feed.sift(); say("@${item.who} is hidden", "Undo") { store.hidden -= item.author; store.keep() }; next() },
+                tile("share", "Share") { share(item) },
+                tile(if (store.sound) "sound" else "mute", if (store.sound) "Sound off" else "Sound on") { store.sound = !store.sound; store.keep(); clips.hear(); viewer?.hear() },
+                tile(item.site, if (item.site == "ig") "Instagram" else "TikTok") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } },
+            )
+            tiles.chunked(3).forEachIndexed { n, three ->
+                col.addView(LinearLayout(this).apply { three.forEachIndexed { k, t -> addView(t, LinearLayout.LayoutParams(0, dp(84), 1f).apply { if (k > 0) marginStart = dp(8) }) } },
+                    LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { if (n > 0) topMargin = dp(8) })
+            }
+            settings(col, 26, { d.dismiss() }) { val y = scroll.scrollY; changed = true; store.keep(); fill(); scroll.post { scroll.scrollTo(0, y) } }
+        }
+        fill()
+        val top = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(6), dp(6), dp(4))
+            addView(Ui.text(context, "@${item.who}", 16f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
+            addView(Ui.iconKey(context, "close", "Close", 22) { d.dismiss() }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        }
+        d.setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; background = Ui.round(Ui.BG, dp(28).toFloat()); clipToOutline = true
+            addView(top, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP)); addView(scroll, LinearLayout.LayoutParams(Ui.FILL, 0, 1f))
+        })
+        val topics = store.more + "\n" + store.less
+        d.setOnDismissListener { if (changed || topics != store.more + "\n" + store.less) sift() }
+        d.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)); setGravity(Gravity.CENTER); setLayout(side, side)
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND); setDimAmount(.82f); setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+        d.show()
     }
+    override fun onLink(item: Item) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", item.link)); say("Link copied") }
     private fun next() { val c = viewer ?: clips; if (c.index + 1 < c.list.size) c.pager.currentItem = c.index + 1 }
 
     private fun share(item: Item) {
@@ -320,7 +367,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (choose) chooseGroup("Save to") { keep(item, it) } else keep(item, store.group.ifEmpty { store.groups.firstOrNull() ?: "Saved" })
     }
     private val saving = HashSet<String>()
-    private fun keep(item: Item, to: String) {
+    private fun keep(item: Item, to: String, quiet: Boolean = false) {
         if (!saving.add(item.key)) return
         val c = viewer ?: clips
         c.saving()
@@ -332,7 +379,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 val s = Saved(item, to, uris, System.currentTimeMillis())
                 store.saved.add(0, s); store.group = to
                 feed.ranker.learn(item, 3.0); store.keep(true)
-                say("Saved to $to", "Move") { chooseGroup("Move to") { move(s, it) } }
+                if (!quiet) say("Saved to $to", "Move") { chooseGroup("Move to") { move(s, it) } }
                 if (tab == "saved") go("saved")
             }
             c.chrome()
@@ -430,7 +477,26 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         app.io.execute { val n = uris.count { tray.add(it) }; main.post { if (n < uris.size) say("${uris.size - n} couldn't be opened"); go("claude") } }
     }
 
-    private var note = ""
+    /** A flick of the phone: keep the post, and line it up for Claude with what to do with it. */
+    private val tilt by lazy { Tilt(this) { flicked() } }
+    fun flicked() {
+        val c = viewer ?: clips
+        if (!front || !hasWindowFocus() || shownSite != null || (tab != "feed" && viewer == null)) return
+        val item = c.now ?: return
+        val picture = c.clip?.piece?.frame() ?: run { say("Wait for the picture to load"); return }
+        if (tray.has(item.link)) { say("Already lined up for Claude", "Send now") { sendTray() }; return }
+        tray.add(picture, item.link); feed.ranker.learn(item, 1.5); tabs(); c.hop()
+        if (tray.note.isBlank()) tray.note = "Look at each post, tell me in a line what it is and why it might be useful, and sort them into groups: ${store.groups.joinToString(", ")}, or a better one. End with a list I can save."
+        if (store.saved.none { it.item.key == item.key }) keep(item, store.group.ifEmpty { store.groups.firstOrNull() ?: "Saved" }, true)
+        say("Saved, and ${tray.pictures.size} lined up for Claude", "Send now") { sendTray() }
+    }
+    private fun sendTray() {
+        val project = store.projects.firstOrNull { it.name == store.project }?.name.orEmpty()
+        if (tray.pictures.isEmpty() && tray.note.isBlank()) say("Add a picture or a note first")
+        else if (tray.send(project, tray.note)) say("Handed to Claude", "Clear these") { tray.pictures.forEach(tray::remove); tray.note = ""; if (tab == "claude") go("claude") else tabs() }
+        else say("Install the Claude app first")
+    }
+
     private fun claudeScreen() {
         val col = Ui.column(this).apply { setPadding(dp(16), dp(12), dp(16), dp(24)) }
         fun add(v: View, gap: Int = 14) = col.addView(v, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(gap) })
@@ -441,23 +507,19 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         } }
         val more = Ui.iconKey(this, "plus", "Add pictures") { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.apply { background = Ui.round(Ui.KEY, dp(10).toFloat()) }
         col.addView(Ui.strip(this, shots + more).also { s -> val r = s.getChildAt(0) as LinearLayout; for (i in 0 until r.childCount) r.getChildAt(i).layoutParams.apply { width = dp(108); height = dp(140) } })
-        if (pics.isEmpty()) add(Ui.text(this, "Press the Claude key on any post to queue that picture, or add your own.", 14.5f, Ui.DIM))
+        if (pics.isEmpty()) add(Ui.text(this, "Press the Claude key on a post, or flick the phone forward, to line it up here. You can add your own pictures too.", 14.5f, Ui.DIM))
 
         if (store.projects.none { it.name == store.project }) store.project = store.projects.firstOrNull()?.name ?: ""
         add(Ui.text(this, "Project", 13f, Ui.DIM, true), 20)
         add(Ui.strip(this, store.projects.map { p -> Ui.chip(this, p.name, p.name == store.project) { store.project = p.name; store.keep(); go("claude") }.apply { setOnLongClickListener { projectSheet(p); true } } } + Ui.chip(this, "Add", false) { projectSheet(null) }), 8)
-        val words = Ui.field(this, "What should Claude do with it?", note).apply { minLines = 3; gravity = Gravity.TOP; doAfterTextChanged { note = it.toString() } }
+        val words = Ui.field(this, "What should Claude do with it?", tray.note).apply { minLines = 3; gravity = Gravity.TOP; doAfterTextChanged { tray.note = it.toString() } }
         add(words)
         val project = store.projects.firstOrNull { it.name == store.project }
-        add(Ui.key(this, "Send to the Claude app", true, "claude", Ui.CLAUDE) {
-            if (tray.pictures.isEmpty() && note.isBlank()) say("Add a picture or a note first")
-            else if (tray.send(project?.name.orEmpty(), note)) say("Handed to Claude", "Clear these") { tray.pictures.forEach(tray::remove); note = ""; if (tab == "claude") go("claude") else tabs() }
-            else say("Install the Claude app first")
-        })
+        add(Ui.key(this, "Send to the Claude app", true, "claude", Ui.CLAUDE) { sendTray() })
         add(Ui.key(this, "Copy picture and open ${project?.name ?: "project"}") {
             val link = project?.link.orEmpty()
             if (link.isEmpty()) { say("Add this project's link first"); if (project != null) projectSheet(project) }
-            else if (!tray.open(link, note, tray.pictures.lastOrNull())) say("Nothing on this phone opens that link")
+            else if (!tray.open(link, tray.note, tray.pictures.lastOrNull())) say("Nothing on this phone opens that link")
         }, 10)
         add(Ui.text(this, "Claude doesn't let other apps choose the project for you. Send starts in the Claude app with the project named in the message. The second key opens the project itself, with your newest picture ready to paste.", 12.5f, Ui.DIM), 12)
         screen.addView(ScrollView(this).apply { addView(col) })
@@ -479,12 +541,22 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
 
     private fun mixScreen() {
         val col = Ui.column(this).apply { setPadding(dp(16), dp(12), dp(16), dp(28)) }
+        settings(col, 4, {}) { val y = (screen.getChildAt(0) as ScrollView).scrollY; screen.removeAllViews(); mixScreen(); (screen.getChildAt(0) as ScrollView).let { s -> s.post { s.scrollTo(0, y) } }; store.keep() }
+        screen.addView(ScrollView(this).apply { addView(col) })
+    }
+
+    /** Every setting, for the Mix tab and the pane over a video. [leave] closes what they're in, [again] redraws it after a change. */
+    private fun settings(col: LinearLayout, first: Int, leave: () -> Unit, again: () -> Unit) {
         fun add(v: View, gap: Int = 8) = col.addView(v, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(gap) })
         fun head(s: String) = add(Ui.text(this, s, 15f, Ui.FG, true), 26)
-        val again = { val y = (screen.getChildAt(0) as ScrollView).scrollY; screen.removeAllViews(); mixScreen(); (screen.getChildAt(0) as ScrollView).let { s -> s.post { s.scrollTo(0, y) } }; store.keep() }
         for (s in sites) {
-            add(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name, Ui.FG) }, if (s === sites[0]) 4 else 26)
-            add(Ui.strip(this, Page.entries.filter { it.site == s.id }.map { p -> Ui.chip(this, p.label, p.name in store.pages) { if (!store.pages.remove(p.name)) store.pages += p.name; again() } } + Ui.chip(this, if (s.signedIn) "Open site" else "Sign in", false) { openSite(s) }))
+            add(Ui.text(this, "", 15f, Ui.FG, true).apply { text = Ui.beside(context, s.id, s.name, Ui.FG) }, if (s === sites[0]) first else 26)
+            add(Ui.strip(this, Page.entries.filter { it.site == s.id }.map { p -> Ui.chip(this, p.label, p.name in store.pages) { if (!store.pages.remove(p.name)) store.pages += p.name; again() } } + Ui.chip(this, if (s.signedIn) "Open site" else "Sign in", false) { leave(); openSite(s) }))
+        }
+        if (tilt.there) {
+            head("Flick forward")
+            add(Ui.strip(this, listOf(Ui.chip(this, "Saves and sends to Claude", store.tilt) { store.tilt = !store.tilt; tilt.listen(store.tilt); again() })))
+            add(Ui.text(this, "Tip the top of the phone away from you, quickly. The post is saved and lined up for Claude to explain and sort.", 13.5f, Ui.DIM))
         }
         head("Order")
         for (o in Order.entries) add(LinearLayout(this).apply {
@@ -504,13 +576,12 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         head("What it has learned")
         val liked = store.taste.filter { it.value > 1 && it.key.startsWith("#") }.entries.sortedByDescending { it.value }.take(8).joinToString(", ") { it.key.drop(1) }
         add(Ui.text(this, if (liked.isEmpty()) "Nothing yet. It learns from what you finish, save and skip." else "You lean toward $liked.", 13.5f, Ui.DIM))
-        if (store.taste.isNotEmpty()) add(Ui.row(this, 8, Ui.chip(this, "Start over", false) { val old = HashMap(store.taste); store.taste.clear(); again(); say("Forgotten", "Undo") { store.taste.putAll(old); if (tab == "mix") again() } }))
+        if (store.taste.isNotEmpty()) add(Ui.row(this, 8, Ui.chip(this, "Start over", false) { val old = HashMap(store.taste); store.taste.clear(); again(); leave(); say("Forgotten", "Undo") { store.taste.putAll(old); if (tab == "mix") again() } }))
         head("Version ${BuildConfig.VERSION_NAME}")
-        add(Ui.strip(this, listOf(Ui.chip(this, "Updates itself", updater.on) { updater.on = !updater.on; again() }, Ui.chip(this, "Check now", false) { lookForUpdate() })))
+        add(Ui.strip(this, listOf(Ui.chip(this, "Updates itself", updater.on) { updater.on = !updater.on; again() }, Ui.chip(this, "Check now", false) { leave(); lookForUpdate() })))
         val ask = updater.on && !updater.allowed
-        if (ask) add(Ui.key(this, "Allow updates", true) { allowUpdates() })
+        if (ask) add(Ui.key(this, "Allow updates", true) { leave(); allowUpdates() })
         add(Ui.text(this, if (ask) "Android needs your yes once: turn on the switch for Ultrafeed. Then new versions install by themselves." else if (updater.on) "New versions arrive over Wi-Fi and install while you're not using the app." else "New versions wait until you press Check now.", 13.5f, Ui.DIM))
-        screen.addView(ScrollView(this).apply { addView(col) })
     }
 
     /* Updates */
