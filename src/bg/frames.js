@@ -6,8 +6,8 @@ const wait = (el, ev, ms) => new Promise((ok, no) => {
   el.addEventListener("error", () => { clearTimeout(t); no(new Error("bad")); }, { once: true });
 });
 /** Opens a video from its address and hands it over, ready to draw. */
-async function withVideo(url, most, fn) {
-  const res = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(20000) });
+async function withVideo(url, most, fn, ms = 20000) {
+  const res = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(ms) });
   if (!res.ok || Number(res.headers.get("content-length")) > most) return null;
   const src = URL.createObjectURL(await res.blob());
   const v = document.createElement("video");
@@ -61,9 +61,51 @@ async function sheet({ videos, cover }) {
   for (const url of videos) { try { const got = await sheetOf(url); if (got) return got; } catch { /* try the next */ } }
   try { return cover ? await coverOf(cover) : ""; } catch { return ""; }
 }
+/** The picture showing at one moment. */
+const stillOf = (url, at) => withVideo(url, 120e6, async (v) => {
+  await goTo(v, Math.min(Math.max(at, 0.01), Math.max(0, v.duration - 0.05)));
+  const canvas = new OffscreenCanvas(v.videoWidth, v.videoHeight);
+  canvas.getContext("2d").drawImage(v, 0, 0);
+  return png(canvas);
+}, 60000);
+async function still({ videos, cover, at }) {
+  for (const url of videos) { try { const got = await stillOf(url, at); if (got) return got; } catch { /* try the next */ } }
+  try { return cover ? await coverOf(cover) : ""; } catch { return ""; }
+}
+
+const RATE = 12, SAME = 20;
+/** A few seconds as a GIF, from the moment given. Parts that didn't change since the last frame are left out, which keeps the file small. */
+const gifOf = (url, at, seconds) => withVideo(url, 120e6, async (v) => {
+  const { GIFEncoder, quantize, applyPalette } = await import("../vendor/gifenc.js");
+  const [w, h] = fit(v.videoWidth, v.videoHeight, 480), long = Math.min(seconds, v.duration), from = Math.max(0, Math.min(at, v.duration - long));
+  const c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+  const gif = GIFEncoder(), shown = new Uint8ClampedArray(w * h * 4);
+  // A GIF counts time in hundredths, so 12 a second is 8, 8, 9.
+  const count = Math.max(2, Math.floor(long * RATE)), mark = (i) => Math.round((i * 100) / RATE);
+  for (let i = 0; i < count; i++) {
+    await goTo(v, Math.min(from + i / RATE + 0.001, v.duration - 0.01));
+    c.drawImage(v, 0, 0, w, h);
+    const { data } = c.getImageData(0, 0, w, h);
+    const palette = quantize(data, 255), index = applyPalette(data, palette), clear = palette.length;
+    palette.push([0, 0, 0]);
+    for (let p = 0, q = 0; p < index.length; p++, q += 4) {
+      if (i && Math.abs(data[q] - shown[q]) + Math.abs(data[q + 1] - shown[q + 1]) + Math.abs(data[q + 2] - shown[q + 2]) < SAME) index[p] = clear;
+      else { shown[q] = data[q]; shown[q + 1] = data[q + 1]; shown[q + 2] = data[q + 2]; }
+    }
+    gif.writeFrame(index, w, h, { palette, delay: (mark(i + 1) - mark(i)) * 10, transparent: i > 0, transparentIndex: clear, dispose: 1 });
+  }
+  gif.finish();
+  return URL.createObjectURL(new Blob([gif.bytes()], { type: "image/gif" }));
+}, 60000);
+async function gif({ videos, at, seconds }) {
+  for (const url of videos) { try { const got = await gifOf(url, at, seconds); if (got) return got; } catch { /* try the next */ } }
+  return "";
+}
+
+const work = { sheet, still, gif, "gif-done": async ({ url }) => { URL.revokeObjectURL(url); return ""; } };
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
-  if (m?.to !== "sheet" || sender.id !== chrome.runtime.id) return;
-  sheet(m).then(reply, () => reply(""));
+  if (!Object.hasOwn(work, m?.to) || sender.id !== chrome.runtime.id) return;
+  work[m.to](m).then(reply, () => reply(""));
   return true;
 });
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
