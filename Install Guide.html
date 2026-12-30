@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install Ultrafeed</title>
+<link rel="icon" href="icons/32.png">
+<style>
+:root{color-scheme:dark;--bg:#09090b;--card:#111113;--key:#1b1b1f;--key2:#232328;--well:#050506;--fg:#fafafa;--fg2:#d0d0d6;--dim:#a1a1aa;--line:rgb(255 255 255/.11);--line2:rgb(255 255 255/.2);--hi:rgb(255 255 255/.09);--lip:rgb(0 0 0/.55)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 17px/1.55 "Arial Rounded MT Bold","Arial Rounded","Segoe UI Variable",system-ui,sans-serif;padding:clamp(24px,5vw,64px) max(5vw,16px)}
+main{max-width:760px;margin:auto}
+h1,h2,p,ol{margin:0;padding:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:650;margin-top:20px}
+h2{font-size:20px;font-weight:650;line-height:1.3}
+p{color:var(--fg2);margin-top:6px}
+b{color:var(--fg);font-weight:650}
+a{color:inherit;text-underline-offset:3px}
+ol{list-style:none;display:grid;gap:12px;margin-top:32px}
+li{display:grid;grid-template-columns:40px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+li>i{font-style:normal;font-weight:650;width:40px;height:40px;border-radius:50%;background:var(--key2);display:grid;place-items:center;box-shadow:inset 0 1px 0 var(--hi)}
+.copy{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--well);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px}
+.copy code{flex:1;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace}
+button,a.key{font:inherit;font-size:15px;font-weight:600;color:inherit;min-height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--line);background:var(--key);box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--lip);cursor:pointer;white-space:nowrap}
+a.key{display:inline-flex;align-items:center;text-decoration:none;margin:14px 8px 0 0}
+button:hover,a.key:hover{background:var(--key2)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+kbd{font:600 14px/1 system-ui,sans-serif;background:var(--key2);border:1px solid var(--line2);border-radius:7px;padding:3px 7px}
+.pic{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:14px;background:#292a2d;color:#e3e3e3;font:500 14px/1 "Segoe UI",system-ui,sans-serif}
+.pic .r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pic .t{width:34px;height:18px;border-radius:9px;background:#a8c7fa;position:relative}
+.pic .t::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#062e6f}
+.pic .o{border:1px solid #8e918f;border-radius:16px;padding:8px 14px;color:#a8c7fa}
+section{margin-top:32px;border-top:1px solid var(--line);padding-top:24px}
+</style>
+</head>
+<body><main>
+<img src="icons/128.png" width="64" height="64" alt="">
+<h1>Three steps and you're in.</h1>
+<p>Ultrafeed isn't in the Chrome Web Store, so you add it by hand once. It takes about a minute. Pinterest and Facebook are newer and less tested than X.</p>
+<p><b>Know this first:</b> X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. Pinterest bans automation it hasn't approved. The risk is low, not zero, so don't use an account you can't afford to lose.</p>
+
+<ol>
+<li><i>1</i><div><h2>Open your extensions page</h2>
+<p>Press <kbd>Ctrl</kbd> <kbd>T</kbd> for a new tab, then <kbd>Ctrl</kbd> <kbd>V</kbd> and <kbd>Enter</kbd>. If something else gets pasted, press Copy here first.</p>
+<div class="copy"><code id="page">chrome://extensions</code><button type="button" data-copy="page">Copy</button></div></div></li>
+
+<li><i>2</i><div><h2>Turn on Developer mode</h2>
+<p id="dev">The switch is at the top right of that page.</p>
+<div class="pic" id="devpic" aria-hidden="true">Extensions<span class="r">Developer mode<span class="t"></span></span></div></div></li>
+
+<li><i>3</i><div><h2>Load Ultrafeed</h2>
+<p>Press Copy here. On the extensions page press <b>Load unpacked</b>, paste into the <b>Folder</b> box with <kbd>Ctrl</kbd> <kbd>V</kbd>, and press <b>Select Folder</b>.</p>
+<div class="copy"><code id="path">the folder this guide is in</code><button type="button" data-copy="path">Copy</button></div>
+<div class="pic" aria-hidden="true"><span class="o">Load unpacked</span></div></div></li>
+</ol>
+
+<section><h2>Now open it</h2>
+<p>Sign in as usual and Ultrafeed is already there. <kbd>Alt</kbd> <kbd>U</kbd> switches to the plain site and back. Tabs that were already open need a reload.</p>
+<a class="key" href="https://x.com/">Open X</a><a class="key" href="https://www.pinterest.com/">Open Pinterest</a><a class="key" href="https://www.facebook.com/">Open Facebook</a></section>
+
+<section><h2>Get a newer version</h2>
+<p><a href="https://github.com/CamptonsWorld/Ultrafeed/archive/refs/heads/main.zip">Download it again</a>, extract it and double-click <b>Start Here</b>. Then press the round arrow on Ultrafeed's card on the extensions page. What you saved stays.</p></section>
+
+<section><h2>If something's off</h2>
+<p><b>"Manifest file is missing":</b> the wrong folder was picked. Use the Copy button in step 3.</p>
+<p><b>Ultrafeed disappeared:</b> its folder was moved or deleted. Run Start Here again and repeat step 3.</p>
+<p><b>No Developer mode switch, or it's locked:</b> work or school manages this browser. Use one of your own.</p>
+<p><b>To remove it:</b> press Remove on its card, then delete the folder in step 3.</p></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+if (/ Edg\//.test(navigator.userAgent)) {
+  $("page").textContent = "edge://extensions";
+  $("dev").textContent = "The switch is in the menu on the left of that page.";
+  $("devpic").remove();
+}
+// The folder to load is the one this file is in.
+if (location.protocol === "file:") {
+  const dir = decodeURIComponent(location.pathname).replace(/\/[^/]*$/, "");
+  $("path").textContent = /^\/[a-z]:/i.test(dir) ? dir.slice(1).replaceAll("/", "\\") : dir;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const code = $(b.dataset.copy);
+  let ok = true;
+  try { await navigator.clipboard.writeText(code.textContent); }
+  catch { getSelection().selectAllChildren(code); ok = document.execCommand("copy"); }
+  b.textContent = ok ? "Copied" : "Press Ctrl C";
+  setTimeout(() => { b.textContent = "Copy"; }, 2000);
+});
+</script>
+</body></html>

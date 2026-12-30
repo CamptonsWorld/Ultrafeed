@@ -1,18 +1,26 @@
 <p align="center"><img src="docs/logo.svg" width="112" alt="Ultrafeed logo"></p>
 <h1 align="center">Ultrafeed</h1>
 <p align="center">X and Pinterest with only the videos, and Facebook with only Messenger and the people and groups you pick.</p>
-<p align="center"><a href="https://camptonsworld.github.io/Ultrafeed/"><b>Website</b></a> · <a href="https://camptonsworld.github.io/Ultrafeed/ultrafeed.zip"><b>Download</b></a> · <a href="#load-it"><b>Install</b></a></p>
+<p align="center"><a href="https://camptonsworld.github.io/Ultrafeed/"><b>Website</b></a> · <a href="https://github.com/CamptonsWorld/Ultrafeed/archive/refs/heads/main.zip"><b>Download</b></a> · <a href="#install"><b>Install</b></a></p>
 
-![Ultrafeed searching for northern lights: 3 copies of one video shown once, a second angle beside it, and 6 more videos](docs/hunt.webp)
+![Ultrafeed playing every video in the feed at once, then a search for night sky, the deck, one video filling the window, and the news briefing with both sides](docs/header.gif)
 
-Ultrafeed is a browser extension for Chrome, Edge and Brave, in the [Lens](https://github.com/CamptonsWorld/LensUI) look. Open x.com or pinterest.com and the likes, views and captions are gone. The videos in these pictures are drawn samples.
+Ultrafeed is a browser extension for Chrome, Edge and Brave, in the [Lens](https://github.com/CamptonsWorld/LensUI) look. Open x.com or pinterest.com and the likes, views and captions are gone. The videos in these pictures are drawn samples, and the names are made up.
 
-## Load it
+## Install
 
-1. [Download the zip](https://camptonsworld.github.io/Ultrafeed/ultrafeed.zip) and unzip it somewhere it can stay.
-2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`) and turn on **Developer mode**.
-3. Press **Load unpacked** and pick the folder with `manifest.json` in it.
-4. Open x.com or pinterest.com, signed in as usual.
+On Windows, about two minutes:
+
+1. **[Download Ultrafeed](https://github.com/CamptonsWorld/Ultrafeed/archive/refs/heads/main.zip)**.
+2. Right-click the zip, choose **Extract All**, and open the new folder.
+3. Double-click **Start Here**. If Windows warns about it, press **More info**, then **Run anyway**. It's a [short script you can read](Start%20Here.bat): it copies Ultrafeed to your user folder and opens the guide.
+4. Follow the guide's three steps in your browser: open the extensions page, turn on **Developer mode**, press **Load unpacked**.
+
+Then open x.com, signed in as usual. Read [what it will and won't do](#what-it-will-and-wont-do) first: X has suspended people for using extensions.
+
+**Newer version:** do 1 to 3 again, then press the round arrow on Ultrafeed's card on the extensions page.
+
+**Mac or Linux:** extract the zip somewhere it can stay, open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the folder with `manifest.json` in it.
 
 Pinterest (0.4) and Facebook (0.5) have only been tested on stand-in sites so far.
 
@@ -85,6 +93,6 @@ Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows m
 | `src/bg/` | Downloads, cover and frame fingerprints |
 | `src/app/` | The screens |
 
-`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `node tools/check-news.mjs news.json` checks a briefing before it's published. `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
+`npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `node tools/check-news.mjs news.json` checks a briefing before it's published. `node tools/header-gif.mjs news.json` films the picture at the top. `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
 
 Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). Icons follow [Lucide](https://lucide.dev).
