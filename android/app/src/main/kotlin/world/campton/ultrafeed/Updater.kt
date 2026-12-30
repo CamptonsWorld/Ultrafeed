@@ -19,7 +19,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/** What `latest.json` on the release page says. */
+/** What `latest.json` on the updates branch says. */
 class Update(val code: Int, val name: String, val url: String, val sha256: String) {
     companion object {
         fun of(text: String, base: String): Update? = runCatching {
@@ -152,7 +152,8 @@ class UpdateJob : JobService() {
     override fun onStartJob(p: JobParameters): Boolean {
         val u = Updater(this)
         if (!u.on) return false
-        Thread { u.run(false) { Updater.away() && u.allowed }; jobFinished(p, false) }.start()
+        // When the connection drops, Android tries again after half a minute, then ever less often.
+        Thread { val s = u.run(false) { Updater.away() && u.allowed }; jobFinished(p, s == Updater.State.OFFLINE) }.start()
         return true
     }
     override fun onStopJob(p: JobParameters) = true

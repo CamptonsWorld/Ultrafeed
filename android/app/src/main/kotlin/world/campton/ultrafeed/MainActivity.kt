@@ -145,15 +145,18 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         tabs()
     }
 
+    /** Pictures only. The names are still there for screen readers. */
     private fun tabs() {
         bar.removeAllViews()
-        for ((id, icon, label) in listOf(Triple("feed", "feed", "Feed"), Triple("saved", "saved", "Saved"), Triple("claude", "claude", "Claude"), Triple("mix", "mix", "Mix"))) {
+        for ((id, label) in listOf("feed" to "Feed", "saved" to "Saved", "claude" to "Claude", "mix" to "Mix")) {
             val on = tab == id
             val n = if (id == "claude") tray.pictures.size else 0
-            val v = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; contentDescription = label; isSelected = on
-                addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, icon, 24, if (id == "claude") Ui.CLAUDE else if (on) Ui.FG else Ui.DIM)) }, LinearLayout.LayoutParams(dp(24), dp(24)))
-                addView(Ui.text(context, if (n > 0) "$label $n" else label, 11f, if (on) Ui.FG else Ui.DIM, true).apply { setPadding(0, dp(3), 0, 0) }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
+            val v = FrameLayout(this).apply {
+                contentDescription = if (n > 0) "$label, $n waiting" else label; isSelected = on
+                if (on) addView(View(context).apply { background = Ui.round(Ui.KEY, dp(21).toFloat(), 0) }, Ui.at(dp(60), dp(42), Gravity.CENTER))
+                addView(ImageView(context).apply { setImageDrawable(if (id == "claude") Ui.icon(context, id, 28, Ui.CLAUDE) else Ui.emoji(context, id, 28)) }, Ui.at(dp(28), dp(28), Gravity.CENTER))
+                // Pictures are waiting for Claude.
+                if (n > 0) addView(View(context).apply { background = Ui.round(Ui.FG, dp(4).toFloat(), 0) }, Ui.at(dp(8), dp(8), Gravity.CENTER).apply { leftMargin = dp(19); bottomMargin = dp(13) })
                 setOnClickListener { if (tab == id && id == "feed") refresh() else go(id) }
             }
             bar.addView(Ui.weigh(v), LinearLayout.LayoutParams(0, dp(54), 1f))
