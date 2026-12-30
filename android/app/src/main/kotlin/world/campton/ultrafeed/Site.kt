@@ -28,6 +28,9 @@ enum class Page(val site: String, val label: String, val url: String, val first:
     X_HOME("x", "Home", "https://x.com/home", true),
 }
 
+/** A page to read: one of the feeds above, or TikTok's page for a topic, which has no [name]. */
+data class Stop(val name: String, val url: String)
+
 /**
  * One site's own web page, signed in by the person, sitting behind the feed. The app reads the posts that page
  * loads for itself, and moves it down a step when the feed is running short. It never likes, follows or clicks.
@@ -48,7 +51,7 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
     private val most = if (id == "x") 3 else 6
     private val pace = if (id == "x") 7000L else 2500L
     var web: WebView? = null; private set
-    private var page: Page? = null
+    private var page: Stop? = null
     private var steps = 0
     private var sinceSwitch = 0
     private var tried = 0
@@ -124,7 +127,7 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
     }
 
     /** Called every second or so while the feed is short. At most one page load or one step per call. True if it did either. */
-    fun step(pages: List<Page>): Boolean {
+    fun step(pages: List<Stop>): Boolean {
         val now = SystemClock.elapsedRealtime()
         if (shown || wanted != null || dry || pages.isEmpty() || now < nextAt || now < slowUntil) return false
         val w = make()

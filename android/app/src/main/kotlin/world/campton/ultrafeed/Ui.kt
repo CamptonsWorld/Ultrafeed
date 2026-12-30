@@ -89,6 +89,20 @@ object Ui {
     fun column(c: Context, gap: Int = 0, vararg kids: View) = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; kids.forEachIndexed { i, k -> addView(k, LinearLayout.LayoutParams(FILL, WRAP).apply { if (i > 0) topMargin = dp(gap) }) } }
     fun row(c: Context, gap: Int = 8, vararg kids: View) = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; kids.forEachIndexed { i, k -> addView(k, LinearLayout.LayoutParams(WRAP, WRAP).apply { if (i > 0) marginStart = dp(gap) }) } }
     fun strip(c: Context, kids: List<View>) = HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false; addView(row(c, 8, *kids.toTypedArray())) }
+    /** Chips that run on to the next line. */
+    fun flow(c: Context, kids: List<View>, gap: Int = 8): View = object : android.view.ViewGroup(c) {
+        private fun place(w: Int, put: (View, Int, Int) -> Unit): Int {
+            val g = dp(gap); var x = 0; var y = 0; var tall = 0
+            for (i in 0 until childCount) { val k = getChildAt(i); if (x > 0 && x + k.measuredWidth > w) { x = 0; y += tall + g; tall = 0 }; put(k, x, y); x += k.measuredWidth + g; tall = maxOf(tall, k.measuredHeight) }
+            return y + tall
+        }
+        override fun onMeasure(wide: Int, high: Int) {
+            val w = MeasureSpec.getSize(wide)
+            measureChildren(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            setMeasuredDimension(w, place(w) { _, _, _ -> })
+        }
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) { place(r - l) { k, x, y -> k.layout(x, y, x + k.measuredWidth, y + k.measuredHeight) } }
+    }.apply { kids.forEach { addView(it, android.view.ViewGroup.LayoutParams(WRAP, WRAP)) } }
     fun at(w: Int, h: Int, g: Int = Gravity.NO_GRAVITY) = FrameLayout.LayoutParams(w, h, g)
 
 

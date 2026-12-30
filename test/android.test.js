@@ -60,3 +60,10 @@ test("X: the first posts, from the store of its rewritten app; downloads turned 
   assert.equal(xInStore({ get: (k) => r[k], getRecordIDs: () => Object.keys(r) }, new Set(["1995000000000000009"])).length, 0);
   assert.equal(postAt("/roadcam/status/1995000000000000001"), "x:1995000000000000001");
 });
+
+test("TikTok: its own topic labels, the writing on the video and hashtags come along", () => {
+  const [v] = itemsIn({ itemList: [{ ...tt, diversificationLabels: ["Science", "Education"], suggestedWords: ["black hole"], stickersOnItem: [{ stickerText: ["How a star dies"] }], textExtra: [{ hashtagName: "space" }, {}], IsAigc: true }] });
+  assert.deepEqual(v.labels, ["Science", "Education", "AI generated"]);
+  assert.equal(v.hint, "How a star dies \n black hole \n #space");
+  const [bare] = itemsIn({ itemList: [tt] }); assert.deepEqual([bare.labels, bare.hint], [[], ""]);
+});

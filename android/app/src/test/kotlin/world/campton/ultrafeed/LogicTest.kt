@@ -82,4 +82,48 @@ class LogicTest {
         assertEquals("https://x/Ultrafeed-0.3.0.apk", of("Ultrafeed-0.3.0.apk")!!.url)
         assertNull(of("https://evil.io/a.apk")); assertNull(of("../a.apk")); assertNull(of("a.apk", "abc")); assertNull(Update.of("<html>", "https://x/"))
     }
+
+    private fun about(text: String, vararg labels: String) = Item("tt:1", "tt", "", "a", text, "", listOf(Media(true, listOf("https://v16.tiktokcdn.com/a.mp4"), 1, 1)), 0, 0, "", 0, false, labels.toList())
+    private fun fit(text: String, vararg labels: String) = Topic.fit(Topic.read(about(text, *labels)), Topic.FIRST.toSet()).name
+    /** Made-up captions in TikTok's manner, with the labels it really uses. */
+    @Test fun keepsAiSoftwareAndScience() {
+        for ((t, l) in listOf(
+            "Mouse to Whale Vertebrae - What bone should I do next? #animals #science #learnontiktok" to listOf("Science", "Education", "Culture & Education & Technology"),
+            "This changes everything about coding 🤯 #ai #claudecode #developer" to emptyList(),
+            "OpenAI just released a new model and it's wild" to listOf("Technology", "Education"),
+            "I built an app in 24 hours #buildinpublic #saas" to listOf("Random Shoot", "Others"),
+            "What happens at the death of a star? 💀 #astronomy #blackhole" to emptyList(),
+            "How a transistor kills heat #engineering #semiconductor" to emptyList(),
+            "3 python tricks you need #programming #fyp #viral" to emptyList(),
+            "James Webb found a planet that shouldn't exist, scary" to listOf("Science"),
+            "day 12 of building a robot arm with an arduino" to emptyList(),
+            "my homelab tour" to emptyList(),
+            "Sora 2 vs Veo 3: OpenAI and DeepMind compared, which AI model wins" to emptyList(),
+        )) assertEquals(t, "IN", fit(t, *l.toTypedArray()))
+    }
+    @Test fun trimsMemesGloomAndTheRest() {
+        for ((t, l) in listOf(
+            "pov: you forgot your homework 😂 #comedy" to emptyList(),
+            "when the code finally works 😂😂 #programmerhumor #coding #memes" to emptyList(),
+            "bro really thought 💀😭" to emptyList(),
+            "he did NOT see that coming" to listOf("Comedy", "Performance"),
+            "she lost everything in one night #truecrime #sad" to emptyList(),
+            "caught cheating on camera, he was arrested" to emptyList(),
+            "so scary, she cried all night 💔" to emptyList(),
+            "cat chef makes noodles #ai #aicat #aivideo" to emptyList(),
+            "grwm for brunch" to listOf("Beauty Care", "Beauty & Style"),
+            "easy pasta #recipe" to listOf("Cooking", "Food & Drink", "Lifestyle"),
+            "new dance" to listOf("Singing & Dancing", "Talents"),
+        )) assertEquals(t, "OUT", fit(t, *l.toTypedArray()))
+    }
+    @Test fun saysSoWhenItCannotTell() {
+        for (t in listOf("wait for it #fyp #viral", "", "j'ai mangé, ai cũng vui", "part 3")) assertEquals(t, "UNSURE", fit(t))
+    }
+    @Test fun aSwitchChangesTheAnswer() {
+        val i = Topic.read(about("easy pasta #recipe", "Cooking")); val on = Topic.FIRST.toSet()
+        assertEquals("OUT", Topic.fit(i, on).name); assertEquals("IN", Topic.fit(i, on + "FOOD").name)
+        val code = Topic.read(about("learn python #programming")); assertEquals("IN", Topic.fit(code, on).name); assertEquals("OUT", Topic.fit(code, on - "SOFTWARE").name)
+        val back = Item.of(JSONObject("""{"key":"tt:7500000000000000001","site":"tt","link":"https://www.tiktok.com/@a/video/1","labels":["Science"],"hint":"#space","media":[{"video":true,"urls":["https://v16.tiktokcdn.com/a.mp4"]}]}"""), "", 0)!!
+        assertEquals(Topic.SCIENCE, Item.of(back.json(), "", 0)!!.about.top)
+    }
 }

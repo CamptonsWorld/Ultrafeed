@@ -12,12 +12,16 @@ class Item(
     val media: List<Media>, val ms: Long, val at: Long, val from: String, val got: Long,
     /** The person who posted it turned downloads off. */
     val locked: Boolean = false,
+    /** What the site says the post is about, closest first, and words found beside the caption. */
+    val labels: List<String> = emptyList(), val hint: String = "",
 ) {
     val video get() = media.any { it.video }
+    /** Read once: the words of a post don't change. */
+    val about by lazy(LazyThreadSafetyMode.NONE) { Topic.read(this) }
     val author get() = "$site:$who"
 
     fun json(): JSONObject = JSONObject().put("key", key).put("site", site).put("link", link).put("who", who).put("text", text)
-        .put("cover", cover).put("ms", ms).put("at", at).put("from", from).put("got", got).put("locked", locked)
+        .put("cover", cover).put("ms", ms).put("at", at).put("from", from).put("got", got).put("locked", locked).put("labels", JSONArray(labels)).put("hint", hint)
         .put("media", JSONArray(media.map { JSONObject().put("video", it.video).put("urls", JSONArray(it.urls)).put("w", it.w).put("h", it.h) }))
 
     /** False once a file's signed address has run out, or is about to. */
@@ -59,7 +63,8 @@ class Item(
             val link = o.optString("link")
             if (!link.startsWith(home)) return null
             return Item(key, site, link, o.optString("who").take(60), o.optString("text").take(2200), o.optString("cover").takeIf(::ours).orEmpty(),
-                media, o.optLong("ms"), o.optLong("at"), o.optString("from", from).ifEmpty { from }, o.optLong("got", got), o.optBoolean("locked"))
+                media, o.optLong("ms"), o.optLong("at"), o.optString("from", from).ifEmpty { from }, o.optLong("got", got), o.optBoolean("locked"),
+                o.optJSONArray("labels")?.let { a -> (0 until minOf(a.length(), 6)).map { a.optString(it).take(60) } } ?: emptyList(), o.optString("hint").take(600))
         }
     }
 }
