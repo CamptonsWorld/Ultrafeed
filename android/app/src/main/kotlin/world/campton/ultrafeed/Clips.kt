@@ -313,13 +313,13 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         val side = minOf(width - dp(20), height - dp(80), dp(560))
         drawer.removeAllViews(); drawer.addView(options, Ui.at(Ui.FILL, Ui.FILL))
         drawer.layoutParams = (drawer.layoutParams as LayoutParams).apply { width = side - dp(52); height = side }
-        drawer.alpha = 0f; drawer.visibility = VISIBLE; away.visibility = VISIBLE
+        drawer.alpha = 0f; drawer.visibility = VISIBLE; away.visibility = VISIBLE; who.visibility = INVISIBLE
         more.setImageDrawable(Ui.icon(context, "close", 24, Ui.FG)); more.contentDescription = "Close options"
         grow(side, maxOf(side, keys.height), 1f, 260) {}
     }
     fun narrow() {
         if (!wide) return
-        wide = false; away.visibility = GONE
+        wide = false; away.visibility = GONE; who.visibility = VISIBLE
         more.setImageDrawable(Ui.icon(context, "more", 26, Ui.FG)); more.contentDescription = "More"
         (context.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(windowToken, 0)
         grow(dp(52), keys.height, 0f, 190) { drawer.visibility = GONE; drawer.removeAllViews(); rail.layoutParams = rail.layoutParams.apply { height = Ui.WRAP } }
