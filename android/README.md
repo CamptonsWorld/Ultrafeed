@@ -31,7 +31,7 @@ The app checks the file against the hash in `latest.json`, and Android refuses a
 
 To ship a version: raise `versionCode` and `versionName` in `app/build.gradle.kts`, build and sign it, then push the APK and a new `latest.json` to the `android-updates` branch in one commit:
 
-    {"code":3,"name":"0.2.1","file":"Ultrafeed-0.2.1.apk","sha256":"<sha256 of the APK>"}
+    {"code":4,"name":"0.2.2","file":"Ultrafeed-0.2.2.apk","sha256":"<sha256 of the APK>"}
 
 ## Build it
 
