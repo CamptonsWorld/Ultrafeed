@@ -5,6 +5,7 @@ apk=android/app/build/outputs/apk
 adb install -r -t $apk/debug/app-debug.apk
 adb install -r -t $apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -c
+adb shell settings put global hide_error_dialogs 1
 adb root; adb wait-for-device
 mkdir -p shots
 # Each test starts as a fresh install would.

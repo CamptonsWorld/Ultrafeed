@@ -5,10 +5,13 @@ Instagram and TikTok in one feed you swipe, with no likes, views or comments. Fo
 ## What it does
 
 - **Feed:** posts from your own Instagram and TikTok, one at a time, full screen. The next one is ready before you swipe. Ads are left out, and a post you've seen doesn't come back.
+- **Slide sideways** on a video for volume. All the way left is silent.
+- **Flick the phone forward** (tip its top away from you, quickly) to save the post and line it up for Claude to explain and sort. Mix turns this off.
 - **Tap** to pause, **double-tap** to save, **hold** for 2x speed, **drag the bottom edge** to move through a video.
 - **Save** writes the MP4 to `Movies/Ultrafeed/<group>` (pictures go to `Pictures/Ultrafeed/<group>`), so each group is also an album in your gallery. Hold Save to pick the group.
 - **Any link:** in Instagram or TikTok press Share, then "Save MP4 in Ultrafeed". Or paste the link in Saved.
 - **Claude:** queue the picture on screen, add your own, write a note, pick a project, send.
+- **Three dots:** a square pane over the video with everything you can do with the post, and all of the Mix settings.
 - **Mix:** which feeds, their order (Learns from you, Even mix, Newest first), topics you want more or none of, length, pictures or only videos.
 
 ## What it can't do
@@ -31,7 +34,7 @@ The app checks the file against the hash in `latest.json`, and Android refuses a
 
 To ship a version: raise `versionCode` and `versionName` in `app/build.gradle.kts`, build and sign it, then push the APK and a new `latest.json` to the `android-updates` branch in one commit:
 
-    {"code":4,"name":"0.2.2","file":"Ultrafeed-0.2.2.apk","sha256":"<sha256 of the APK>"}
+    {"code":5,"name":"0.2.3","file":"Ultrafeed-0.2.3.apk","sha256":"<sha256 of the APK>"}
 
 ## Build it
 

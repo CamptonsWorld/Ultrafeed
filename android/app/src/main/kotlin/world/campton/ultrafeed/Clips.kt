@@ -124,7 +124,7 @@ class Piece(ctx: Context, private val broken: () -> Unit) : FrameLayout(ctx) {
 /** One post: a piece, or several side by side. */
 @SuppressLint("ClickableViewAccessibility", "ViewConstructor")
 class Clip(ctx: Context, private val on: Taps) : FrameLayout(ctx) {
-    interface Taps { fun onTwice(); fun onBroken(item: Item); fun onHeld(on: Boolean) }
+    interface Taps { fun onTwice(); fun onBroken(item: Item); fun onHeld(on: Boolean); fun onSlide(part: Float, start: Boolean); fun onSlid() }
     var item: Item? = null; private set
     private var local: List<String>? = null
     private val pieces = HashMap<Int, Piece>()
@@ -166,10 +166,34 @@ class Clip(ctx: Context, private val on: Taps) : FrameLayout(ctx) {
     }
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        if (slide(e)) return true
         taps.onTouchEvent(e)
         if (fast && (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL)) { fast = false; piece?.player?.setPlaybackSpeed(1f) }
         super.dispatchTouchEvent(e)
         return true
+    }
+
+    private var downX = 0f
+    private var downY = 0f
+    private var sliding = false
+    private val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop * 1.5f
+    /** A sideways slide on a video is its volume. Posts with several pieces keep it for moving between them. */
+    private fun slide(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; sliding = false }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = e.x - downX
+                if (!sliding && !fast && item?.media?.size == 1 && bar != null && kotlin.math.abs(dx) > slop && kotlin.math.abs(dx) > 2 * kotlin.math.abs(e.y - downY)) {
+                    sliding = true; downX = e.x
+                    parent.requestDisallowInterceptTouchEvent(true)
+                    val stop = MotionEvent.obtain(e).apply { action = MotionEvent.ACTION_CANCEL }
+                    taps.onTouchEvent(stop); super.dispatchTouchEvent(stop); stop.recycle()
+                    on.onSlide(0f, true)
+                } else if (sliding) on.onSlide(dx / (width * .8f), false)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (sliding) { sliding = false; on.onSlid(); return true }
+        }
+        return sliding
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -193,6 +217,7 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         fun onSave(item: Item, choose: Boolean)
         fun onClaude(item: Item, picture: Bitmap?)
         fun onMore(item: Item)
+        fun onLink(item: Item)
         fun onLeft(item: Item, watched: Double, ms: Long)
         fun onAt(index: Int)
         fun onBroken(item: Item)
@@ -208,7 +233,9 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     private var far = 0.0
     private var running = false
     private val who = Ui.text(ctx, "", 13f, Ui.FG, true).apply { setShadowLayer(6f, 0f, 1f, 0x99000000.toInt()); maxLines = 1 }
-    private val sound = Ui.iconKey(ctx, "sound", "Sound") { app.store.sound = !app.store.sound; app.store.keep(); hear() }
+    private val wave = Wave(ctx)
+    private val audio = ctx.getSystemService(android.media.AudioManager::class.java)
+    private val claude = Ui.iconKey(ctx, "claude", "Send to Claude") { now?.let { host.onClaude(it, clip?.piece?.frame()) } }
     private val save = Ui.iconKey(ctx, "save", "Save MP4", 28) { now?.let { host.onSave(it, false) } }.apply { setOnLongClickListener { now?.let { host.onSave(it, true) }; true } }
     private val hold = ImageView(ctx).apply { setImageDrawable(Ui.icon(ctx, "feed", 54, 0xCCFFFFFF.toInt())); visibility = GONE }
     private val line = View(ctx).apply { setBackgroundColor(Ui.FG); pivotX = 0f; scaleX = 0f }
@@ -225,6 +252,8 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
             override fun onTwice() { now?.let { host.onSave(it, false) } }
             override fun onBroken(item: Item) = host.onBroken(item)
             override fun onHeld(on: Boolean) { hold.visibility = if (on) VISIBLE else GONE }
+            override fun onSlide(part: Float, start: Boolean) = loud(part, start)
+            override fun onSlid() = wave.leave()
         }).apply { layoutParams = LayoutParams(Ui.FILL, Ui.FILL) })
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, i: Int) { val c = (h as Holder).clip; c.bind(list[i].item, list[i].files); if (running && i == index) c.play(true) }
         override fun onViewRecycled(h: RecyclerView.ViewHolder) = (h as Holder).clip.release()
@@ -236,9 +265,10 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         pager.adapter = adapter
         addView(pager, Ui.at(Ui.FILL, Ui.FILL))
         addView(hold, Ui.at(Ui.WRAP, Ui.WRAP, Gravity.CENTER))
-        val claude = Ui.iconKey(ctx, "claude", "Queue this picture for Claude") { now?.let { host.onClaude(it, clip?.piece?.frame()) } }
+        addView(wave, Ui.at(Ui.FILL, dp(150), Gravity.CENTER).apply { marginStart = dp(28); marginEnd = dp(28) })
+        val link = Ui.iconKey(ctx, "link", "Copy link") { now?.let(host::onLink) }
         val more = Ui.iconKey(ctx, "more", "More") { now?.let(host::onMore) }
-        rail = Ui.column(ctx, 6, save, claude, sound, more).apply {
+        rail = Ui.column(ctx, 6, link, save, claude, more).apply {
             for (i in 0 until childCount) getChildAt(i).let { it.layoutParams.width = dp(48); it.layoutParams.height = dp(48) }
             background = Ui.round(Ui.GLASS, dp(26).toFloat()); setPadding(dp(2), dp(4), dp(2), dp(4))
         }
@@ -288,8 +318,26 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     }
     fun saving() = save.setImageDrawable(Ui.icon(context, "wait", 28, Ui.DIM))
 
-    private fun hear() {
-        sound.setImageDrawable(Ui.icon(context, if (app.store.sound) "sound" else "mute", 26, Ui.FG))
+    private var from = 0f
+    /** The slide sets the phone's own media volume. All the way left is silent. */
+    private fun loud(part: Float, start: Boolean) {
+        val music = android.media.AudioManager.STREAM_MUSIC
+        val most = audio.getStreamMaxVolume(music)
+        if (start) from = if (app.store.sound) audio.getStreamVolume(music).toFloat() / most else 0f
+        val level = (from + part).coerceIn(0f, 1f)
+        val step = Math.round(level * most)
+        if (step != audio.getStreamVolume(music) || (step > 0) != app.store.sound) {
+            // Some phones refuse this while Do Not Disturb is on.
+            runCatching { audio.setStreamVolume(music, step, 0) }
+            app.store.sound = step > 0; app.store.keep(); hear()
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+        wave.show(level)
+    }
+    /** The Claude key jumps when a tilt has sent something its way. */
+    fun hop() { claude.animate().scaleX(1.5f).scaleY(1.5f).setDuration(120).withEndAction { claude.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(android.view.animation.OvershootInterpolator(3f)).start() }.start(); performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
+
+    fun hear() {
         val rv = pager.getChildAt(0) as RecyclerView
         for (i in 0 until rv.childCount) (rv.getChildAt(i) as? Clip)?.bar?.volume = if (app.store.sound) 1f else 0f
     }
