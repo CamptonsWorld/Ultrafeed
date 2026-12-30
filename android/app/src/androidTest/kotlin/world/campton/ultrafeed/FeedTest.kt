@@ -108,6 +108,16 @@ class FeedTest {
         ui { act.go("saved") }; SystemClock.sleep(2500); shot("6-saved")
         assertTrue("never the watermarked copy", fetched.none { "watermarked" in it })
         assertTrue("the page behind stays put", ui { act.sites.all { !it.shown } })
+
+        // The next day: the app opens with posts left from last time, and they have to be in plain sight.
+        ui { act.go("feed") }; until("posts to leave behind") { act.clips.list.size > act.clips.index + 1 }
+        ui { act.finish() }
+        until("posts are kept") { act.isDestroyed && app.store.queue.isNotEmpty() }
+        val next = ins.startActivitySync(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        assertTrue("it opens with them", ui { next.clips.list.isNotEmpty() })
+        assertFalse("nothing covers them", ui { next.covered })
+        until("and plays") { (next.clips.clip?.bar?.currentPosition ?: 0) > 300 || (next.clips.now?.video == false) }
+        shot("7-reopened")
     }
 
     /** Every screen with posts handed in directly, for looking at the design. */

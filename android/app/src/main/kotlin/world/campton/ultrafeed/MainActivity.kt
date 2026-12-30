@@ -234,7 +234,9 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (clips.list.size > from) clips.added(from)
     }
 
-    private var looked = ""
+    /** What the feed's cover says. It starts as nothing real, so the first look always draws or clears it. */
+    private var looked = "?"
+    val covered get() = empty.visibility == View.VISIBLE
     private fun look() {
         val signed = sites.any { it.signedIn }
         val state = when {
