@@ -88,13 +88,18 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fill(); look()
         if (!Site.supported()) say("Update Android System WebView in the Play Store, then reopen Ultrafeed.")
         if (state == null) receive(intent)
-        updater.news()?.let { main.postDelayed({ say(it) }, 1200) }
+        val news = updater.news()
+        if (news != null) main.postDelayed({ say(news) }, 1200)
+        else if (state == null && updater.on && !updater.allowed && sites.any { it.signedIn }) main.postDelayed({ say("Let Ultrafeed update itself", "Allow") { allowUpdates() } }, 1200)
     }
     override fun onStart() { super.onStart(); Updater.seen(this, true) }
     override fun onStop() { super.onStop(); Updater.seen(this, false) }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); receive(intent) }
-    override fun onResume() { super.onResume(); front = true; playing(); main.post(pump) }
+    override fun onResume() {
+        super.onResume(); front = true; playing(); main.post(pump)
+        if (asking && updater.allowed) { asking = false; say("Ultrafeed updates itself now"); if (tab == "mix") go("mix") }
+    }
     override fun onPause() {
         super.onPause(); front = false
         main.removeCallbacks(pump)
@@ -222,7 +227,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val signed = sites.any { it.signedIn }
         val state = when {
             clips.list.isNotEmpty() -> ""
-            !signed -> "in"
+            !signed -> if (updater.on && !updater.allowed) "in, updates" else "in"
             live().isEmpty() -> "off"
             budget <= 0 || live().all { it.dry } -> "end"
             else -> "wait"
@@ -235,7 +240,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fun head(s: String) = add(Ui.text(this, s, 21f, Ui.FG, true).apply { gravity = Gravity.CENTER })
         fun sub(s: String) = add(Ui.text(this, s, 14.5f, Ui.DIM).apply { gravity = Gravity.CENTER }, 8)
         when (state) {
-            "in" -> { head("Sign in to fill your feed"); sub("You sign in on Instagram's and TikTok's own pages. Ultrafeed never sees your password."); for (s in sites) add(Ui.key(this, "Sign in to ${s.name}", s.id == "ig", s.id) { openSite(s) }, if (s.id == "ig") 20 else 10) }
+            "in", "in, updates" -> { head("Sign in to fill your feed"); sub("You sign in on Instagram's and TikTok's own pages. Ultrafeed never sees your password."); for (s in sites) add(Ui.key(this, "Sign in to ${s.name}", s.id == "ig", s.id) { openSite(s) }, if (s.id == "ig") 20 else 10)
+                if (state != "in") { sub("Android also needs your yes, once, before Ultrafeed can update itself."); add(Ui.key(this, "Allow updates") { allowUpdates() }, 10) } }
             "off" -> { head("Every feed is off"); add(Ui.key(this, "Open Mix", true) { go("mix") }, 18) }
             "end" -> { head("Nothing new right now"); add(Ui.key(this, "Look again", true, "again") { refresh() }, 18) }
             "wait" -> { add(ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Ui.FG) }); sub("Getting your feeds") }
@@ -498,7 +504,9 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (store.taste.isNotEmpty()) add(Ui.row(this, 8, Ui.chip(this, "Start over", false) { val old = HashMap(store.taste); store.taste.clear(); again(); say("Forgotten", "Undo") { store.taste.putAll(old); if (tab == "mix") again() } }))
         head("Version ${BuildConfig.VERSION_NAME}")
         add(Ui.strip(this, listOf(Ui.chip(this, "Updates itself", updater.on) { updater.on = !updater.on; again() }, Ui.chip(this, "Check now", false) { lookForUpdate() })))
-        add(Ui.text(this, if (updater.on) "New versions arrive over Wi-Fi and install while you're not using the app." else "New versions wait until you press Check now.", 13.5f, Ui.DIM))
+        val ask = updater.on && !updater.allowed
+        if (ask) add(Ui.key(this, "Allow updates", true) { allowUpdates() })
+        add(Ui.text(this, if (ask) "Android needs your yes once: turn on the switch for Ultrafeed. Then new versions install by themselves." else if (updater.on) "New versions arrive over Wi-Fi and install while you're not using the app." else "New versions wait until you press Check now.", 13.5f, Ui.DIM))
         screen.addView(ScrollView(this).apply { addView(col) })
     }
 
@@ -509,6 +517,13 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val q = updater.question ?: return
         Updater.question = null
         say("An update is ready", "Install") { runCatching { startActivity(q) } }
+    }
+    private var asking = false
+    /** Opens Android's own switch for this app. Android may close the app when it's turned on. */
+    private fun allowUpdates() {
+        asking = true
+        runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+            .onFailure { say("Open Android's settings and allow Ultrafeed to install unknown apps") }
     }
     private fun lookForUpdate() {
         say("Checking")

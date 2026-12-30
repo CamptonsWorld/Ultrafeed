@@ -36,7 +36,8 @@ class Update(val code: Int, val name: String, val url: String, val sha256: Strin
 /**
  * Keeps the app current. It fetches a new version over Wi-Fi and installs it once the app has been out of sight
  * for a while, because Android closes an app to replace it. Android itself refuses a file that isn't signed with
- * the same key as the app on the phone. On Android 12 and newer nothing is asked; before that, Android asks each time.
+ * the same key as the app on the phone. The person allows Ultrafeed to install apps once, in Android's settings. After that
+ * Android 12 and newer ask nothing; before that, Android asks each time.
  */
 class Updater(private val ctx: Context) {
     enum class State { CURRENT, READY, INSTALLING, OFFLINE, BUSY }
@@ -46,6 +47,9 @@ class Updater(private val ctx: Context) {
     var on: Boolean
         get() = memory.getBoolean("on", true)
         set(v) { memory.edit().putBoolean("on", v).apply(); schedule(ctx) }
+
+    /** Without this switch in Android's settings, every update is a question. */
+    val allowed get() = ctx.packageManager.canRequestPackageInstalls()
 
     /** Android's own "install this update?" screen, when it wants an answer. */
     val question: Intent? get() = Updater.question
@@ -148,7 +152,7 @@ class UpdateJob : JobService() {
     override fun onStartJob(p: JobParameters): Boolean {
         val u = Updater(this)
         if (!u.on) return false
-        Thread { u.run(false) { Updater.away() }; jobFinished(p, false) }.start()
+        Thread { u.run(false) { Updater.away() && u.allowed }; jobFinished(p, false) }.start()
         return true
     }
     override fun onStopJob(p: JobParameters) = true
