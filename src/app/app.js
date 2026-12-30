@@ -896,42 +896,63 @@
     return [["all", "All"], ...has].map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(S.newsTopic === id), onclick: () => { S.newsTopic = id; ui.body.scrollTop = 0; draw(); } }, name));
   }
   const away = (url, text, className = "") => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", className }, text);
-  function story(s) {
-    const part = (name, ...kids) => el("div", { className: "part" }, el("h3", {}, name), ...kids);
+  const newMark = (s) => (S.newsFresh.has(s.title) ? el("b", {}, "New") : null);
+  function story(s, n) {
+    const part = (name, text) => el("div", {}, el("h3", {}, name), el("p", {}, text));
+    // A poll that opens with its number gets that number drawn big, and the sentence goes on from it.
+    const big = s.poll && /^(\d{1,3}%)\s+(.+)$/s.exec(s.poll.text);
     return el("article", { className: "story" },
-      el("span", { className: "dim" }, UFNews.TOPICS.find(([id]) => id === s.topic)[1], S.newsFresh.has(s.title) ? el("b", {}, "New") : null),
-      el("h2", {}, s.title), el("p", {}, s.what),
-      part("Why it matters", el("p", {}, s.why)),
-      el("div", { className: "sides" }, s.views.map((v) => el("section", {}, el("h3", {}, v.side), el("p", {}, v.say), away(v.url, v.who)))),
-      s.poll ? part("What people think", el("p", {}, s.poll.text + " ", away(s.poll.url, "See the poll"))) : null,
-      s.next ? part("What's next", el("p", {}, s.next)) : null,
+      el("div", { className: "kind" }, UFNews.TOPICS.find(([id]) => id === s.topic)[1], newMark(s)),
+      el("h2", {}, s.title),
+      el("div", { className: "tell" }, el("p", { className: "what" }, s.what), el("div", { className: "aside" }, part("Why it matters", s.why), s.next ? part("What's next", s.next) : null)),
+      // The light half changes places from story to story, so neither side always gets it.
+      el("div", { className: "sides" }, s.views.map((v, i) => el("section", { className: (i + n) % 2 ? "lit" : "" }, el("h3", {}, v.side), el("p", {}, v.say), away(v.url, v.who)))),
+      s.poll ? el("div", { className: "poll" }, big ? el("strong", {}, big[1]) : null, el("p", {}, (big ? big[2] : s.poll.text) + " ", away(s.poll.url, "See the poll"))) : null,
       s.note ? el("p", { className: "dim" }, s.note) : null,
       el("footer", {}, el("span", { className: "dim" }, "Sources"), s.sources.map((x) => away(x.url, x.name)), el("span", { className: "grow" }),
-        s.hunt ? el("button", { type: "button", className: "key small", disabled: paused(), title: `Search ${T.name} for ${s.hunt}`, onclick: () => hunt(s.hunt) }, icon("play"), "Find videos") : null));
+        s.hunt ? el("button", { type: "button", className: "key", disabled: paused(), title: `Search ${T.name} for ${s.hunt}`, onclick: () => hunt(s.hunt) }, icon("play"), "Find videos") : null));
+  }
+  let reading;
+  /** The list of headlines beside the stories, with the one being read marked. */
+  function headlines(list, nodes) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const keys = list.map((s, i) => el("button", { type: "button", onclick: () => nodes[i].scrollIntoView({ behavior: calm ? "auto" : "smooth" }) }, s.title, newMark(s)));
+    const near = new Set();
+    reading = new IntersectionObserver((seen) => {
+      for (const e of seen) if (e.isIntersecting) near.add(e.target); else near.delete(e.target);
+      const at = nodes.findIndex((x) => near.has(x));
+      if (at >= 0) keys.forEach((k, i) => (i === at ? k.setAttribute("aria-current", "true") : k.removeAttribute("aria-current")));
+    }, { root: ui.body, rootMargin: "-10% 0px -65% 0px" });
+    for (const x of nodes) reading.observe(x);
+    return el("nav", { className: "brief", "aria-label": "Stories" }, keys);
   }
   function paintNews() {
     const b = S.news?.brief;
     if (!b) return arrange(ui.body, [S.newsFailed ? empty("The briefing didn't load", "Check your connection, then try again.", el("button", { type: "button", className: "key", onclick: () => getNews(true) }, "Try again")) : empty("Getting the briefing", "One moment.")]);
     if (S.newsRead?.made !== b.made) {
-      // Marks what wasn't in the briefing they read last. The first one has nothing to compare with.
+      // Marks what wasn't in the briefing they read last. When that's all of it, or there was none, marks say nothing.
       const had = S.newsRead?.titles;
       S.newsFresh = new Set(had ? b.stories.map((s) => s.title).filter((t) => !had.includes(t)) : []);
+      if (S.newsFresh.size === b.stories.length) S.newsFresh.clear();
       S.newsRead = { made: b.made, titles: b.stories.map((s) => s.title) };
       store.set({ newsRead: S.newsRead });
     }
-    const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    const sig = [b.date, b.made, S.newsTopic, paused(), today, ago(b.made)].join();
+    const list = b.stories.filter((s) => S.newsTopic === "all" || s.topic === S.newsTopic);
+    const sig = [b.date, b.made, S.newsTopic, paused()].join();
     if (ui.newsSig !== sig || !ui.news) {
       ui.newsSig = sig;
-      const list = b.stories.filter((s) => S.newsTopic === "all" || s.topic === S.newsTopic);
-      const day = new Date(b.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      reading?.disconnect();
+      const day = new Date(b.date + "T12:00:00"), say = (o) => day.toLocaleDateString(undefined, o);
       const nodes = list.map(story);
+      ui.newsWhen = el("p", { className: "dim" });
       ui.news = el("div", { className: "news" },
-        el("header", {}, el("h1", {}, day), el("p", { className: "dim" }, `${plural(list.length, "story", "stories")} · updated ${ago(b.made)}${b.date < today ? " · today's isn't out yet" : ""}`)),
-        S.newsTopic === "all" && nodes.length > 2 ? el("nav", { className: "brief", "aria-label": "Stories" }, list.map((s, i) => el("button", { type: "button", className: "link", onclick: () => nodes[i].scrollIntoView() }, s.title, S.newsFresh.has(s.title) ? el("b", {}, "New") : null))) : null,
-        nodes,
-        el("p", { className: "dim last" }, "That's everything. Written by AI from the linked reports, so open a source before you rely on a detail."));
+        el("header", {}, el("h1", {}, say({ weekday: "long" }), " ", el("span", {}, say({ month: "long", day: "numeric" }))), ui.newsWhen),
+        headlines(list, nodes),
+        el("div", { className: "stories" }, nodes, el("p", { className: "dim last" }, "That's everything. Written by AI from the linked reports, so open a source before you rely on a detail.")));
     }
+    // The clock moves without redrawing the page under someone who's reading.
+    const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    ui.newsWhen.textContent = `${plural(list.length, "story", "stories")}, updated ${ago(b.made)}${b.date < today ? ". Today's isn't out yet." : ""}`;
     arrange(ui.body, [ui.news]);
   }
 

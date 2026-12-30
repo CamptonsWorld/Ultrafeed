@@ -15,7 +15,7 @@ await step("says so when the briefing can't load, and tries again", async () => 
 await step("shows both sides, why it matters and the sources, and drops a one-sided story", async () => {
   assert.equal(await page.locator(".story").count(), 2);
   const text = await page.locator(".news").innerText();
-  for (const t of ["It's fair", "It's too little", "Why it matters", "52% like the plan", "River Post", "today's isn't out yet"]) assert.ok(text.includes(t), t);
+  for (const t of ["It's fair", "It's too little", "Why it matters", "like the plan.", "River Post", "Today's isn't out yet"]) assert.ok(text.includes(t), t);
   assert.ok(!text.includes("ONE SIDED"));
   assert.equal(await page.locator(".story a").first().getAttribute("rel"), "noopener noreferrer");
 });
@@ -42,7 +42,7 @@ await step("a dot marks an update, and only the story that changed says New", as
   await page.keyboard.press("6");
   await until(async () => (await page.locator(".story b").count()) === 1, "one story marked New");
   assert.match(await page.locator(".story", { has: page.locator("b") }).innerText(), /A second library joins/);
-  assert.equal(await page.locator(".brief b").count(), 0);
+  assert.equal(await page.locator(".brief b").count(), 1);
 });
 await step("Find videos opens one search", async () => {
   await page.keyboard.press("6");
@@ -59,8 +59,14 @@ if (process.env.NEWS_FILE) await step("draws the real briefing", async () => {
   await page.goto("https://x.com/home"); await page.locator(".clip").first().waitFor();
   await page.keyboard.press("6"); await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await until(async () => (await page.locator(".story").count()) > 4, "the real stories");
-  await page.waitForTimeout(400); await shot("news");
-  await page.evaluate(() => { document.querySelector("ultra-feed").shadowRoot.querySelector(".body").scrollTop = 620; }); await shot("news-2");
-  await page.setViewportSize({ width: 430, height: 900 }); await page.waitForTimeout(300); await shot("news-narrow");
+  const scroll = (y) => page.evaluate((y) => { document.querySelector("ultra-feed").shadowRoot.querySelector(".body").scrollTop = y; }, y);
+  const wide = () => page.evaluate(() => { const b = document.querySelector("ultra-feed").shadowRoot.querySelector(".body"); return b.scrollWidth - b.clientWidth; });
+  for (const [name, width, height] of [["news", 1920, 1000], ["news-laptop", 1320, 800], ["news-tablet", 900, 900], ["news-narrow", 430, 900]]) {
+    await page.setViewportSize({ width, height }); await scroll(0); await page.waitForTimeout(350); await shot(name);
+    assert.equal(await wide(), 0, name + " scrolls sideways");
+  }
+  await page.setViewportSize({ width: 1920, height: 1000 }); await scroll(560); await page.waitForTimeout(250); await shot("news-poll");
+  await page.locator(".brief button").nth(2).click(); await page.waitForTimeout(900); await shot("news-2");
+  assert.equal(await page.locator(".brief button").nth(2).getAttribute("aria-current"), "true");
 });
 await finish();
