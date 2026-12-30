@@ -31,7 +31,7 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Deck:** your feed and your topics side by side, each with its own refresh.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything you kept, searchable.
-- **News:** a short daily briefing: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means there's one you haven't read.
+- **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.
 - **View:** the player's look, video length, tile size, and what you've hidden.
 - **Plain X**, **Plain Pinterest:** the normal site. `Alt+U` or the toolbar button switches either way.
 

@@ -115,6 +115,7 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .news h1{margin:0;font-size:24px;line-height:1.25;font-weight:600}
 .brief{display:grid;gap:2px;padding:0 0 20px}
 .brief .link{font-size:14px;padding:5px 0}
+.story b,.brief b{margin-left:9px;padding:1px 7px;border-radius:6px;background:var(--key2);color:var(--fg);font-size:11px;font-weight:600}
 .news p{margin:0;text-wrap:pretty}
 .news a{color:var(--fg2);text-underline-offset:3px;text-decoration-color:var(--line2)}
 .news a:hover{color:var(--fg);text-decoration-color:currentColor}

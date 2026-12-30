@@ -34,11 +34,15 @@ await step("opens from what's kept, and Refresh checks again without reloading X
   await until(() => asks() === before + 1, "one more check");
   assert.equal(state.hits.filter((h) => h === "x.com/home").length, loads);
 });
-await step("a dot marks a briefing that hasn't been read", async () => {
+await step("a dot marks an update, and only the story that changed says New", async () => {
   assert.equal(await news().evaluate((n) => n.classList.contains("new")), false);
   await page.keyboard.press("1"); await page.locator(".clip").first().waitFor();
-  await worker.evaluate(async () => { const { news } = await chrome.storage.local.get("news"); news.brief.date = "2026-12-29"; await chrome.storage.local.set({ news }); });
+  await worker.evaluate(async () => { const { news } = await chrome.storage.local.get("news"); news.brief.made += 6e4; news.brief.stories[1].title = "A second library joins"; await chrome.storage.local.set({ news }); });
   await until(() => news().evaluate((n) => n.classList.contains("new")), "the dot");
+  await page.keyboard.press("6");
+  await until(async () => (await page.locator(".story b").count()) === 1, "one story marked New");
+  assert.match(await page.locator(".story", { has: page.locator("b") }).innerText(), /A second library joins/);
+  assert.equal(await page.locator(".brief b").count(), 0);
 });
 await step("Find videos opens one search", async () => {
   await page.keyboard.press("6");

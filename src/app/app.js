@@ -23,7 +23,7 @@
     seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m", auto: "feed",
     player: { muted: true, volume: 0.8, speed: 1, look: "line", autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answers: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
-    news: null, newsRead: "", newsTopic: "all", newsBusy: false, newsFailed: false,
+    news: null, newsRead: null, newsFresh: new Set(), newsTopic: "all", newsBusy: false, newsFailed: false,
   };
   const path = () => location.pathname + location.search;
   const paused = () => S.pauseUntil > Date.now();
@@ -457,7 +457,7 @@
     }
     if (best) play(best, false);
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (tile && !tile.byHand) stopTile(); } else soon(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (tile && !tile.byHand) stopTile(); } else { soon(); if (covering && ready) getNews(); } });
   function watchDwell() {
     if (!covering || document.hidden || S.mode === "watch" || S.mode === "saved") return;
     for (const n of inView) {
@@ -829,7 +829,7 @@
 
   // ---- News -----------------------------------------------------------------------------------
 
-  const newsIsNew = () => !!S.news && S.mode !== "news" && S.news.brief.date !== S.newsRead;
+  const newsIsNew = () => !!S.news && S.mode !== "news" && S.news.brief.made !== S.newsRead?.made;
   async function getNews(force) {
     if (S.newsBusy) return;
     S.newsBusy = true; draw();
@@ -849,7 +849,7 @@
   function story(s) {
     const part = (name, ...kids) => el("div", { className: "part" }, el("h3", {}, name), ...kids);
     return el("article", { className: "story" },
-      el("span", { className: "dim" }, UFNews.TOPICS.find(([id]) => id === s.topic)[1]),
+      el("span", { className: "dim" }, UFNews.TOPICS.find(([id]) => id === s.topic)[1], S.newsFresh.has(s.title) ? el("b", {}, "New") : null),
       el("h2", {}, s.title), el("p", {}, s.what),
       part("Why it matters", el("p", {}, s.why)),
       el("div", { className: "sides" }, s.views.map((v) => el("section", {}, el("h3", {}, v.side), el("p", {}, v.say), away(v.url, v.who)))),
@@ -862,7 +862,13 @@
   function paintNews() {
     const b = S.news?.brief;
     if (!b) return arrange(ui.body, [S.newsFailed ? empty("The briefing didn't load", "Check your connection, then try again.", el("button", { type: "button", className: "key", onclick: () => getNews(true) }, "Try again")) : empty("Getting the briefing", "One moment.")]);
-    if (S.newsRead !== b.date) { S.newsRead = b.date; store.set({ newsRead: b.date }); }
+    if (S.newsRead?.made !== b.made) {
+      // Marks what wasn't in the briefing they read last. The first one has nothing to compare with.
+      const had = S.newsRead?.titles;
+      S.newsFresh = new Set(had ? b.stories.map((s) => s.title).filter((t) => !had.includes(t)) : []);
+      S.newsRead = { made: b.made, titles: b.stories.map((s) => s.title) };
+      store.set({ newsRead: S.newsRead });
+    }
     const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const sig = [b.date, b.made, S.newsTopic, paused(), today, ago(b.made)].join();
     if (ui.newsSig !== sig || !ui.news) {
@@ -871,8 +877,8 @@
       const day = new Date(b.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
       const nodes = list.map(story);
       ui.news = el("div", { className: "news" },
-        el("header", {}, el("h1", {}, day), el("p", { className: "dim" }, `${plural(list.length, "story", "stories")} · written ${ago(b.made)}${b.date < today ? " · today's isn't out yet" : ""}`)),
-        S.newsTopic === "all" && nodes.length > 2 ? el("nav", { className: "brief", "aria-label": "Stories" }, list.map((s, i) => el("button", { type: "button", className: "link", onclick: () => nodes[i].scrollIntoView() }, s.title))) : null,
+        el("header", {}, el("h1", {}, day), el("p", { className: "dim" }, `${plural(list.length, "story", "stories")} · updated ${ago(b.made)}${b.date < today ? " · today's isn't out yet" : ""}`)),
+        S.newsTopic === "all" && nodes.length > 2 ? el("nav", { className: "brief", "aria-label": "Stories" }, list.map((s, i) => el("button", { type: "button", className: "link", onclick: () => nodes[i].scrollIntoView() }, s.title, S.newsFresh.has(s.title) ? el("b", {}, "New") : null))) : null,
         nodes,
         el("p", { className: "dim last" }, "That's everything. Written by AI from the linked reports, so open a source before you rely on a detail."));
     }
@@ -949,7 +955,7 @@
   chrome.storage.onChanged.addListener((c, area) => {
     if (area !== "local") return;
     if (c.news) S.news = c.news.newValue || null;
-    if (c.newsRead) S.newsRead = c.newsRead.newValue || "";
+    if (c.newsRead) S.newsRead = c.newsRead.newValue || null;
     if (c.saved) S.saved = c.saved.newValue || {};
     if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};
     if (c.hidden) S.hidden = c.hidden.newValue || { videos: {}, people: {} };
