@@ -48,6 +48,18 @@ class LogicTest {
         assertNull(Saver.kind(b("<!doctype html>".take(12))))
         assertEquals("a b", Saver.folder("a/b.."))
     }
+    @Test fun takesXPostsAndTheirLastingAddresses() {
+        val i = Item.of(JSONObject("""{"key":"x:1995000000000000001","site":"x","link":"https://x.com/roadcam/status/1995000000000000001","locked":true,"media":[{"video":true,"urls":["https://video.twimg.com/ext_tw_video/1/pu/vid/720x1280/a.mp4"]}]}"""), "X_HOME", 0)!!
+        assertTrue(i.locked); assertTrue(i.fresh(86_400_000L)); assertTrue(Item.of(i.json(), "", 0)!!.locked)
+        assertNull(Item.of(JSONObject("""{"key":"x:1995000000000000001","site":"x","link":"https://x.com.evil.io/a","media":[{"video":true,"urls":["https://video.twimg.com/a.mp4"]}]}"""), "", 0))
+    }
+    @Test fun aBriefingStoryNeedsBothSidesAndTwoSources() {
+        fun story(title: String, views: Int = 2, second: String = "https://b.com/1", link: String = "https://a.com/1") = """{"topic":"world","title":"$title","what":"w","why":"y","views":[${(1..views).joinToString(",") { """{"side":"s$it","who":"w","say":"s","url":"$link"}""" }}],"sources":[{"name":"A","url":"https://www.a.com/1"},{"name":"B","url":"$second"}]}"""
+        fun brief(vararg s: String) = Brief.of("""{"date":"2026-12-30","made":"2026-12-30T19:23:17Z","stories":[${s.joinToString(",")}]}""")
+        assertEquals(listOf("Good"), brief(story("Good"), story("One side", views = 1), story("One source", second = "https://a.com/2"), story("Bad link", link = "http://a.com"), story("x".repeat(111)))!!.stories.map { it.title })
+        assertEquals(1798658597000L, brief(story("Good"))!!.made)
+        assertNull(brief(story("One side", views = 1))); assertNull(Brief.of("<html>")); assertNull(Brief.of("{}"))
+    }
     /** Plays a turn of [degrees] over [ms] through the detector, as a smooth push that starts and ends still. */
     private fun turn(degrees: Double, ms: Int, axis: Int = 0): Boolean {
         val f = Flick(); var hit = false; val n = ms / 10

@@ -3,7 +3,7 @@ package world.campton.ultrafeed
 /** Which order the feed comes in. The person picks; nothing here leaves the phone. */
 enum class Order(val label: String, val about: String) {
     TASTE("Learns from you", "What you watch to the end, save and send comes first. Skips count against."),
-    EVEN("Even mix", "Instagram and TikTok take turns, in the order they sent them."),
+    EVEN("Even mix", "The sites take turns, in the order they sent them."),
     NEW("Newest first", "By when it was posted."),
 }
 

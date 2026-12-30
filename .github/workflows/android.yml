@@ -1,7 +1,7 @@
 name: Android
 on:
   push:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "src/lib/parse.js", ".github/workflows/android.yml"]
 permissions:
   contents: read
 concurrency:

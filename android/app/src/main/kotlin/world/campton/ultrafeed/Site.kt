@@ -25,6 +25,7 @@ enum class Page(val site: String, val label: String, val url: String, val first:
     IG_REELS("ig", "Reels", "https://www.instagram.com/reels/", true),
     TT_FORYOU("tt", "For You", "https://www.tiktok.com/foryou", true),
     TT_FOLLOWING("tt", "Following", "https://www.tiktok.com/following", false),
+    X_HOME("x", "Home", "https://x.com/home", true),
 }
 
 /**
@@ -39,8 +40,13 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
         fun onSignedIn(site: Site)
     }
 
-    private val origin = if (id == "ig") "https://www.instagram.com" else "https://www.tiktok.com"
-    private val login = if (id == "ig") "$origin/accounts/login/" else "$origin/login"
+    private val origin = HOMES.getValue(id).trimEnd('/')
+    private val login = origin + when (id) { "ig" -> "/accounts/login/"; "tt" -> "/login"; else -> "/i/flow/login" }
+    /** The cookie each site sets once you're in. */
+    private val pass = if (id == "x") "auth_token=" else "sessionid="
+    // X is the strictest about pages that scroll themselves, so it gets fewer and slower steps.
+    private val most = if (id == "x") 3 else 6
+    private val pace = if (id == "x") 7000L else 2500L
     var web: WebView? = null; private set
     private var page: Page? = null
     private var steps = 0
@@ -58,7 +64,7 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
     /** True when every chosen page has been tried and brought nothing new. */
     var dry = false; private set
 
-    val signedIn: Boolean get() = CookieManager.getInstance().getCookie(origin).orEmpty().split(";").any { it.trim().startsWith("sessionid=") && it.trim().length > 12 }
+    val signedIn: Boolean get() = CookieManager.getInstance().getCookie(origin).orEmpty().split(";").any { it.trim().startsWith(pass) && it.trim().length > pass.length + 2 }
 
     private fun make(): WebView {
         web?.let { return it }
@@ -126,13 +132,13 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
         val at = pages.indexOf(page)
         // A slow connection isn't an empty feed.
         if (at >= 0 && !loaded && now < loadBy) return false
-        if (at >= 0 && steps < 6 && sinceSwitch < 25) {
-            steps++; nextAt = now + 2500
+        if (at >= 0 && steps < most && sinceSwitch < 25) {
+            steps++; nextAt = now + pace
             w.evaluateJavascript("window.__ufStep&&__ufStep()", null)
             return true
         }
         // This page has given its share, or nothing more: on to the next one.
-        if (at >= 0 && steps >= 6 && ++tried >= pages.size) { dry = true; return false }
+        if (at >= 0 && steps >= most && ++tried >= pages.size) { dry = true; return false }
         page = pages[(at + 1) % pages.size]
         steps = 0; sinceSwitch = 0; loaded = false; loadBy = now + 30_000; nextAt = now + 1000
         w.loadUrl(page!!.url)
@@ -169,13 +175,16 @@ class Site(private val ctx: Context, val id: String, val name: String, private v
         var agent: String? = null
         /** Set by the emulator test to answer with a stand-in site. */
         var standIn: ((WebResourceRequest) -> WebResourceResponse?)? = null
+        val HOMES = mapOf("ig" to "https://www.instagram.com/", "tt" to "https://www.tiktok.com/", "x" to "https://x.com/")
+        val NAMES = mapOf("ig" to "Instagram", "tt" to "TikTok", "x" to "X")
         fun supported() = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
 
         /** Which site a link belongs to and the post it names. Short links name none until they've loaded. */
         fun linkIn(text: String): Triple<String, String, String>? {
-            val url = Regex("https://[^\\s]+").findAll(text).map { it.value }.firstOrNull { u -> runCatching { Uri.parse(u).host }.getOrNull().orEmpty().let { it == "instagram.com" || it.endsWith(".instagram.com") || it == "tiktok.com" || it.endsWith(".tiktok.com") } } ?: return null
-            val site = if (Uri.parse(url).host!!.endsWith("tiktok.com")) "tt" else "ig"
-            val key = Regex(if (site == "tt") "/(?:video|photo)/(\\d{10,})" else "/(?:p|reel|reels|tv)/([\\w-]{5,})").find(url)?.let { "$site:" + it.groupValues[1] } ?: ""
+            val url = Regex("https://[^\\s]+").findAll(text).map { it.value }.firstOrNull { u -> runCatching { Uri.parse(u).host }.getOrNull().orEmpty().let { it == "x.com" || it == "www.x.com" || it == "mobile.x.com" || it == "twitter.com" || it == "www.twitter.com" || it == "instagram.com" || it.endsWith(".instagram.com") || it == "tiktok.com" || it.endsWith(".tiktok.com") } } ?: return null
+            val host = Uri.parse(url).host!!
+            val site = if (host.endsWith("tiktok.com")) "tt" else if (host.endsWith("instagram.com")) "ig" else "x"
+            val key = Regex(if (site == "tt") "/(?:video|photo)/(\\d{10,})" else if (site == "x") "/status/(\\d{5,})" else "/(?:p|reel|reels|tv)/([\\w-]{5,})").find(url)?.let { "$site:" + it.groupValues[1] } ?: ""
             return Triple(site, url, key)
         }
     }

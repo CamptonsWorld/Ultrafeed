@@ -19,6 +19,7 @@ import java.util.concurrent.Executors
 @androidx.annotation.OptIn(UnstableApi::class)
 class App : Application() {
     val store by lazy { Store(this) }
+    val news by lazy { News(this) }
     val io = Executors.newFixedThreadPool(3)!!
 
     override fun onCreate() { super.onCreate(); Updater.schedule(this) }
@@ -45,7 +46,7 @@ class App : Application() {
         val h = HashMap<String, String>()
         if (Item.ours(url)) {
             val tt = spec.uri.host.orEmpty().contains("tiktok")
-            h["Referer"] = if (tt) "https://www.tiktok.com/" else "https://www.instagram.com/"
+            h["Referer"] = if (tt) "https://www.tiktok.com/" else if (spec.uri.host.orEmpty().endsWith("twimg.com")) "https://x.com/" else "https://www.instagram.com/"
             // TikTok's media servers want the visitor cookies its page set for them. CookieManager only gives a host its own.
             if (tt) CookieManager.getInstance().getCookie(url)?.let { h["Cookie"] = it }
             Site.agent?.let { h["User-Agent"] = it }

@@ -1,4 +1,4 @@
-// Turns what Instagram and TikTok send their own web pages into plain records. No page access here,
+// Turns what Instagram, TikTok and X send their own web pages into plain records. No page access here,
 // so `npm test` can run it. Field names follow yt-dlp's extractors (checked Dec 2026).
 (function (root) {
   "use strict";
@@ -50,6 +50,22 @@
     };
   }
 
+  /* X. The browser extension's own parser (src/lib/parse.js) reads its data; this puts it in the app's shape. */
+  const X = root.__ufParse;
+  function xItems(records) {
+    const posts = new Map();
+    for (const r of records) {
+      // Best first, but not 4K: it's slow to start and no sharper on a phone.
+      const mp4 = [...r.mp4].sort((a, b) => (Math.min(a.w, a.h) > 1080) - (Math.min(b.w, b.h) > 1080) || b.w * b.h - a.w * a.h || b.bitrate - a.bitrate);
+      if (!mp4.length) continue;
+      const piece = { video: true, urls: uniq(mp4.map((v) => web(v.url))), w: r.w, h: r.h };
+      const had = posts.get(r.id);
+      if (had) { had.media.push(piece); had.locked ||= r.locked; continue; }
+      posts.set(r.id, { key: "x:" + r.id, site: "x", link: `https://x.com/${r.handle || "i"}/status/${r.id}`, who: r.handle, text: r.text, cover: r.poster, media: [piece], ms: r.ms, at: r.at, locked: r.locked });
+    }
+    return [...posts.values()];
+  }
+
   function itemsIn(json) {
     const out = new Map();
     (function walk(o, ad, depth) {
@@ -70,8 +86,10 @@
   }
   /** The id of the single post a page is about, or "". */
   function postAt(path) {
+    const x = /\/status\/(\d{5,})/.exec(path);
+    if (x) return "x:" + x[1];
     const tt = /\/(?:video|photo)\/(\d{10,})/.exec(path), ig = /\/(?:p|reel|reels|tv)\/([\w-]{5,})/.exec(path);
     return tt ? "tt:" + tt[1] : ig ? "ig:" + ig[1] : "";
   }
-  root.__uf = { itemsIn, jsonIn, postAt };
+  root.__uf = { itemsIn, jsonIn, postAt, xIn: (json) => xItems(X.videosIn(json)), xInStore: (store, had) => xItems(X.videosInRelay(store, had)) };
 })(globalThis);

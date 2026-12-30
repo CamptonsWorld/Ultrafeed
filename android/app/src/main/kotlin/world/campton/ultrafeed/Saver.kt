@@ -39,7 +39,7 @@ class Saver(private val app: App) {
             val type = kind(head) ?: throw IOException("not a picture or a video")
             if (m.video != (type == "video/mp4")) throw IOException("wrong kind of file")
             val safe = item.who.replace(Regex("[^\\w.-]"), "_").ifEmpty { item.site }
-            val name = safe + "_" + item.key.substring(3) + (if (item.media.size > 1) "_${i + 1}" else "") + "." + type.substringAfter("/").replace("jpeg", "jpg")
+            val name = safe + "_" + item.key.substringAfter(":") + (if (item.media.size > 1) "_${i + 1}" else "") + "." + type.substringAfter("/").replace("jpeg", "jpg")
             val dir = (if (m.video) "Movies" else "Pictures") + "/Ultrafeed/" + folder(group)
             val table = if (m.video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
             val v = ContentValues().apply {
