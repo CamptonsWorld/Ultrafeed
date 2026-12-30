@@ -488,7 +488,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         tray.add(picture, item.link); feed.ranker.learn(item, 1.5); tabs(); c.hop()
         if (tray.note.isBlank()) tray.note = "Look at each post, tell me in a line what it is and why it might be useful, and sort them into groups: ${store.groups.joinToString(", ")}, or a better one. End with a list I can save."
         if (store.saved.none { it.item.key == item.key }) keep(item, store.group.ifEmpty { store.groups.firstOrNull() ?: "Saved" }, true)
-        say("Saved, and ${tray.pictures.size} lined up for Claude", "Send now") { sendTray() }
+        say("Saved. ${tray.pictures.size} for Claude", "Send now") { sendTray() }
     }
     private fun sendTray() {
         val project = store.projects.firstOrNull { it.name == store.project }?.name.orEmpty()
