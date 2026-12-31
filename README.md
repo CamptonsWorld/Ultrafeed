@@ -40,6 +40,7 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Play all:** in the top bar, or `E`. Every video on screen plays at once, up to 48. Point at one to hear it: only one has sound. Turn it off to play one at a time.
 - **Under each video:** its @name, which copies when you press it, **Link**, which copies the link to the post, and **Save**, which puts the MP4 in `Downloads\Ultrafeed`. Once it says Saved, press it to see the file.
 - **Send to Claude:** the Claude button under a video, or `N` on the one that's playing. Type a note or leave it empty, and press Enter. A new chat opens in your browser with the note, the link and the post's words typed in, and six moments of the video are on your clipboard. There, `Ctrl+V` adds the picture and Enter sends. Nothing is sent before that. It replaces what you had copied.
+- **⋯ More options:** under each video. **Make into a GIF** takes 3, 6 or 10 seconds from where the video is now and saves the GIF beside your MP4s (`G` makes a 6 second one). Also: copy the frame that's showing, open in Watch, open the post, more from that person, and hide the video or the person.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything you kept, searchable.
 - **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.
@@ -77,7 +78,7 @@ A video you've seen (2 seconds played, or 4 on screen) is left out after the nex
 
 Hover a video for **Save** beside Play, sound, back and forward 5 seconds, speed, copy link, full screen and Open in Watch. Small tiles show fewer. Save puts the MP4 in your folder and the video in Saved.
 
-Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `C` copy link, `N` send to Claude, `H` hide. `?` lists them all.
+Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `C` copy link, `N` send to Claude, `G` GIF, `H` hide. `?` lists them all.
 
 ## What it will and won't do
 
@@ -109,4 +110,4 @@ Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows m
 
 `npm test` checks the logic. `npm run test:browser` loads the extension in Chromium against a stand-in x.com, pinterest.com and facebook.com with made-up posts (needs Playwright). `node tools/check-news.mjs news.json` checks a briefing before it's published. `node tools/header-gif.mjs news.json` films the picture at the top. `npm run pack` makes the zip, and the copy the website serves. The website is `docs/`.
 
-Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). Icons follow [Lucide](https://lucide.dev).
+Learned from, with no code copied: [x-media-downloader](https://github.com/wangsen2020/x-media-downloader), [twitter-web-exporter](https://github.com/prinsss/twitter-web-exporter), [twitter-improvements](https://github.com/usyless/twitter-improvements), [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter), [minimal-twitter](https://github.com/typefully/minimal-twitter), [videohash](https://github.com/akamhy/videohash). GIFs are made with [gifenc](https://github.com/mattdesl/gifenc) (MIT), which is included. Icons follow [Lucide](https://lucide.dev).

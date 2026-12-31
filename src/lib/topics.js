@@ -54,10 +54,10 @@
   const SITES = { x, pinterest };
   const siteOf = (host) => Object.values(SITES).find((s) => s.owns(host));
 
-  function fileName(r, folder = "Ultrafeed") {
+  function fileName(r, folder = "Ultrafeed", kind = "mp4") {
     const d = new Date(r.at || Date.now()).toISOString().slice(0, 10);
     const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "");
-    return `${folder}/${safe(r.handle) || (r.site === "pinterest" ? "pinterest" : "unknown")}_${d}_${safe(r.id)}${r.part ? "_" + r.part : ""}.mp4`;
+    return `${folder}/${safe(r.handle) || (r.site === "pinterest" ? "pinterest" : "unknown")}_${d}_${safe(r.id)}${r.part ? "_" + r.part : ""}.${kind}`;
   }
   const api = { ...x, clean, fileName, SITES, siteOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
