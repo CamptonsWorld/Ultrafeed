@@ -184,8 +184,9 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
 .foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .foot button{font-size:12px;padding:0 10px}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
-@media (max-width:900px){:host{top:auto;bottom:14px}.panel{top:auto;bottom:46px}}
-</style><div class="bar"><a id="feed">Feed</a><a id="chats" href="${CHATS}">Messenger</a><button id="filter" aria-expanded="false" aria-controls="panel">Filter</button><button id="plain"></button></div>
+/* At the bottom it would cover the box you type in, so in Messenger it stays on top. */
+@media (max-width:1100px){:host(:not([chats])){top:auto;bottom:14px}.panel{top:auto;bottom:46px}}
+</style><div class="bar"><button id="videos" title="Back to your videos">Videos</button><a id="feed">Feed</a><a id="chats" href="${CHATS}">Messenger</a><button id="insta" title="Instagram messages">Instagram</button><button id="filter" aria-expanded="false" aria-controls="panel">Filter</button><button id="plain"></button></div>
 <div class="panel" id="panel" role="group" aria-label="Filter" hidden></div>`;
   const at = (id) => shade.getElementById(id);
   const make = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -206,6 +207,8 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
   const open = (yes) => { at("panel").hidden = !yes; at("filter").setAttribute("aria-expanded", String(yes)); };
   at("filter").onclick = () => open(at("panel").hidden);
   at("plain").onclick = () => setPlain(!plain);
+  at("videos").onclick = () => chrome.runtime.sendMessage({ job: "open" }).catch(() => {});
+  at("insta").onclick = () => chrome.runtime.sendMessage({ job: "inbox", id: "instagram" }).catch(() => {});
   document.addEventListener("pointerdown", (e) => { if (e.target !== host) open(false); }, true);
   shade.addEventListener("keydown", (e) => { if (e.key === "Escape" && !at("panel").hidden) { e.stopPropagation(); open(false); at("filter").focus(); } });
 
@@ -227,12 +230,14 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
     root.dataset.ufOn = Object.keys(on).filter((k) => on[k]).join(" ");
     root.classList.toggle("uf-fb", !plain);
     root.classList.toggle("uf-fb-feed", !plain && isHome());
+    root.classList.toggle("uf-dm", !plain && isChats());
     root.classList.toggle("uf-fb-peek", !plain && peek);
     // No bar on a sign-in page, which has a banner too, or over a full-window photo, story or reel.
     host.hidden = !document.querySelector("[role=banner]") || !!document.querySelector("input[name=pass]") || /^\/(photo|stories|reel|watch|login|checkpoint)/.test(location.pathname);
+    host.toggleAttribute("chats", isChats());
     host.toggleAttribute("dark", root.classList.contains("__fb-dark-mode"));
-    for (const id of ["feed", "chats", "filter"]) at(id).hidden = plain;
-    if (plain) open(false);
+    for (const id of ["videos", "feed", "chats", "insta", "filter"]) at(id).hidden = plain || (id === "filter" && isChats());
+    if (plain || isChats()) open(false);
     at("feed").href = feed();
     at("feed").setAttribute("aria-current", isHome() ? "page" : "false");
     at("chats").setAttribute("aria-current", isChats() ? "page" : "false");

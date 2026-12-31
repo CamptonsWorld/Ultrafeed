@@ -142,7 +142,8 @@ const jobs = {
   seen: (m) => seen(m.items),
   forget: () => change("seen", {}, (all) => { for (const k of Object.keys(all)) delete all[k]; }),
   hide,
-  open: (m, tab) => openSite(m.site, tab),
+  open: async (m, tab) => openSite(m.site || (await lastSite()), tab),
+  inbox: (m, tab) => openInbox(m.id, tab),
   covers: (m) => covers(m.items),
   frames: (m) => frames(m.items),
   save: (m) => save(m.record),
@@ -174,6 +175,21 @@ async function openSite(id, tab, path) {
   chrome.tabs.sendMessage(there.id, { show: true }).catch(() => chrome.tabs.reload(there.id));
 }
 const go = (tab, url) => chrome.tabs.create({ url, ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
+
+const INBOXES = {
+  messenger: { page: "https://www.facebook.com/messages/", plain: "plain:facebook" },
+  instagram: { page: "https://www.instagram.com/direct/inbox/", tabs: "https://www.instagram.com/direct/*", plain: "plain:instagram" },
+};
+/** Goes to an inbox, or the one used last: the tab that already has it, or a new one. */
+async function openInbox(id, tab) {
+  if (!Object.hasOwn(INBOXES, id)) id = (await chrome.storage.local.get("inbox")).inbox || "messenger";
+  const box = INBOXES[id];
+  await chrome.storage.local.set({ inbox: id, [box.plain]: false });
+  const [there] = (await chrome.tabs.query({ url: box.tabs || box.page + "*" })).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  if (!there) return void (await go(tab, box.page));
+  await chrome.tabs.update(there.id, { active: true });
+  await chrome.windows.update(there.windowId, { focused: true });
+}
 const lastSite = async () => (await chrome.storage.local.get("site")).site || "x";
 
 // The toolbar button and Alt+U. On a covered page they switch to the plain site and back; anywhere else they open Ultrafeed.

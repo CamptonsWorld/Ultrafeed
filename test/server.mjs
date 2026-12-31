@@ -5,6 +5,7 @@ import { execSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { facebook } from "./facebook-page.mjs";
+import { instagram } from "./instagram-page.mjs";
 const M = new URL("./fixtures/media/", import.meta.url).pathname;
 const id = (n) => String(1995000000000000000n + BigInt(n) * 4000000000000n);
 export const POSTS = [
@@ -89,6 +90,7 @@ export function serve(state) {
       return a.end(state.noNews ? "" : fs.readFileSync(state.news || new URL("./fixtures/news.json", import.meta.url)));
     }
     if (h === "www.facebook.com") return facebook(state, u, a);
+    if (h === "www.instagram.com") return instagram(state, u, a);
     if (h === "www.pinterest.com") return pinterest(state, u, a);
     if (/pinimg\.com$/.test(h)) {
       const n = /\/a(\d{3})0+/.exec(u.pathname)?.[1], jpg = u.pathname.endsWith(".jpg");
