@@ -1,11 +1,55 @@
 {
  "date": "2026-12-30",
- "made": "2026-12-30T19:23:17Z",
+ "made": "2026-12-31T00:46:16Z",
  "stories": [
   {
    "topic": "world",
-   "title": "Trump says talks with Cuba are going well, but Cuba says there are no talks",
-   "what": "On Monday, US F-35s bombed warehouses at a Havana naval shipyard where the US says attack drones were stored. Cuba denies being a threat. Trump now says Secretary of State Marco Rubio is having \"extremely good talks\" with Havana. Cuba's foreign minister says there were none \"before, during or since\" the strikes. Cuba says one person was injured. US officials say no Cuban civilians or troops were hurt.",
+   "title": "Trump met his security team about restarting major strikes on Iran",
+   "what": "Trump gathered Pentagon chief Pete Hegseth, top general Dan Caine and others at Mar-a-Lago on Wednesday, two US officials told USA Today. An official told Axios he hasn't decided. Shipping is still under fire: an unidentified projectile hit a tanker at Saudi Arabia's Jazan refinery, and the crew is safe. Yemen's Houthis, who are fighting Saudi Arabia, told ships to avoid seven Saudi ports.",
+   "why": "New strikes could widen a war that already disrupts oil shipping. For now oil is falling. Brent, the world price, closed at $87.03 on Wednesday after US stockpiles jumped.",
+   "views": [
+    {
+     "side": "Pressure is working",
+     "who": "Donald Trump, in Il Sole 24 Ore",
+     "say": "Trump says Iran is \"desperate to reach a deal\" and is only holding out because Democrats and Republicans are divided. He says a sign of unity would end the war at once.",
+     "url": "https://en.ilsole24ore.com/art/middle-east-war-latest-news-29-december-iran-three-oil-tankers-strike-mines-in-the-strait-of-hormuz-AJ6qOczC"
+    },
+    {
+     "side": "Lift the pressure first",
+     "who": "Esmaeil Baghaei, Iran's Foreign Ministry, in Gulf News",
+     "say": "Iran won't negotiate until the US lifts sanctions, ends the naval blockade and stops hostilities on all fronts.",
+     "url": "https://gulfnews.com/uae/middle-east-war-trump-claims-total-control-of-strait-of-hormuz-as-two-tankers-hit-off-oman-1.500798954"
+    }
+   ],
+   "next": "Watch for Trump's decision. The US official told Axios that new strikes would aim to bring Iran back to negotiations. Israel's security cabinet was due to meet on Thursday.",
+   "hunt": "Trump Iran strikes",
+   "sources": [
+    {
+     "name": "USA Today, on Yahoo",
+     "url": "https://www.yahoo.com/news/politics/articles/trump-holds-cabinet-level-meeting-220919681.html"
+    },
+    {
+     "name": "Axios",
+     "url": "https://www.axios.com/2026/12/30/trump-iran-meeting-national-security-team"
+    },
+    {
+     "name": "Times of Israel",
+     "url": "https://www.timesofisrael.com/liveblog-december-31-2026/"
+    },
+    {
+     "name": "Reuters, on SRN News",
+     "url": "https://srnnews.com/saudi-civil-defence-lifts-danger-warning-in-jazan-after-houthi-threats/"
+    },
+    {
+     "name": "The Circuitry, on oil",
+     "url": "https://thecircuitry.to/article/brent-settles-at-8703-and-wti-at-7636-as-a-us-stock-build-hits-oil-myanhmu1"
+    }
+   ]
+  },
+  {
+   "topic": "world",
+   "title": "Trump sends Congress formal notice of the Cuba strikes, and Cuba again denies talks",
+   "what": "The notice says Monday's strikes on a Havana naval shipyard were \"limited\" and answered a threat from Cuba's drones. It doesn't say more strikes are needed. Cuba denies being a threat. Trump says Secretary of State Marco Rubio is having \"extremely good talks\" with Havana. Cuba's deputy foreign minister says there is contact but \"no negotiation.\" Cuba says one person was injured.",
    "why": "It opens a new conflict 90 miles from Florida, and tests whether a president can start one without asking Congress.",
    "views": [
     {
@@ -25,16 +69,20 @@
     "text": "58% oppose the strikes, 27% support them and 15% aren't sure, in a Washington Post text poll of 1,019 adults on Monday. Most Republicans back them.",
     "url": "https://www.yahoo.com/news/politics/articles/poll-finds-americans-oppose-cuba-170326861.html"
    },
-   "next": "House Democrats plan a January 5 vote on limiting the president. Bloomberg reports Rubio warned Cuba that not cooperating could bring new strikes.",
+   "next": "Democrats take control of Congress on January 3 and plan a House vote on January 5 to limit the president. On Wednesday, the US and 13 countries in the region signed a statement on Cuba's reported drones and missiles.",
    "hunt": "Havana strike",
    "sources": [
     {
-     "name": "Latin Times",
-     "url": "https://www.latintimes.com/trump-rubio-talks-cuba-after-havana-port-strikes-603705"
+     "name": "ABC News",
+     "url": "https://abcnews.com/Politics/white-house-sends-war-powers-notification-cuba-congress/story?id=139264663"
     },
     {
-     "name": "Fox News",
-     "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
+     "name": "Fox News, live updates",
+     "url": "https://www.foxnews.com/live-news/trump-rubio-cuba-us-strikes-december-30"
+    },
+    {
+     "name": "White House, joint statement",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/12/joint-declaration-by-the-shield-of-the-americas-on-cuba/"
     },
     {
      "name": "Political.org",
@@ -43,53 +91,13 @@
     {
      "name": "The Hill, on Yahoo",
      "url": "https://www.yahoo.com/news/politics/articles/poll-finds-americans-oppose-cuba-170326861.html"
-    },
-    {
-     "name": "AFP, on Malay Mail",
-     "url": "https://www.malaymail.com/news/world/2026/12/30/trump-signals-diplomatic-progress-with-cuba-as-fears-of-fresh-us-strikes-mount/248968"
     }
    ]
   },
   {
    "topic": "world",
-   "title": "A tanker is hit at a Saudi refinery as Yemen's Houthis warn ships off Saudi ports",
-   "what": "An unidentified projectile struck a tanker at Saudi Arabia's Jazan refinery on Wednesday. The crew is safe. Yemen's Houthis had just told shipping firms to avoid seven Saudi ports, calling their attacks retaliation for Saudi-led strikes on Yemeni oil sites. Near the Strait of Hormuz, Iran says two more tankers exploded on routes it hasn't approved. The US naval blockade of Iran continues.",
-   "why": "Attacks on ships now reach Saudi Arabia's Red Sea coast as well as Hormuz, which could raise gas prices. So far oil has slipped, to about $88 a barrel early Wednesday.",
-   "views": [
-    {
-     "side": "Pressure is working",
-     "who": "Donald Trump, in Il Sole 24 Ore",
-     "say": "Trump says Iran is \"desperate to reach a deal\" and is only holding out because Democrats and Republicans are divided. He says a sign of unity would end the war at once.",
-     "url": "https://en.ilsole24ore.com/art/middle-east-war-latest-news-29-december-iran-three-oil-tankers-strike-mines-in-the-strait-of-hormuz-AJ6qOczC"
-    },
-    {
-     "side": "Lift the pressure first",
-     "who": "Esmaeil Baghaei, Iran's Foreign Ministry, in Gulf News",
-     "say": "Iran won't negotiate until the US lifts sanctions, ends the naval blockade and stops hostilities on all fronts.",
-     "url": "https://gulfnews.com/uae/middle-east-war-trump-claims-total-control-of-strait-of-hormuz-as-two-tankers-hit-off-oman-1.500798954"
-    }
-   ],
-   "next": "Axios reports that Trump is considering restarting major combat against Iran in the coming weeks. Iran hasn't directly answered a US offer of direct talks.",
-   "hunt": "Jazan tanker Houthi",
-   "sources": [
-    {
-     "name": "Eastern Herald",
-     "url": "https://easternherald.com/market/brent-crude-oil-price-december-30-2026-us-crude-build-houthi-saudi/"
-    },
-    {
-     "name": "Gulf News",
-     "url": "https://gulfnews.com/world/mena/iran-war-us-israel-hold-closed-door-talks-as-trump-weighs-next-move-1.500800437"
-    },
-    {
-     "name": "OilPrice.com",
-     "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-Says-Two-More-Oil-Tankers-Explode-Near-the-Strait-of-Hormuz.html"
-    }
-   ]
-  },
-  {
-   "topic": "world",
-   "title": "Russia hit Ukraine's power grid just before a prisoner swap and New Year truce",
-   "what": "Ukraine says Russia fired about 350 drones and 55 missiles overnight into Wednesday. More than 420,000 homes lost power and one person died near Kyiv. Russia says it hit military and energy targets. In Russia's Kursk region, the governor says a Ukrainian strike killed three. A swap of 700 prisoners from each side still began on Wednesday. A truce is planned from Thursday to January 2, and another for January 6 to 8.",
+   "title": "A New Year truce begins in Ukraine after a prisoner swap and heavy strikes",
+   "what": "A two-day truce took effect at midnight Moscow time, early Thursday. Reuters had no immediate reports of violations. Hours earlier, each side freed 350 prisoners, with more due on Thursday. Before the truce, Ukraine says, Russia fired about 350 drones and 55 missiles, cutting power to more than 420,000 homes. The governor of Russia's Kursk region says a Ukrainian drone attack killed 18. Reuters couldn't verify reports from the ground.",
    "why": "Thousands of families get someone back. The main dispute, who keeps which land, is still open.",
    "views": [
     {
@@ -105,20 +113,20 @@
      "url": "https://www.cp24.com/news/world/2026/12/30/russia-knocks-out-power-and-water-supply-in-parts-of-ukraine-ahead-of-pow-swap-and-brief-truce/"
     }
    ],
-   "next": "Watch whether the truce holds through January 2. The Kremlin says US, Russian and Ukrainian negotiators will meet in Abu Dhabi in January.",
-   "hunt": "Ukraine prisoner swap",
+   "next": "Another two-day truce is planned around Orthodox Christmas on January 7, and a swap of 500 prisoners each in early January. The Kremlin says new talks could be held in Abu Dhabi in January.",
+   "hunt": "Ukraine New Year truce",
    "sources": [
+    {
+     "name": "Reuters, on GMA News",
+     "url": "https://www.gmanetwork.com/news/topstories/world/1014188/new-year-truce-goes-into-effect-after-kyiv-moscow-swap-pows/story/"
+    },
+    {
+     "name": "AP, on PBS",
+     "url": "https://www.pbs.org/newshour/world/russia-and-ukraine-begin-prisoner-swap-before-brief-holiday-ceasefire-begins"
+    },
     {
      "name": "AP, on CP24",
      "url": "https://www.cp24.com/news/world/2026/12/30/russia-knocks-out-power-and-water-supply-in-parts-of-ukraine-ahead-of-pow-swap-and-brief-truce/"
-    },
-    {
-     "name": "RFE/RL",
-     "url": "https://www.rferl.org/a/russia-attacks-ukraine-ahead-of-ceasefire-and-pow-exchange/33930537.html"
-    },
-    {
-     "name": "Meduza",
-     "url": "https://meduza.io/en/news/2026/12/30/kremlin-announces-new-round-of-ukraine-peace-talks-in-january-after-putin-calls-trump"
     }
    ]
   },
@@ -141,9 +149,13 @@
      "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/"
     }
    ],
-   "next": "Al Jazeera expects it to become law in early January. After that, watch how China responds.",
+   "next": "CBS News reports it becomes law on Friday, January 1. After that, watch how China responds.",
    "hunt": "AI chip export law",
    "sources": [
+    {
+     "name": "CBS News",
+     "url": "https://www.cbsnews.com/news/export-controls-modernization-act-ai-chips-china/"
+    },
     {
      "name": "Roll Call",
      "url": "https://www.rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
@@ -160,7 +172,7 @@
   },
   {
    "topic": "ai",
-   "title": "A hacker copied code from two of Google's newest Gemini models",
+   "title": "The FBI is reportedly investigating the theft of Google's Gemini code",
    "what": "Google says someone used an employee's credential to get into a testing environment on Christmas Eve and Christmas Day, and copied code for Gemini 4 Hydrogen and Gemini 4 Carbon. It found no sign that customer data was reached. It hasn't said whether the trained models themselves, called weights, were taken. The attacker is unknown. Parent company Alphabet reported the breach to US regulators.",
    "why": "With the weights, someone could run a powerful model with its safety limits removed. Outside experts say code alone matters less.",
    "views": [
@@ -177,9 +189,13 @@
      "url": "https://www.aljazeera.com/economy/2026/12/30/google-says-hackers-stole-code-from-gemini-ai-models"
     }
    ],
-   "next": "Google is working with law enforcement. The open question is whether it confirms what happened to the weights.",
+   "next": "The Financial Times reports the FBI is on the case. The FBI wouldn't confirm or deny it, and Google says only that it is working with law enforcement. The open question is still the weights.",
    "hunt": "Gemini code stolen",
    "sources": [
+    {
+     "name": "The Next Web, on the FBI",
+     "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
+    },
     {
      "name": "AP, on BNN Bloomberg",
      "url": "https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/12/30/hacker-stole-gemini-4-ai-code-in-christmas-intrusion-google-says/"
