@@ -95,6 +95,7 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Heart:** keeps the video in Saved, or `L` on the one that's playing. It's only in Ultrafeed: nobody on the site sees it, and nothing is downloaded.
 - **Send to Claude:** the Claude button under a video, or `N` on the one that's playing. Type a note or leave it empty, and press Enter. Claude opens in your browser with the note, the link, the post's words and six moments of the video in the message box. You press send. **To** picks where it goes: a new chat, or a chat, project or thread you've had open on claude.ai. You can paste a link there too, with a name before it if you like. It remembers the last one. If the picture doesn't show up in Claude, `Ctrl+V` adds it: it's on your clipboard, in place of what you had copied.
 - **⋯ More options:** under each video. **Save MP4** puts the file in `Downloads\Ultrafeed` (`S`). **Make into a GIF** takes 3, 6 or 10 seconds from where the video is now and saves the GIF beside your MP4s (`G` makes a 6 second one). Also: copy the frame that's showing, open in Watch, open the post, more from that person, and hide the video or the person.
+- **Send to a friend:** first in the ⋯ menu, or `D` on the one that's playing. Pick Messenger or Instagram and the small chat window opens. Open a chat there and the link goes in its message box. You press Enter to send. That friend is then at the top of the menu, so next time it's one press. WhatsApp, Telegram, X messages, text message and email open with the link filled in, and you pick the friend there. Discord takes no links this way, so you paste it. The link is copied every time.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything with a heart and every MP4 you saved, sorted by topic: AI, Science and space, Animals and so on. The topic comes from the post's words, or from what you were hunting, and it's worked out in your browser. Move a video from its ⋯ menu, to a topic that's there or a new one. Press a topic to see only that one, and Watch plays just those.
 - **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.
@@ -107,7 +108,7 @@ If the browser asks where to save every file, turn that off in its download sett
 Messenger and Instagram messages, each in its own tab that stays open. **Videos**, **Messenger** and **Instagram** switch between them.
 
 - They are the sites' own chats, signed in as you are, so replies, photos and calls work as usual. Ultrafeed puts its switcher in place of Instagram's menu, and gives both its dark colours if the site is set to dark.
-- Ultrafeed doesn't read, send or keep messages. On Instagram it does nothing outside your messages.
+- Ultrafeed doesn't read, send or keep messages. When you send a video to a friend, it puts the link in the box and keeps that chat's name and address for the ⋯ menu, in this browser only. The × beside a name removes it. On Instagram it does nothing outside your messages.
 - **Plain** or `Alt+U` gives the normal page back.
 
 **Chat window:** the two round buttons at the bottom right of Ultrafeed open Messenger or Instagram as a small window there. Press again to bring it back to the front. It remembers its size.
@@ -134,7 +135,7 @@ A video you've seen (2 seconds played, or 4 on screen) is left out after the nex
 
 Hover a video for the MP4 button beside Play, sound, back and forward 5 seconds, speed, copy link, full screen and Open in Watch. Small tiles show fewer. It puts the MP4 in your folder and the video in Saved.
 
-Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `L` heart, `S` save the MP4, `T` read the post, `C` copy link, `N` send to Claude, `G` GIF, `H` hide. `?` lists them all.
+Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `L` heart, `S` save the MP4, `T` read the post, `C` copy link, `N` send to Claude, `D` send to a friend, `G` GIF, `H` hide. `?` lists them all.
 
 ## What it will and won't do
 
@@ -159,10 +160,12 @@ Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows m
 | `src/lib/match.js` | Copies, same moment, and Also try |
 | `src/lib/claude.js` | The message Claude gets, and which claude.ai links it can go to |
 | `src/claude/` | Puts it in the message box on claude.ai |
+| `src/lib/friends.js` | The apps a video can be sent through, and what a chat's address looks like |
+| `src/lib/typing.js` | Puts words in a site's message box |
 | `src/lib/shelves.js` | Which topic a saved video goes under |
 | `src/lib/news.js` | What a story needs before it's shown: both sides, two sources, safe links |
 | `src/facebook/` | Leaves out the parts of Facebook you don't use |
-| `src/messages/` | The switcher on Instagram's messages, and the dark colours for both inboxes |
+| `src/messages/` | The switcher on Instagram's messages, the dark colours for both inboxes, and the link for a friend |
 | `src/bg/` | Downloads, cover and frame fingerprints |
 | `src/app/` | The screens |
 

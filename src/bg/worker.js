@@ -1,5 +1,5 @@
 // Saves files, fingerprints covers and frames, and opens Ultrafeed. Talks only to the sites' media hosts, and GitHub for the daily briefing.
-importScripts("../lib/match.js", "../lib/topics.js", "../lib/news.js", "../lib/claude.js");
+importScripts("../lib/match.js", "../lib/topics.js", "../lib/news.js", "../lib/claude.js", "../lib/friends.js");
 
 let line = Promise.resolve();
 /** One storage change at a time, so two tabs can't undo each other's writes. */
@@ -170,6 +170,42 @@ const places = ({ here, listed = [] }) => change("places", [], (all) => {
   all.sort((a, b) => b.at - a.at).splice(80);
 });
 
+// ---- A friend -----------------------------------------------------------------------------------
+
+/** Opens the small chat window, at one friend's chat or at the list, and leaves the link for send.js to put in the box. Nothing is sent. */
+let calling = Promise.resolve();
+function friend({ app, text, to }, tab) {
+  const chat = UFFriends.place(to || "");
+  if (!Object.hasOwn(INBOXES, app) || (to && chat?.app !== app)) return { error: "failed" };
+  const job = calling.then(async () => {
+    await openChat(app, tab, { url: chat?.url || "", link: { text: String(text).slice(0, 2000), to: chat?.url || "", at: Date.now() } });
+    return {};
+  });
+  calling = job.catch(() => {});
+  return job;
+}
+/** Whether a tab is that app's small chat window. The full-page inbox never gets a link by surprise. */
+const isChat = async (app, tab) => Object.hasOwn(INBOXES, app) && (await chrome.storage.session.get("chats")).chats?.[app] === tab.windowId;
+async function friendLink({ app }, tab) {
+  await calling;
+  const key = "friend:" + app, link = (await chrome.storage.session.get(key))[key];
+  return link && Date.now() - link.at < 10 * 60000 && (await isChat(app, tab)) ? { link } : {};
+}
+/** The link is in a box, or was called off. The chat it went to is kept by name, so next time it's one press. */
+async function friendDone({ app, url, name }, tab) {
+  if (!(await isChat(app, tab))) return;
+  await chrome.storage.session.remove("friend:" + app);
+  const chat = UFFriends.place(url || "");
+  if (chat?.app !== app) return;
+  await change("friends", [], (all) => {
+    const had = all.find((f) => f.url === chat.url);
+    name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (had) { had.at = Date.now(); if (name) had.name = name; } else all.push({ ...chat, name, at: Date.now() });
+    all.sort((a, b) => b.at - a.at).splice(30);
+  });
+}
+const friendForget = ({ url }) => change("friends", [], (all) => { const i = all.findIndex((f) => f.url === url); if (i >= 0) all.splice(i, 1); });
+
 /** Hearts, or un-hearts, videos. Each keeps its record, its topic, and when. */
 const keep = ({ items, off }) => change("hearts", {}, (all) => {
   for (const id of off || []) delete all[id];
@@ -215,6 +251,10 @@ const jobs = {
   gif,
   claude: toClaude,
   draft,
+  friend,
+  "friend-link": friendLink,
+  "friend-done": friendDone,
+  "friend-forget": friendForget,
   places: (m) => places(m),
   news,
   seen: (m) => seen(m.items),
@@ -273,22 +313,29 @@ async function openInbox(id, tab) {
   await chrome.windows.update(there.windowId, { focused: true });
 }
 
-/** Opens an inbox as a small window at the bottom right of the one it's asked from, or brings that window to the front. */
-async function openChat(id, tab) {
+/** Opens an inbox as a small window at the bottom right of the one it's asked from, or brings that window to the front.
+ *  url: the one chat to open. link: what send.js should put in its box. */
+async function openChat(id, tab, { url = "", link } = {}) {
   if (!Object.hasOwn(INBOXES, id)) return;
   const { chats = {} } = await chrome.storage.session.get("chats");
   await chrome.storage.local.set({ inbox: id });
+  const key = "friend:" + id;
+  if (link) await chrome.storage.session.set({ [key]: link });
   if (chats[id]) try {
     const [t] = await chrome.tabs.query({ windowId: chats[id] });
-    if (!INBOXES[id].here.test(t.url || "")) await chrome.tabs.update(t.id, { url: INBOXES[id].page });
+    if (url ? UFFriends.place(t.url || "")?.url !== url : !INBOXES[id].here.test(t.url || "")) await chrome.tabs.update(t.id, { url: url || INBOXES[id].page });
+    // A page from before an update or a reload of Ultrafeed doesn't answer. Loading it again does.
+    else if (link) await chrome.tabs.sendMessage(t.id, { friend: true }).catch(() => chrome.tabs.reload(t.id));
     return void (await chrome.windows.update(chats[id], { focused: true, state: "normal" }));
   } catch { /* it was closed */ }
+  // A link left from a window that was closed doesn't turn up in the next one.
+  if (!link) await chrome.storage.session.remove(key);
   // The other chat's window, or the browser window they asked from, says where this one goes.
   const by = await chrome.windows.get(tab.windowId);
   const { chatSize = { width: 420, height: 640 } } = await chrome.storage.local.get("chatSize");
   const size = { width: Math.min(chatSize.width, by.width), height: Math.min(chatSize.height, by.height) };
   const spot = by.type === "popup" ? { left: by.left, top: by.top } : { left: by.left + by.width - size.width - 24, top: by.top + by.height - size.height - 24 };
-  const box = { url: INBOXES[id].page, type: "popup", ...size };
+  const box = { url: url || INBOXES[id].page, type: "popup", ...size };
   const made = await chrome.windows.create({ ...box, ...spot }).catch(() => chrome.windows.create(box));
   await chrome.storage.session.set({ chats: { ...(await chrome.storage.session.get("chats")).chats, [id]: made.id } });
 }

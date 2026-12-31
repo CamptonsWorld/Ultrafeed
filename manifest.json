@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ultrafeed",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "X and Pinterest with only the videos, Facebook with only the people and groups you pick, and your Messenger and Instagram messages.",
   "minimum_chrome_version": "116",
   "icons": {
@@ -104,6 +104,18 @@
     },
     {
       "matches": [
+        "https://www.facebook.com/messages*",
+        "https://www.instagram.com/direct*"
+      ],
+      "js": [
+        "src/lib/friends.js",
+        "src/lib/typing.js",
+        "src/messages/send.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
         "https://x.com/*"
       ],
       "js": [
@@ -194,6 +206,7 @@
         "src/lib/topics.js",
         "src/lib/news.js",
         "src/lib/claude.js",
+        "src/lib/friends.js",
         "src/lib/shelves.js",
         "src/app/style.js",
         "src/app/ui.js",
@@ -208,6 +221,7 @@
       ],
       "js": [
         "src/lib/claude.js",
+        "src/lib/typing.js",
         "src/claude/page.js"
       ],
       "run_at": "document_idle"

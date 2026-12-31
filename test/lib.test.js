@@ -164,6 +164,15 @@ test("a kept video goes under the topic its words point to", () => {
   assert.equal(at("look", "from:nasa rocket launch"), "Science and space");
 });
 
+test("a friend's chat is an address on Messenger or Instagram, and every app gets the link whole", () => {
+  const { APPS, place } = require("../src/lib/friends.js");
+  assert.deepEqual(place("https://www.facebook.com/messages/t/123?x=1#y"), { app: "messenger", url: "https://www.facebook.com/messages/t/123/" });
+  assert.deepEqual(place("https://www.facebook.com/messages/e2ee/t/99/"), { app: "messenger", url: "https://www.facebook.com/messages/e2ee/t/99/" });
+  assert.deepEqual(place("https://www.instagram.com/direct/t/178/"), { app: "instagram", url: "https://www.instagram.com/direct/t/178/" });
+  for (const bad of ["https://www.facebook.com/messages/", "https://www.instagram.com/direct/inbox/", "https://www.facebook.com.evil.com/messages/t/1/", "http://www.facebook.com/messages/t/1/", "https://www.facebook.com/messages/t/../../x", "javascript:alert(1)", ""]) assert.equal(place(bad), null, bad);
+  const link = "https://x.com/a/status/1?s=2&t=3";
+  for (const a of APPS.filter((x) => x.to && !x.paste)) assert.ok(a.to(link, "a").includes(encodeURIComponent(link)), a.id);
+});
 test("only chats, projects and threads on claude.ai can be sent to", () => {
   const { place, typed } = require("../src/lib/claude.js");
   assert.equal(place("https://claude.ai/chat/1b2c3d4e-0000?x=1#y"), "https://claude.ai/chat/1b2c3d4e-0000");

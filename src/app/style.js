@@ -100,6 +100,9 @@ svg.flat{stroke:none;fill:none}
 .gifs button{min-height:26px;min-width:32px;justify-content:center;padding:0 7px;border-radius:13px;background:var(--key);border:1px solid var(--line);font-size:12px}.gifs button+button{margin-left:-6px}
 .more form{padding:2px 2px 6px}.more input{width:100%;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--well);padding:0 11px;font-size:13px}.more input::placeholder{color:var(--dim)}
 .names{display:grid;max-height:min(330px,50vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.names button span{flex:1}
+.friends>div{display:flex}.friends>div button:first-child{flex:1;min-width:0}.friends .flat{width:20px;height:20px;flex:none}.friends .forget{opacity:0;padding:0 9px}.friends .forget svg{width:12px;height:12px}.friends>div:hover .forget,.friends .forget:focus-visible{opacity:1}
+.friends:not(:empty){padding-bottom:5px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.apps button{justify-content:center;padding:0;height:50px;overflow:visible}.apps svg{width:27px;height:27px;filter:drop-shadow(0 1.5px 0 var(--edge)) drop-shadow(0 3px 3px rgb(0 0 0/.4));transition:transform .22s var(--spring)}.apps button:hover svg{transform:translateY(-1px) scale(1.1)}
 .more hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 .note-box{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .note-box input{flex:1;min-width:0;height:32px;border-radius:16px;border:1px solid var(--line2);background:var(--well);padding:0 12px;font-size:12.5px}

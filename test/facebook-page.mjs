@@ -43,7 +43,7 @@ export function facebook(state, u, a) {
   const side = feeds ? nav("Feeds", '<a href="/?filter=all&sk=h_chr">All</a> <a href="/?filter=friends&sk=h_chr">Friends</a>') : nav("Shortcuts", MENU);
   const body = home
     ? `${side}<div role="main"><div role="region" aria-label="Stories">stories</div><div class="feed">${POSTS()}</div></div><div role="complementary">Sponsored<br>Birthdays<br>Contacts</div>`
-    : u.pathname.startsWith("/messages") ? `${nav("Chats", '<a href="/messages/t/1/">Ana Ruiz</a><br><a href="/messages/marketplace/">Marketplace</a>')}<div role="main">Hi! Soup later?</div><div role="complementary">Chat info</div>`
+    : u.pathname.startsWith("/messages") ? `${nav("Chats", '<a href="/messages/t/1/">Ana Ruiz</a><br><a href="/messages/marketplace/">Marketplace</a>')}<div role="main">Hi! Soup later?<div role="textbox" contenteditable="true" aria-label="Write to Ana Ruiz" style="min-height:24px">${""}</div></div><div role="complementary">Chat info</div>`
     : `<div role="main">${u.pathname}</div>`;
   a.end(`<!doctype html><html class="${process.env.LIGHT ? "" : "__fb-dark-mode"}"><head><title>Facebook</title><style>
 body{margin:0;font:15px/1.4 system-ui;background:#f0f2f5;color:#111;padding-top:56px}.__fb-dark-mode body{background:#1c1c1d;color:#e2e5e9}
@@ -53,6 +53,7 @@ body{margin:0;font:15px/1.4 system-ui;background:#f0f2f5;color:#111;padding-top:
 [aria-label=Chats]{position:fixed;left:16px;top:80px;width:260px}[role=main]{width:640px;margin:16px auto}.post{background:#fff;border-radius:8px;padding:12px 16px;margin-bottom:14px}h3,h4{margin:0}a{color:inherit;text-decoration:none}
 </style></head><body><div style="position:absolute;left:-999px"><span id="gid1">Sponsored</span></div><script type="application/json" data-sjs>${JSON.stringify({ require: [[0, FIRST]] })}</script>${top}${body}<script>
 const x=new XMLHttpRequest();x.open('POST','/api/graphql/');x.send();
+window.sends=0;addEventListener('keydown',e=>{if(e.key==='Enter')sends++});for(const a of document.querySelectorAll('a[href*="/messages/t/"]'))a.onclick=e=>{e.preventDefault();history.pushState({},'',a.getAttribute('href'));const b=document.querySelector('[role=textbox]');b.replaceWith(b.cloneNode())};
 document.querySelector('[aria-label=Facebook][href="/"]').onclick=e=>{e.preventDefault();history.pushState({},'','/');document.title='Home'; document.body.append(document.createElement('i'))};
 </script></body></html>`);
 }
