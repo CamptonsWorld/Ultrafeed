@@ -32,13 +32,34 @@
     heart: '<path class="m" d="M12 21.200 3.700 12.900a5.500 5.500 0 0 1 0-7.700 5.400 5.400 0 0 1 7.700 0l.6.6.6-.6a5.400 5.400 0 0 1 7.700 0 5.500 5.500 0 0 1 0 7.700z"/>',
     dots: '<g fill="#a998dc"><circle cx="4.300" cy="12" r="2.700"/><circle cx="12" cy="12" r="2.700"/><circle cx="19.700" cy="12" r="2.700"/></g>',
     open: '<path d="M6.200 9.500h11.600L12 16z" fill="#e2bb62" stroke="#e2bb62" stroke-width="3" stroke-linejoin="round"/>',
+    x: '<path fill="currentColor" d="M18.240 2.250h3.310l-7.230 8.260 8.500 11.240h-6.660l-5.210-6.820-5.970 6.820H1.680l7.730-8.840L1.250 2.250h6.830l4.710 6.230zm-1.160 17.520h1.830L7.080 4.130H5.120z"/>',
+    pinterest: '<circle cx="12" cy="12" r="10.500" fill="#d64a5b"/><path d="M10 18.300l2-8.600M8.900 13.100a3.800 3.800 0 1 1 3.500 1.900c-.8 0-1.500-.4-1.700-1" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/>',
+    messages: '<path fill="#7fb0e6" d="M12 2.500c-5.600 0-10 3.700-10 8.500 0 2.700 1.400 5 3.600 6.600L5 21.800l4.600-2.500c.8.1 1.600.2 2.400.2 5.600 0 10-3.700 10-8.500s-4.400-8.500-10-8.500z"/><g fill="#2f5480"><circle cx="7.500" cy="11" r="1.500"/><circle cx="12" cy="11" r="1.500"/><circle cx="16.500" cy="11" r="1.500"/></g>',
+    find: '<path d="M15.500 15.500l5.300 5.300" stroke="#b98a5a" stroke-width="4" stroke-linecap="round"/><circle cx="9.800" cy="9.800" r="6.600" fill="#cfe2f5" fill-opacity=".25" stroke="#93b4d8" stroke-width="2.800"/>',
+    feed: '<rect x="2" y="2" width="20" height="20" rx="5.500" fill="#6f9fd6"/><path d="M9.300 7.600v8.800l7-4.400z" fill="#fff" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/>',
+    hunt: '<circle cx="12" cy="12" r="10.500" fill="#dd5a68"/><circle cx="12" cy="12" r="7" fill="#f1eeea"/><circle cx="12" cy="12" r="3.600" fill="#dd5a68"/>',
+    deck: '<rect x="1.800" y="3" width="6" height="18" rx="2" fill="#a998dc"/><rect x="9" y="3" width="6" height="18" rx="2" fill="#7fb0e6"/><rect x="16.200" y="3" width="6" height="18" rx="2" fill="#86c49c"/>',
+    watch: '<path d="M8 2l4 4.500L16 2" fill="none" stroke="#9aa0ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="1.500" y="6" width="21" height="15.500" rx="4" fill="#c08a5a"/><rect x="4.300" y="8.800" width="12" height="9.900" rx="2" fill="#a5d8e6"/><circle cx="19.400" cy="11" r="1.300" fill="#5d3d22"/><circle cx="19.400" cy="15.200" r="1.300" fill="#5d3d22"/>',
+    saved: '<path d="M2 6.500A2.500 2.500 0 0 1 4.500 4h4.200l2.500 2.500h8.300A2.500 2.500 0 0 1 22 9v9.500a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 18.500z" fill="#e2bb62"/><path d="M12 18.300l-3.700-3.700a2.350 2.350 0 0 1 3.300-3.300l.4.4.4-.4a2.350 2.350 0 0 1 3.300 3.300z" fill="#dd5a68"/>',
+    news: '<path d="M18 8h2.500A1.500 1.500 0 0 1 22 9.500V18a3 3 0 0 1-3 3h-2z" fill="#a9aebb"/><path d="M2 5a2 2 0 0 1 2-2h12.500a2 2 0 0 1 2 2v13.500A2.500 2.500 0 0 0 20 21H4.500A2.500 2.500 0 0 1 2 18.500z" fill="#e6e3da"/><path d="M5 7h10.500M11.500 11.500h4M11.500 15h4M5 18h10.500" stroke="#7d8391" stroke-width="1.700" stroke-linecap="round"/><rect x="4.500" y="10.300" width="5" height="5.200" rx="1" fill="#6b8fb8"/>',
+    again: '<path d="M19.500 13.500a7.700 7.700 0 1 1-2-7" fill="none" stroke="#86c49c" stroke-width="3.400" stroke-linecap="round"/><path d="M20.800 2.800v7h-7z" fill="#86c49c" stroke="#86c49c" stroke-width="1.600" stroke-linejoin="round"/>',
+    play: '<path d="M7 4.500v15l12.500-7.500z" fill="#6fb588" stroke="#6fb588" stroke-width="3" stroke-linejoin="round"/>',
+    all: '<rect x="2" y="2" width="9.200" height="9.200" rx="2.800" fill="#6f9fd6"/><rect x="12.800" y="2" width="9.200" height="9.200" rx="2.800" fill="#dd5a68"/><rect x="2" y="12.800" width="9.200" height="9.200" rx="2.800" fill="#e2b04e"/><rect x="12.800" y="12.800" width="9.200" height="9.200" rx="2.800" fill="#6fb588"/>',
+    sound: '<path d="M3 9.200h3.800L12 4.500v15l-5.200-4.700H3z" fill="#93b4d8" stroke="#93b4d8" stroke-width="2" stroke-linejoin="round"/><path d="M15.700 9a4.300 4.300 0 0 1 0 6M18.600 6.200a8.300 8.300 0 0 1 0 11.600" fill="none" stroke="#e2b04e" stroke-width="2.400" stroke-linecap="round"/>',
+    mute: '<path d="M3 9.200h3.800L12 4.500v15l-5.200-4.700H3z" fill="#9aa0ad" stroke="#9aa0ad" stroke-width="2" stroke-linejoin="round"/><path d="M16 9.300l5.400 5.400M21.400 9.300L16 14.700" stroke="#dd5a68" stroke-width="2.700" stroke-linecap="round"/>',
+    view: '<path d="M5 3v18M12 3v18M19 3v18" stroke="#8a7bc0" stroke-width="2.600" stroke-linecap="round"/><g fill="#c3b6ea"><rect x="1.800" y="12.500" width="6.400" height="4.600" rx="2"/><rect x="8.800" y="5.500" width="6.400" height="4.600" rx="2"/><rect x="15.800" y="13.500" width="6.400" height="4.600" rx="2"/></g>',
+    plain: '<rect x="1.800" y="3" width="20.400" height="18" rx="4" fill="#b4bac8"/><path d="M1.800 8.500V7a4 4 0 0 1 4-4h12.400a4 4 0 0 1 4 4v1.500z" fill="#7d8391"/><g fill="#e6e8ee"><circle cx="5.800" cy="5.800" r="1.100"/><circle cx="9.200" cy="5.800" r="1.100"/></g>',
     logo: '<rect width="128" height="128" rx="32" fill="#1b1b20"/><rect x="1.500" y="1.500" width="125" height="125" rx="30.500" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/><path d="M35 32V69A29 29 0 0 0 93 69V32" fill="none" stroke="#fafafa" stroke-width="15" stroke-linecap="round"/><path d="M56 40v25l21-12.500z" fill="#fafafa" stroke="#fafafa" stroke-width="7" stroke-linejoin="round"/>',
   };
+  // The darker lower edge of each.
+  const EDGE = { pinterest: "#7c2632", messages: "#3f6796", find: "#4a6788", feed: "#345a87", hunt: "#7f2c36", deck: "#454064", watch: "#67452a", saved: "#8a6b2a", news: "#777b86", again: "#3f7253", play: "#2f6644", all: "#4b4b55", sound: "#4a6788", mute: "#50545f", view: "#51467c", plain: "#5b606c" };
   const drawnFlat = {};
   /** The drawings above are fixed text of our own, so they can be read as markup. */
   function emoji(name) {
     drawnFlat[name] ||= document.importNode(new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${name === "logo" ? "128 128" : "24 24"}" class="flat" aria-hidden="true">${FLAT[name]}</svg>`, "image/svg+xml").documentElement, true);
-    return drawnFlat[name].cloneNode(true);
+    const s = drawnFlat[name].cloneNode(true);
+    if (EDGE[name]) s.style.setProperty("--edge", EDGE[name]);
+    return s;
   }
   function el(tag, props = {}, ...kids) {
     const n = document.createElement(tag);

@@ -13,6 +13,17 @@ await step("no words on any button in the row, and each says what it is when poi
   const keys = await clip("@gardenfan").locator(".foot .key").evaluateAll((l) => l.map((k) => [k.innerText, !!k.title, !!k.getAttribute("aria-label")]));
   assert.deepEqual(keys, Array(5).fill(["", true, true]));
 });
+await step("the heart comes first, then Claude, the link and more", async () => {
+  assert.deepEqual(await clip("@gardenfan").locator(".foot > .key").evaluateAll((l) => l.map((k) => k.className.split(" ").at(-1))), ["heart", "to-claude", "copy", "dots"]);
+});
+await step("the header has a picture on every button, and stays on one line", async () => {
+  for (const width of [1920, 1601, 1440, 1301, 1024]) {
+    await page.setViewportSize({ width, height: 840 }); await page.waitForTimeout(250);
+    const got = await page.locator(".bar").evaluate((b) => ({ h: b.offsetHeight, bare: [...b.querySelectorAll("button")].filter((k) => k.offsetWidth && !k.querySelector(".flat")).map((k) => k.textContent), cut: [...b.querySelectorAll("button")].filter((k) => k.scrollWidth > k.offsetWidth + 1).length, find: b.querySelector("input").offsetWidth }));
+    assert.ok(got.h < 75 && got.cut === 0 && got.find > 100 && got.bare.join() === "Top first", width + JSON.stringify(got));
+  }
+  await page.setViewportSize({ width: 1320, height: 840 }); await page.waitForTimeout(250);
+});
 await step("the button beside the @ opens the whole post, with no replies and no counts", async () => {
   const c = clip("@tallvideo"), b = c.locator(".open");
   const [at, open] = [await c.locator(".at").boundingBox(), await b.boundingBox()];

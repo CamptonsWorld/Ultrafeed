@@ -136,7 +136,7 @@ svg.flat{stroke:none;fill:none}
 .watch .info{position:absolute;left:18px;top:14px;display:flex;gap:10px;align-items:center;padding:5px 11px;border-radius:14px;background:rgb(9 9 11/.72);color:#fafafa;font-variant-numeric:tabular-nums;transition:opacity .18s}
 .pl.idle .info{opacity:0}
 .slot{display:inline-flex}
-.panel{position:absolute;right:20px;top:62px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;padding:16px;border-radius:12px;background:var(--card);border:1px solid var(--line2);box-shadow:0 18px 48px rgb(0 0 0/.45);z-index:6;display:grid;gap:14px}
+.panel{position:absolute;right:20px;top:72px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;padding:16px;border-radius:12px;background:var(--card);border:1px solid var(--line2);box-shadow:0 18px 48px rgb(0 0 0/.45);z-index:6;display:grid;gap:14px}
 .panel h2{margin:0;font-size:14px;font-weight:600}
 .field>span{display:block;color:var(--dim);margin-bottom:6px}
 .picks,.field.last{display:flex;flex-wrap:wrap;gap:6px}
@@ -197,8 +197,20 @@ svg.flat{stroke:none;fill:none}
 .body.is-watch~.chats{bottom:104px}
 .back{--bg:#09090b;--key:#1b1b1f;--key2:#232328;--well:#050506;--fg:#fafafa;--line:rgb(255 255 255/.2);--hi:rgb(255 255 255/.09);--lip:rgb(0 0 0/.55);--spring:cubic-bezier(.34,1.4,.5,1);position:fixed;left:14px;bottom:14px;z-index:2147483646;color:var(--fg);font:600 12px/1.4 "Arial Rounded MT Bold","Segoe UI Variable",system-ui,sans-serif}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* The bar stays on one line: Refresh and Sound keep their pictures and drop their words. */
-@media (max-width:1500px){.bar{gap:8px}.bar .key:not(.slim){padding:0 10px}.bar .ask{flex-basis:120px}.key.slim{font-size:0;gap:0;width:36px;min-width:0;padding:0}}
+/* The header: a size up from the rest, with flat pictures like the ones under a video. */
+.bar .flat{width:21px;height:21px;filter:drop-shadow(0 1.5px 0 var(--edge,transparent)) drop-shadow(0 2px 2px rgb(0 0 0/.4))}
+.bar .key{height:42px;border-radius:21px;font-size:14.5px;gap:8px}.bar .key.toggle{min-width:0}
+.bar .name svg{width:40px;height:40px;filter:none}
+.sites button{display:flex;align-items:center;gap:8px;height:36px;padding:0 11px;border-radius:18px;font-size:14.5px}
+.bar .ask .flat{left:13px;top:10.500px}.bar .ask input{height:42px;border-radius:21px;font-size:14.5px;padding:0 8px 0 41px}
+.bar .seg{border-radius:22px;padding:3px}.bar .seg button{display:flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:18px;font-size:14.5px}.bar .seg i{height:36px;border-radius:18px}
+.bar .key.slim{padding:0 14px}
+/* It stays on one line. As the window narrows, words go first where a picture says enough. */
+@media (max-width:2100px){.bar .key.slim{font-size:0;gap:0;width:42px;padding:0}}
+@media (max-width:1900px){.bar{gap:9px}.sites button span{display:none}.sites button{padding:0 8px}.bar .ask{flex-basis:80px}.bar .key:not(.slim){padding:0 12px}.bar .seg button{padding:0 11px}}
+@media (max-width:1600px){.bar .key.toggle,.bar .key:has(.flat){font-size:0;gap:0;width:42px;padding:0}}
+@media (max-width:1300px){.bar .seg button:not([aria-pressed=true]) span{display:none}}
+@media (max-width:1100px){.bar{gap:5px;padding-inline:12px}.sites button{padding:0 5px}.bar .seg button{padding:0 9px}}
 @media (max-width:760px){.bar{padding:10px 12px}.body{padding:12px 12px 32px}.sub{padding:8px 12px 0}.col{flex-basis:min(330px,86vw)}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.spin{animation-duration:2.4s}}
 `;
