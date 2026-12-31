@@ -178,6 +178,10 @@ svg.claude{fill:#d97757;stroke:none}
 @keyframes s{to{transform:rotate(1turn)}}
 .toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:9px 10px 9px 16px;border-radius:22px;border:1px solid var(--line2);background:var(--key2);box-shadow:0 12px 32px rgb(0 0 0/.35);z-index:5}
 .body.is-watch~.toast{bottom:92px}
+.chats{position:absolute;right:26px;bottom:20px;display:grid;gap:8px;z-index:4}
+.chats .key{width:46px;height:46px;padding:0;border-radius:23px;border-color:var(--line2);background:var(--key2);box-shadow:inset 0 1px 0 var(--hi),0 8px 22px rgb(0 0 0/.4)}
+.chats svg{width:21px;height:21px;stroke-width:2}
+.body.is-watch~.chats{bottom:104px}
 .back{--bg:#09090b;--key:#1b1b1f;--key2:#232328;--well:#050506;--fg:#fafafa;--line:rgb(255 255 255/.2);--hi:rgb(255 255 255/.09);--lip:rgb(0 0 0/.55);--spring:cubic-bezier(.34,1.4,.5,1);position:fixed;left:14px;bottom:14px;z-index:2147483646;color:var(--fg);font:600 12px/1.4 "Arial Rounded MT Bold","Segoe UI Variable",system-ui,sans-serif}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* The bar stays on one line: Refresh and Sound keep their pictures and drop their words. */

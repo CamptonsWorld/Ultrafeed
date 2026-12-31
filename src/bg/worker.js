@@ -166,6 +166,8 @@ const jobs = {
   hide,
   open: async (m, tab) => openSite(m.site || (await lastSite()), tab),
   inbox: (m, tab) => openInbox(m.id, tab),
+  chat: (m, tab) => openChat(m.id, tab),
+  small: async (_, tab) => ({ yes: (await chrome.windows.get(tab.windowId)).type === "popup" }),
   covers: (m) => covers(m.items),
   frames: (m) => frames(m.items),
   save: (m) => save(m.record),
@@ -199,19 +201,45 @@ async function openSite(id, tab, path) {
 const go = (tab, url) => chrome.tabs.create({ url, ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
 
 const INBOXES = {
-  messenger: { page: "https://www.facebook.com/messages/", plain: "plain:facebook" },
-  instagram: { page: "https://www.instagram.com/direct/inbox/", tabs: "https://www.instagram.com/direct/*", plain: "plain:instagram" },
+  messenger: { page: "https://www.facebook.com/messages/", here: /^https:\/\/www\.facebook\.com\/(messages|login)/, plain: "plain:facebook" },
+  instagram: { page: "https://www.instagram.com/direct/inbox/", tabs: "https://www.instagram.com/direct/*", here: /^https:\/\/www\.instagram\.com\/(direct|accounts)\//, plain: "plain:instagram" },
 };
 /** Goes to an inbox, or the one used last: the tab that already has it, or a new one. */
 async function openInbox(id, tab) {
   if (!Object.hasOwn(INBOXES, id)) id = (await chrome.storage.local.get("inbox")).inbox || "messenger";
   const box = INBOXES[id];
   await chrome.storage.local.set({ inbox: id, [box.plain]: false });
-  const [there] = (await chrome.tabs.query({ url: box.tabs || box.page + "*" })).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  // The small chat windows are apart from this.
+  const [there] = (await chrome.tabs.query({ url: box.tabs || box.page + "*", windowType: "normal" })).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
   if (!there) return void (await go(tab, box.page));
   await chrome.tabs.update(there.id, { active: true });
   await chrome.windows.update(there.windowId, { focused: true });
 }
+
+/** Opens an inbox as a small window at the bottom right of the one it's asked from, or brings that window to the front. */
+async function openChat(id, tab) {
+  if (!Object.hasOwn(INBOXES, id)) return;
+  const { chats = {} } = await chrome.storage.session.get("chats");
+  await chrome.storage.local.set({ inbox: id });
+  if (chats[id]) try {
+    const [t] = await chrome.tabs.query({ windowId: chats[id] });
+    if (!INBOXES[id].here.test(t.url || "")) await chrome.tabs.update(t.id, { url: INBOXES[id].page });
+    return void (await chrome.windows.update(chats[id], { focused: true, state: "normal" }));
+  } catch { /* it was closed */ }
+  // The other chat's window, or the browser window they asked from, says where this one goes.
+  const by = await chrome.windows.get(tab.windowId);
+  const { chatSize = { width: 420, height: 640 } } = await chrome.storage.local.get("chatSize");
+  const size = { width: Math.min(chatSize.width, by.width), height: Math.min(chatSize.height, by.height) };
+  const spot = by.type === "popup" ? { left: by.left, top: by.top } : { left: by.left + by.width - size.width - 24, top: by.top + by.height - size.height - 24 };
+  const box = { url: INBOXES[id].page, type: "popup", ...size };
+  const made = await chrome.windows.create({ ...box, ...spot }).catch(() => chrome.windows.create(box));
+  await chrome.storage.session.set({ chats: { ...(await chrome.storage.session.get("chats")).chats, [id]: made.id } });
+}
+// A chat window made bigger or smaller opens that size next time.
+chrome.windows.onBoundsChanged.addListener(async (w) => {
+  const { chats = {} } = await chrome.storage.session.get("chats");
+  if (w.state === "normal" && Object.values(chats).includes(w.id)) await chrome.storage.local.set({ chatSize: { width: w.width, height: w.height } });
+});
 const lastSite = async () => (await chrome.storage.local.get("site")).site || "x";
 
 // The toolbar button and Alt+U. On a covered page they switch to the plain site and back; anywhere else they open Ultrafeed.

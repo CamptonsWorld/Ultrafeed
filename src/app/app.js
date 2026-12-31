@@ -627,6 +627,7 @@
       el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Your feed", onclick: () => setMode("feed") }, "Ultrafeed"),
         el("nav", { className: "sites", "aria-label": "Site" }, Object.values(SITES).map((x) => el("button", { type: "button", "aria-pressed": String(x === T), onclick: () => x !== T && ask("open", { site: x.id }) }, x.name)), el("button", { type: "button", title: "Messenger and Instagram messages", onclick: () => ask("inbox") }, "Messages")), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.all, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, `Plain ${T.name}`)),
       ui.sub, ui.note, ui.body,
+      el("nav", { className: "chats", "aria-label": "Chats" }, [["messenger", "Messenger"], ["instagram", "Instagram messages"]].map(([id, name]) => el("button", { type: "button", className: "key", title: name, "aria-label": name, onclick: () => ask("chat", { id }) }, icon(id)))),
     );
     for (const t of ["wheel", "pointerdown", "touchmove"]) app.addEventListener(t, byHand, { passive: true, capture: true });
     ui.body.addEventListener("scroll", () => { if (ui.body.scrollTop > 150) steadyFor.add(here().id); }, { passive: true });

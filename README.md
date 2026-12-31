@@ -56,7 +56,9 @@ Messenger and Instagram messages, each in its own tab that stays open. **Videos*
 - Ultrafeed doesn't read, send or keep messages. On Instagram it does nothing outside your messages.
 - **Plain** or `Alt+U` gives the normal page back.
 
-Facebook and Instagram don't let their pages load inside another site, which is why they get their own tabs. This has only been tested on stand-in sites so far.
+**Chat window:** the two round buttons at the bottom right of Ultrafeed open Messenger or Instagram as a small window there. Press again to bring it back to the front. It remembers its size.
+
+Facebook and Instagram don't let their pages load inside another site, which is why they get their own tabs and windows. This has only been tested on stand-in sites so far.
 
 ### Facebook
 
