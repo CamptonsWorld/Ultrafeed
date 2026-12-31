@@ -121,6 +121,11 @@ async function save(r) {
   if (now && now.state !== "in_progress") await settle(downloadId, now.state === "complete" ? "done" : "failed", now.filename);
   return { downloadId };
 }
+/** Hearts, or un-hearts, videos. Each keeps its record, its topic, and when. */
+const keep = ({ items, off }) => change("hearts", {}, (all) => {
+  for (const id of off || []) delete all[id];
+  for (const h of items || []) if (h?.record?.mediaId) all[h.record.mediaId] = { record: h.record, topic: String(h.topic).slice(0, 40), at: Number(h.at) || Date.now() };
+});
 const settle = (id, state, file) => change("saved", {}, (all) => {
   for (const s of Object.values(all)) if (s.downloadId === id) { s.state = state; if (file) s.file = file; }
 });
@@ -164,6 +169,7 @@ const jobs = {
   seen: (m) => seen(m.items),
   forget: () => change("seen", {}, (all) => { for (const k of Object.keys(all)) delete all[k]; }),
   hide,
+  keep,
   open: async (m, tab) => openSite(m.site || (await lastSite()), tab),
   inbox: (m, tab) => openInbox(m.id, tab),
   chat: (m, tab) => openChat(m.id, tab),

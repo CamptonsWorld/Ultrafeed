@@ -91,11 +91,12 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Hunt:** a topic, or `@name` for one person's videos. X's own search words work too.
 - **Deck:** your feed and your topics side by side, each with its own refresh.
 - **Play all:** in the top bar, or `E`. Every video on screen plays at once, up to 48. Point at one to hear it: only one has sound. Turn it off to play one at a time.
-- **Under each video:** its @name, which copies when you press it, **Link**, which copies the link to the post, and **Save**, which puts the MP4 in `Downloads\Ultrafeed`. Once it says Saved, press it to see the file.
+- **Under each video:** its @name, which copies when you press it, and the yellow arrow beside it, which opens the post's own words with no replies and no counts (`T`). Then, as pictures: copy the link, send to Claude, the heart, and more options. Point at one to see its name.
+- **Heart:** keeps the video in Saved, or `L` on the one that's playing. It's only in Ultrafeed: nobody on the site sees it, and nothing is downloaded.
 - **Send to Claude:** the Claude button under a video, or `N` on the one that's playing. Type a note or leave it empty, and press Enter. A new chat opens in your browser with the note, the link and the post's words typed in, and six moments of the video are on your clipboard. There, `Ctrl+V` adds the picture and Enter sends. Nothing is sent before that. It replaces what you had copied.
-- **⋯ More options:** under each video. **Make into a GIF** takes 3, 6 or 10 seconds from where the video is now and saves the GIF beside your MP4s (`G` makes a 6 second one). Also: copy the frame that's showing, open in Watch, open the post, more from that person, and hide the video or the person.
+- **⋯ More options:** under each video. **Save MP4** puts the file in `Downloads\Ultrafeed` (`S`). **Make into a GIF** takes 3, 6 or 10 seconds from where the video is now and saves the GIF beside your MP4s (`G` makes a 6 second one). Also: copy the frame that's showing, open in Watch, open the post, more from that person, and hide the video or the person.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
-- **Saved:** everything you kept, searchable.
+- **Saved:** everything with a heart and every MP4 you saved, sorted by topic: AI, Science and space, Animals and so on. The topic comes from the post's words, or from what you were hunting, and it's worked out in your browser. Move a video from its ⋯ menu, to a topic that's there or a new one. Press a topic to see only that one, and Watch plays just those.
 - **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.
 - **Messages:** beside X and Pinterest in the top bar. Goes to your [Messenger or Instagram chats](#messages), whichever you used last.
 - **View:** the player's look, video length, tile size, and what you've hidden.
@@ -131,9 +132,9 @@ A video you've seen (2 seconds played, or 4 on screen) is left out after the nex
 
 ![Watch: one video fills the window](docs/watch.webp)
 
-Hover a video for **Save** beside Play, sound, back and forward 5 seconds, speed, copy link, full screen and Open in Watch. Small tiles show fewer. Save puts the MP4 in your folder and the video in Saved.
+Hover a video for the MP4 button beside Play, sound, back and forward 5 seconds, speed, copy link, full screen and Open in Watch. Small tiles show fewer. It puts the MP4 in your folder and the video in Saved.
 
-Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `S` save, `C` copy link, `N` send to Claude, `G` GIF, `H` hide. `?` lists them all.
+Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows move, `,` `.` speed, `F` full screen, `L` heart, `S` save the MP4, `T` read the post, `C` copy link, `N` send to Claude, `G` GIF, `H` hide. `?` lists them all.
 
 ## What it will and won't do
 

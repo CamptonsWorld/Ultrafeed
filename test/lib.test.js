@@ -149,3 +149,17 @@ test("the message for Claude carries the note, or asks for an explanation, and n
   assert.match(C.message(r, T.SITES.x, "", false), /^Explain this video/); assert.ok(!/picture/.test(C.message(r, T.SITES.x, "", false)));
   assert.equal(new URL(C.url(m)).searchParams.get("q"), m);
 });
+
+test("a kept video goes under the topic its words point to", () => {
+  const S = require("../src/lib/shelves.js");
+  const at = (text, hunted, tags = []) => S.topicOf({ text, tags }, hunted);
+  assert.equal(at("OpenAI just shipped a new LLM"), "AI");
+  assert.equal(at("J'ai un chat, il a mangé"), S.OTHER);
+  assert.equal(at("Tornado near Enid #okwx", "", ["okwx"]), "Weather and nature");
+  assert.equal(at("Python code for a website"), "Software");
+  assert.equal(at("wow", "ai"), "AI");
+  assert.equal(at("wow", "knife sharpening"), "Knife sharpening");
+  assert.equal(at("wow", "@someone"), S.OTHER);
+  assert.equal(at("My cat reacts to the siren"), "Animals");
+  assert.equal(at("look", "from:nasa rocket launch"), "Science and space");
+});

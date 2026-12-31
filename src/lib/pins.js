@@ -44,7 +44,7 @@
     const handle = String(who.username || "");
     const text = [pick(pin, "grid_title", "gridTitle"), pin.title, pick(pin, "closeup_unified_description", "closeupUnifiedDescription"), pin.description, pick(pin, "seo_alt_text", "seoAltText", "auto_alt_text", "autoAltText")]
       .filter((t) => typeof t === "string" && t.trim()).map((t) => t.trim());
-    const words = [...new Set(text)].join(" ").slice(0, 1200);
+    const words = [...new Set(text)].join("\n\n").slice(0, 6000);
     const link = typeof pin.link === "string" && /^https?:/.test(pin.link) ? [pin.link] : [];
     return {
       key: id + ":pin_" + (file || id + "_" + n), id, mediaId: "pin_" + (file || id + "_" + n), kind: "video", site: "pinterest",

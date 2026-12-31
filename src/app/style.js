@@ -22,7 +22,7 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .key.quiet:hover{background:var(--key)}
 .key:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .bar{display:flex;align-items:center;gap:12px;padding:12px 20px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.name{font-size:13px;font-weight:600;margin-right:4px;border:0;background:none;padding:6px 0;cursor:pointer}
+.name{border:0;background:none;padding:0;border-radius:9px;cursor:pointer;display:flex}.name svg{width:34px;height:34px;display:block;transition:transform .22s var(--spring)}.name:hover svg{transform:scale(1.06)}
 .key.toggle{min-width:92px;color:var(--dim)}
 .key.toggle[aria-pressed=true],.key.small[aria-pressed=true]{background:var(--fill);color:var(--onfill);border-color:transparent}
 .key.small svg{width:12px;height:12px}
@@ -67,28 +67,39 @@ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .nears .key.round{width:36px;height:36px;border-radius:18px;padding:0;pointer-events:none;background:rgb(9 9 11/.72);color:#fafafa;border-color:rgb(255 255 255/.2);box-shadow:none}
 .clip:hover .nears .key,.clip:focus-within .nears .key{pointer-events:auto}
 .nears .key:hover{background:#2b2b31}
-.nears .key span:not(.spin){display:none}
 .who{z-index:2;align-items:center;position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;opacity:0;transition:opacity .12s;pointer-events:none}
 .clip:hover .who,.clip:focus-within .who{opacity:1}
 .who a{pointer-events:auto;padding:3px 8px;border-radius:6px;background:rgb(9 9 11/.78);color:#fafafa;text-decoration:none;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;min-height:28px}
-.foot .grow{min-width:0}
-.foot .at{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--fg)}
+.whose{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px}
+.foot .at{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--fg)}
 .foot .copies{flex:1 0 100%}
 svg.claude{fill:#d97757;stroke:none}
-.foot .to-claude{width:28px;padding:0}.foot .to-claude svg{width:14px;height:14px}
-.to-claude[aria-expanded=true]{background:var(--key2);border-color:var(--line2)}
-.foot .dots{width:28px;padding:0}.foot .dots svg{width:14px;height:14px;stroke-width:3}
-.dots[aria-expanded=true]{background:var(--key2);border-color:var(--line2)}
-/* Narrow tiles keep the pictures and drop the words, so the @ still reads. */
+/* The row's buttons have no frame: a flat picture, its own darker edge, and a soft shadow. */
+.foot{--edge:#1d2a3a;min-height:32px}
+.foot .key,.foot .key.small[aria-pressed]{width:32px;height:32px;padding:0;border:0;background:none;box-shadow:none;border-radius:10px;font-size:0}
+.foot .key svg{width:24px;height:24px;filter:drop-shadow(0 1.5px 0 var(--edge)) drop-shadow(0 3px 3px rgb(0 0 0/.55));transition:transform .22s var(--spring)}
+.foot .key:hover svg{transform:translateY(-1px) scale(1.12)}.foot .key:active svg{transform:scale(.9);transition-duration:.07s}
+.foot .copy{--edge:#3f5c7d}.foot .to-claude{--edge:#8d4630}.foot .dots{--edge:#65579a}.foot .open{--edge:#8e6f2a}
+.heart{--off:#ececf1;--edge:#85858f}.heart .m{fill:var(--off)}.heart[aria-pressed=true]{--off:#ee5566;--edge:#93293a}
+svg.flat{stroke:none;fill:none}
+.foot .open{width:26px;margin-left:-3px}.foot .open svg{width:16px;height:16px}.foot .open[aria-expanded=true] svg{transform:rotate(180deg);filter:drop-shadow(0 -1.5px 0 var(--edge))}
+.foot .to-claude[aria-expanded=true],.foot .dots[aria-expanded=true]{background:var(--key2)}
+@media (prefers-color-scheme:light){.heart{--off:#c9ccd6;--edge:#8b8f9d}.foot .key svg{filter:drop-shadow(0 1.5px 0 var(--edge)) drop-shadow(0 3px 2px rgb(0 0 0/.25))}}
+.words{margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);max-height:340px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font:400 14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.words p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.words .by{display:flex;flex-wrap:wrap;gap:0 8px;margin-bottom:4px;font-size:12.5px;white-space:normal}.words b{font-weight:600}.words time{color:var(--dim)}.words a{text-underline-offset:3px}
+.shelf+.shelf{margin-top:30px}.shelf header{display:flex;align-items:baseline;gap:9px;margin-bottom:11px}.shelf h2{margin:0;font-size:17px;font-weight:600}
+.key small{font-size:11px;opacity:.65;margin-left:-1px;font-variant-numeric:tabular-nums}
+/* Narrow tiles draw the buttons closer together, so the @ still reads. */
 .foot{container-type:inline-size}
-@container (max-width:290px){.foot .copy{width:28px;padding:0}.foot .copy span{display:none}}
-@container (max-width:240px){.foot .key{width:26px;padding:0;margin-left:-3px}.foot .key span:not(.spin){display:none}}
+@container (max-width:240px){.foot .key,.foot .key.small[aria-pressed]{width:25px;margin-left:-5px}.foot .key svg{width:19px;height:19px}.foot .open{width:20px}.foot .open svg{width:13px;height:13px}}
 .more{position:absolute;z-index:7;min-width:236px;max-width:300px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line2);box-shadow:0 14px 36px rgb(0 0 0/.45);display:grid;gap:1px}
 .more button,.gifs{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px;border:0;border-radius:9px;background:none;text-align:left;font-size:13px;font-weight:600;white-space:nowrap}
 .more button{cursor:pointer;overflow:hidden;text-overflow:ellipsis}.more button:hover{background:var(--key2)}.more button:disabled{opacity:.4;cursor:not-allowed}
 .more svg{color:var(--dim)}.gifs{padding-right:4px}.gifs span{flex:1}
 .gifs button{min-height:26px;min-width:32px;justify-content:center;padding:0 7px;border-radius:13px;background:var(--key);border:1px solid var(--line);font-size:12px}.gifs button+button{margin-left:-6px}
+.more form{padding:2px 2px 6px}.more input{width:100%;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--well);padding:0 11px;font-size:13px}.more input::placeholder{color:var(--dim)}
+.names{display:grid;max-height:min(330px,50vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.names button span{flex:1}
 .more hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 .note-box{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .note-box input{flex:1;min-width:0;height:32px;border-radius:16px;border:1px solid var(--line2);background:var(--well);padding:0 12px;font-size:12.5px}
@@ -186,6 +197,6 @@ svg.claude{fill:#d97757;stroke:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* The bar stays on one line: Refresh and Sound keep their pictures and drop their words. */
 @media (max-width:1500px){.bar{gap:8px}.bar .key:not(.slim){padding:0 10px}.bar .ask{flex-basis:120px}.key.slim{font-size:0;gap:0;width:36px;min-width:0;padding:0}}
-@media (max-width:760px){.bar{padding:10px 12px}.body{padding:12px 12px 32px}.sub{padding:8px 12px 0}.name{display:none}.col{flex-basis:min(330px,86vw)}}
+@media (max-width:760px){.bar{padding:10px 12px}.body{padding:12px 12px 32px}.sub{padding:8px 12px 0}.col{flex-basis:min(330px,86vw)}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.spin{animation-duration:2.4s}}
 `;
