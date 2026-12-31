@@ -1,4 +1,4 @@
-// Records docs/header.gif, the picture at the top of the README: the real extension on the stand-in x.com,
+// Records docs/header.gif, the picture at the top of the README, and docs/watch.webp: the real extension on the stand-in x.com,
 // with the website's drawn sample videos and today's briefing. Needs Playwright, ffmpeg and gifsicle.
 //   node tools/header-gif.mjs news.json
 import fs from "node:fs";
@@ -62,6 +62,8 @@ await film(2200);
 await page.keyboard.press("2"); await page.locator(".clip").first().waitFor(); await page.locator(".clip .screen").first().hover(); await page.waitForTimeout(200);
 await page.keyboard.press("4"); await page.waitForTimeout(1500); await page.mouse.move(5, H - 5); await page.waitForTimeout(2500);
 await film(2300);
+await page.screenshot({ path: path.join(tmp, "watch.png") });
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(tmp, "watch.png"), "-c:v", "libwebp", "-quality", "82", "docs/watch.webp"]);
 await page.keyboard.press("6"); await page.locator(".story").first().waitFor(); await page.waitForTimeout(800);
 await film(4600, async () => { await page.waitForTimeout(1900); await body(430); });
 
