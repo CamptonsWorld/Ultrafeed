@@ -717,15 +717,15 @@
   const here = () => (S.place === "feed" ? S.feed : S.topic || NONE);
   function build() {
     ui.input = el("input", { type: "text", "aria-label": "Topic", autocomplete: "off", spellcheck: false, maxLength: 200, oninput: () => { if (S.mode === "saved") { S.filter = ui.input.value; draw(); } } });
-    ui.form = el("form", { className: "ask", onsubmit: (e) => { e.preventDefault(); if (S.mode !== "saved") hunt(ui.input.value); } }, icon("find"), ui.input);
+    ui.form = el("form", { className: "ask", onsubmit: (e) => { e.preventDefault(); if (S.mode !== "saved") hunt(ui.input.value); } }, emoji("find"), ui.input);
     ui.slide = el("i");
-    ui.seg = el("div", { className: "seg", role: "group", "aria-label": "Mode" }, ui.slide, MODES.map(([id, name]) => el("button", { type: "button", "data-mode": id, onclick: () => setMode(id) }, name)));
+    ui.seg = el("div", { className: "seg", role: "group", "aria-label": "Mode" }, ui.slide, MODES.map(([id, name]) => el("button", { type: "button", "data-mode": id, title: name, "aria-label": name, onclick: () => setMode(id) }, emoji(id), el("span", {}, name))));
     ui.sort = el("button", { type: "button", className: "key quiet", title: "Which posts X puts first", onclick: () => { S.sort = S.sort === "top" ? "latest" : "top"; store.set({ sort: S.sort }); const t = S.topic; if (S.mode === "hunt" && t && !paused()) hunt(t.text, currentWords(t)); else draw(); } });
-    ui.again = el("button", { type: "button", className: "key slim", title: "Refresh (R)", onclick: refreshHere }, icon("again"), "Refresh");
-    ui.auto = el("button", { type: "button", className: "key toggle", title: "Play videos as they come into view (A)", onclick: () => setPlayer({ autoplay: !S.player.autoplay }) }, icon("play"), "Autoplay");
-    ui.all = el("button", { type: "button", className: "key toggle", title: "Play every video on screen at once (E)", onclick: playAll }, icon("all"), "Play all");
+    ui.again = el("button", { type: "button", className: "key slim", title: "Refresh (R)", onclick: refreshHere }, emoji("again"), "Refresh");
+    ui.auto = el("button", { type: "button", className: "key toggle", title: "Play videos as they come into view (A)", onclick: () => setPlayer({ autoplay: !S.player.autoplay }) }, emoji("play"), "Autoplay");
+    ui.all = el("button", { type: "button", className: "key toggle", title: "Play every video on screen at once (E)", onclick: playAll }, emoji("all"), "Play all");
     ui.sound = el("button", { type: "button", className: "key toggle slim", title: "Sound on or off (M)", onclick: () => setPlayer({ muted: !S.player.muted }) });
-    ui.view = el("button", { type: "button", className: "key quiet", "aria-haspopup": "dialog", onclick: () => panel(ui.panel ? null : "view") }, icon("view"), "View");
+    ui.view = el("button", { type: "button", className: "key quiet", title: "View", "aria-haspopup": "dialog", onclick: () => panel(ui.panel ? null : "view") }, emoji("view"), "View");
     ui.sub = el("div", { className: "sub" });
     ui.note = el("div", { className: "note", role: "status", hidden: true });
     ui.body = el("main", { className: "body" });
@@ -733,7 +733,7 @@
     ui.end = el("div", { className: "end" });
     app.append(
       el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Ultrafeed: your feed", "aria-label": "Ultrafeed, your feed", onclick: () => setMode("feed") }, emoji("logo")),
-        el("nav", { className: "sites", "aria-label": "Site" }, Object.values(SITES).map((x) => el("button", { type: "button", "aria-pressed": String(x === T), onclick: () => x !== T && ask("open", { site: x.id }) }, x.name)), el("button", { type: "button", title: "Messenger and Instagram messages", onclick: () => ask("inbox") }, "Messages")), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.all, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, `Plain ${T.name}`)),
+        el("nav", { className: "sites", "aria-label": "Site" }, Object.values(SITES).map((x) => el("button", { type: "button", title: x.name, "aria-label": x.name, "aria-pressed": String(x === T), onclick: () => x !== T && ask("open", { site: x.id }) }, emoji(x.id), x.id === "x" ? null : el("span", {}, x.name))), el("button", { type: "button", title: "Messenger and Instagram messages", "aria-label": "Messages", onclick: () => ask("inbox") }, emoji("messages"), el("span", {}, "Messages"))), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.all, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: `Plain ${T.name} (Alt+U)`, onclick: () => setPlain(true) }, emoji("plain"), `Plain ${T.name}`)),
       ui.sub, ui.note, ui.body,
       el("nav", { className: "chats", "aria-label": "Chats" }, [["messenger", "Messenger"], ["instagram", "Instagram messages"]].map(([id, name]) => el("button", { type: "button", className: "key", title: name, "aria-label": name, onclick: () => ask("chat", { id }) }, icon(id)))),
     );
@@ -846,9 +846,9 @@
         el("div", { className: "whose" }, r.handle ? el("button", { type: "button", className: "link at", title: `Copy @${r.handle}`, "aria-label": `Copy @${r.handle}`, onclick: () => copy("@" + r.handle, `@${r.handle} copied.`) }, "@" + r.handle) : null,
         el("button", { type: "button", className: "key small open", title: `Read the ${siteFor(r).post} (T)`, "aria-label": `Read ${r.handle ? "@" + r.handle + "'s" : "this"} ${siteFor(r).post}`, "aria-expanded": String(c.words), onclick: () => openWords(c) }, emoji("open"))),
         ...(seen ? [el("span", { className: "dim" }, "Seen")] : []),
-        el("button", { type: "button", className: "key small copy", title: `Copy the ${siteFor(r).post}'s link`, "aria-label": `Copy link${r.handle ? " to @" + r.handle + "'s video" : ""}`, onclick: () => copyLink(r) }, emoji("link")),
-        el("button", { type: "button", className: "key small to-claude", title: "Send to Claude (N)", "aria-label": `Send${r.handle ? " @" + r.handle + "'s" : " this"} video to Claude`, "aria-expanded": String(note?.c === c), onclick: () => openNote(c) }, icon("claude")),
         heartKey(copies, scope, "key small"),
+        el("button", { type: "button", className: "key small to-claude", title: "Send to Claude (N)", "aria-label": `Send${r.handle ? " @" + r.handle + "'s" : " this"} video to Claude`, "aria-expanded": String(note?.c === c), onclick: () => openNote(c) }, icon("claude")),
+        el("button", { type: "button", className: "key small copy", title: `Copy the ${siteFor(r).post}'s link`, "aria-label": `Copy link${r.handle ? " to @" + r.handle + "'s video" : ""}`, onclick: () => copyLink(r) }, emoji("link")),
         el("button", { type: "button", className: "key small dots", title: c.making ? "Making the GIF" : "More options", "aria-label": `More options${r.handle ? " for @" + r.handle + "'s video" : ""}`, "aria-haspopup": "menu", "aria-expanded": String(rack?.c === c), onclick: (e) => openMore(c, e.currentTarget, scope) }, c.making ? el("span", { className: "spin" }) : emoji("dots")),
         ...(copies.length > 1 ? [el("button", { className: "link copies", type: "button", "aria-expanded": String(c.open), onclick: () => { c.open = !c.open; draw(); } }, `${copies.length} copies · best one shown`)] : []),
       );
@@ -895,7 +895,7 @@
     ui.auto.setAttribute("aria-pressed", String(S.player.autoplay));
     ui.all.setAttribute("aria-pressed", String(together()));
     ui.sound.setAttribute("aria-pressed", String(!S.player.muted));
-    if (ui.sound.dataset.on !== String(S.player.muted)) { ui.sound.dataset.on = String(S.player.muted); ui.sound.replaceChildren(icon(S.player.muted ? "mute" : "sound"), S.player.muted ? "Muted" : "Sound"); }
+    if (ui.sound.dataset.on !== String(S.player.muted)) { ui.sound.dataset.on = String(S.player.muted); ui.sound.replaceChildren(emoji(S.player.muted ? "mute" : "sound"), S.player.muted ? "Muted" : "Sound"); }
     app.dataset.size = S.size;
     ui.body.className = "body is-" + S.mode;
     const list = S.mode === "feed" || S.mode === "hunt" ? shown(t) : null;

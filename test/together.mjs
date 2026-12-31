@@ -41,8 +41,9 @@ await step("only the one pointed at has sound", async () => {
 await step("a paused one stays paused while the rest go on", async () => {
   await page.locator(".clip .screen").nth(1).hover(); await page.waitForTimeout(400);
   await page.keyboard.press("Space"); await page.waitForTimeout(900);
-  const l = await vids();
-  assert.equal(l[1].on, false); assert.ok(l[0].on && l[2].on);
+  assert.equal((await vids())[1].on, false);
+  // One that has just started over reads as still for a moment, so look more than once.
+  await until(async () => { const l = await vids(); return !l[1].on && l[0].on && l[2].on; }, "the others playing", 3000);
   await page.keyboard.press("Space"); await allOn();
 });
 await step("the @ and the link are under the video, and each copies with one press", async () => {
