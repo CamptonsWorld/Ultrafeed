@@ -39,8 +39,8 @@ await step("keys never reach X", async () => {
   assert.equal(await page.evaluate(() => window.liked), undefined);
 });
 await step("saves the MP4 into Downloads/Ultrafeed under a readable name", async () => {
-  // The button says Save, on the same row as Link. Claude, between them, has only a picture.
-  assert.deepEqual(await page.locator(".moment .clip").first().locator(".foot .key").allInnerTexts(), ["Link", "", "Save"]);
+  // The button says Save, on the same row as Link. Claude and More have only a picture.
+  assert.deepEqual(await page.locator(".moment .clip").first().locator(".foot .key").allInnerTexts(), ["Link", "", "Save", ""]);
   await page.locator(".moment .clip").first().getByRole("button", { name: /Save MP4/ }).click();
   await page.getByText("Saved to Downloads › Ultrafeed.").waitFor();
   await page.getByRole("button", { name: "Show in folder", exact: true }).waitFor();
@@ -55,7 +55,7 @@ await step("greys out the button when the creator turned downloads off", async (
 });
 await step("More loads one more batch, once", async () => {
   const before = state.hits.filter((h) => h.includes("SearchTimeline")).length;
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await until(async () => (await page.locator(".body .clip").count()) === 5, "a fifth clip", 9000);
   assert.equal(state.hits.filter((h) => h.includes("SearchTimeline")).length, before + 1);
 });
@@ -145,9 +145,9 @@ await step("hides a person with an undo, and a length with a way back", async ()
   await page.getByRole("button", { name: "Hunt", exact: true }).click();
   await until(async () => (await page.locator(".body .clip").count()) === 5, "five clips");
   await page.locator(".clip", { hasText: "@gardenfan" }).hover();
-  await page.locator(".clip", { hasText: "@gardenfan" }).getByRole("button", { name: "Hide", exact: true }).click();
+  await page.locator(".clip", { hasText: "@gardenfan" }).locator(".dots").click();
   await shot("hide");
-  await page.getByRole("button", { name: "Hide @gardenfan" }).click();
+  await page.getByRole("menuitem", { name: "Hide @gardenfan" }).click();
   await until(async () => (await page.locator(".body .clip").count()) === 4, "four clips");
   await page.getByRole("button", { name: "Undo" }).click();
   await until(async () => (await page.locator(".body .clip").count()) === 5, "five again");

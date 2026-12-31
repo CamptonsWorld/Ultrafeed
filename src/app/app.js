@@ -72,12 +72,12 @@
     const own = at?.matches?.(":focus-visible") && (at.tagName === "BUTTON" || at.tagName === "INPUT" || at.tagName === "A");
     if (own && (e.key === " " || e.key === "Enter" || (at.type === "range" && e.key.startsWith("Arrow")))) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (k === "Escape") { if (ui.panel) panel(null); else if (S.mode === "watch" && !shade.fullscreenElement) setMode(S.place); return; }
+    if (k === "Escape") { if (rack) closeMore().key.focus({ preventScroll: true }); else if (ui.panel) panel(null); else if (S.mode === "watch" && !shade.fullscreenElement) setMode(S.place); return; }
     const p = S.mode === "watch" ? big : tile?.p;
     const r = S.mode === "watch" ? S.watchList[S.watchAt] : tile?.r;
     const act = {
       "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }), e: playAll,
-      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r), n: () => S.mode !== "watch" && tile && openNote(clipOf.get(tile.screen)),
+      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r), g: () => S.mode !== "watch" && tile && makeGif(clipOf.get(tile.screen), 6), n: () => S.mode !== "watch" && tile && openNote(clipOf.get(tile.screen)),
       ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
       ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
       ArrowDown: S.mode === "watch" ? () => watchStep(1) : null, ArrowUp: S.mode === "watch" ? () => watchStep(-1) : null,
@@ -394,6 +394,12 @@
 
   // ---- Sending to Claude ----------------------------------------------------------------------
 
+  /** Puts a picture on the clipboard, once it's drawn. Says whether it got there. */
+  function copyPicture(drawing) {
+    const png = drawing.then((b64) => { if (!b64) throw new Error("none"); return new Blob([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], { type: "image/png" }); });
+    png.catch(() => {});
+    return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(() => true, () => false);
+  }
   // One note is open at a time. Its frames are drawn while it's being typed, so sending doesn't wait.
   let note = null;
   function closeNote() { const n = note; note = null; n?.box.remove(); n?.c.node.querySelector(".to-claude")?.setAttribute("aria-expanded", "false"); }
@@ -411,9 +417,7 @@
       go.replaceChildren(el("span", { className: "spin" }));
       // The page has to be in front to copy, so the picture goes first and Claude opens second.
       const late = new Promise((ok) => setTimeout(ok, 6000, ""));
-      const png = Promise.race([picture, late]).then((b64) => { if (!b64) throw new Error("none"); return new Blob([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], { type: "image/png" }); });
-      png.catch(() => {});
-      const copied = await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(() => true, () => false);
+      const copied = await copyPicture(Promise.race([picture, late]));
       const got = await ask("claude", { text: UFClaude.message(r, siteFor(r), input.value, copied) });
       if (got?.error) { sent = false; go.replaceChildren(icon("claude")); return toast("Claude didn't open. Try once more."); }
       if (note?.box === box) closeNote();
@@ -423,6 +427,47 @@
     c.node.append(box);
     c.node.querySelector(".to-claude")?.setAttribute("aria-expanded", "true");
     input.focus();
+  }
+
+  // ---- More options ---------------------------------------------------------------------------
+
+  let rack = null;
+  function closeMore() { const m = rack; rack = null; m?.node.remove(); m?.key.setAttribute("aria-expanded", "false"); return m; }
+  /** Where a tile's video is now, or where it was left. */
+  const timeOf = (c) => tiles.get(c.node.firstChild)?.p.video.currentTime ?? c.from ?? 0;
+  async function makeGif(c, seconds) {
+    const r = c.copies[0];
+    if (c.making) return;
+    if (r.locked) return toast("The creator turned downloads off.");
+    if (!savable(r)) return toast(`${siteFor(r).name} has no file for this one, only a stream.`);
+    const at = timeOf(c);
+    c.making = true; draw();
+    toast("Making the GIF.");
+    const got = await ask("gif", { record: r, at, seconds });
+    c.making = false; draw();
+    if (got?.downloadId) toast("GIF saved to Downloads › Ultrafeed.", "Show in folder", () => show(got));
+    else toast(got?.error === "none" ? "That video is too big or couldn't be read." : "That GIF didn't save. Try once more.");
+  }
+  function openMore(c, key, scope) {
+    if (closeMore()?.c === c) return;
+    const r = c.copies[0], site = siteFor(r);
+    const line = (pic, words, fn, why = "") => el("button", { type: "button", role: "menuitem", disabled: !!why, title: why, onclick: () => { closeMore(); fn(); } }, icon(pic), words);
+    const off = r.locked ? "The creator turned downloads off" : savable(r) ? "" : `${site.name} has no file for this one, only a stream`;
+    const node = el("div", { className: "more", role: "menu", "aria-label": "More options" },
+      el("div", { className: "gifs" }, icon("gif"), el("span", {}, "Make into a GIF"), [3, 6, 10].map((n) => el("button", { type: "button", role: "menuitem", disabled: !!off, title: off || `${n} seconds, from where the video is now`, "aria-label": `Make a ${n} second GIF`, onclick: () => { closeMore(); makeGif(c, n); } }, n + "s"))),
+      line("picture", "Copy this frame", () => copyPicture(ask("still", { record: r, at: timeOf(c) }).then((got) => got?.png || "")).then((ok) => toast(ok ? "Frame copied. Paste it anywhere." : "That frame couldn't be copied."))),
+      line("grow", "Open in Watch", () => setMode("watch", r, timeOf(c))),
+      line("out", `Open the ${site.post}`, () => open(postUrl(r), "_blank", "noopener")),
+      r.handle && site === T ? line("find", `More from @${r.handle}`, () => hunt("@" + r.handle), paused() ? `${T.name} asked for a pause` : "") : null,
+      scope === "saved" ? null : [el("hr"), line("hide", "Hide this video", () => hide(r, "videos")), r.handle ? line("hide", `Hide @${r.handle}`, () => hide(r, "people")) : null]);
+    app.append(node);
+    // Above its button when there's room, otherwise below, and always on the screen.
+    const b = key.getBoundingClientRect(), w = node.offsetWidth, h = node.offsetHeight;
+    node.style.left = Math.max(8, Math.min(b.right - w, innerWidth - w - 8)) + "px";
+    node.style.top = Math.max(8, b.top - h - 6 >= 8 ? b.top - h - 6 : Math.min(b.bottom + 6, innerHeight - h - 8)) + "px";
+    rack = { c, node, key };
+    key.setAttribute("aria-expanded", "true");
+    node.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
   }
   async function show(s) {
     const got = await ask("show", { downloadId: s.downloadId });
@@ -585,7 +630,8 @@
     );
     for (const t of ["wheel", "pointerdown", "touchmove"]) app.addEventListener(t, byHand, { passive: true, capture: true });
     ui.body.addEventListener("scroll", () => { if (ui.body.scrollTop > 150) steadyFor.add(here().id); }, { passive: true });
-    app.addEventListener("pointerdown", (e) => { const p = e.composedPath(); if (ui.panel && !p.includes(ui.panel) && !p.includes(ui.view)) panel(null); });
+    app.addEventListener("pointerdown", (e) => { const p = e.composedPath(); if (ui.panel && !p.includes(ui.panel) && !p.includes(ui.view)) panel(null); if (rack && !p.includes(rack.node) && !p.includes(rack.key)) closeMore(); });
+    app.addEventListener("scroll", closeMore, { passive: true, capture: true });
     let wheeled = 0;
     app.addEventListener("wheel", (e) => {
       if (e.composedPath().some((n) => n instanceof Element && n !== app && n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY))) return;
@@ -599,7 +645,7 @@
   function setMode(mode, r, at) {
     if (mode === S.mode && !r) return;
     if (mode === "feed" && !T.isHome(path())) { if (paused()) return; S.mode = "feed"; return void store.set({ mode }).then(() => go(T.home)); }
-    stopAll();
+    stopAll(); closeMore();
     if (mode === "watch") openWatch(r, at);
     else endWatch();
     if (mode === "feed" || mode === "hunt") S.place = mode;
@@ -626,7 +672,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["N", "Send to Claude, with a note"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["N", "Send to Claude, with a note"], ["G", "Make a 6 second GIF"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -671,22 +717,19 @@
       screen.append(start);
       if (r.ms) screen.append(el("span", { className: "tag" }, clock(r.ms)));
       const key = (name, label, fn) => el("button", { type: "button", className: "key round small", title: label, "aria-label": label, onclick: fn }, icon(name));
-      screen.append(el("div", { className: "who" }, el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : `Open ${siteFor(r).post}`),
-        scope === "saved" ? null : key("dots", "Hide", () => { c.menu.hidden = !c.menu.hidden; })));
-      const menu = el("div", { className: "menu", hidden: true }, el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "videos"); } }, "Hide this video"), r.handle ? el("button", { type: "button", className: "key small", onclick: () => { menu.hidden = true; hide(r, "people"); } }, "Hide @" + r.handle) : null);
-      screen.append(menu);
-      const node = el("article", { className: "clip", onpointerleave: () => { menu.hidden = true; } }, screen, el("div", { className: "foot" }), el("ul", { className: "others", hidden: true }));
+      screen.append(el("div", { className: "who" }, el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : `Open ${siteFor(r).post}`)));
+      const node = el("article", { className: "clip" }, screen, el("div", { className: "foot" }), el("ul", { className: "others", hidden: true }));
       // Beside the big Play button, on hover, before anything plays.
       const near = el("div", { className: "nears" }, el("span", { className: "slot" }), key("grow", "Open in Watch", () => setMode("watch", c.copies[0], 0)));
       start.after(near);
-      c = { node, menu, near: near.firstChild, open: false, sig: "" };
+      c = { node, near: near.firstChild, open: false, sig: "" };
       clips.set(id, c);
       clipOf.set(screen, c);
       eye.observe(screen);
     }
     c.copies = copies;
     const seen = scope !== "saved" && S.showSeen && copies.some(old);
-    const sig = JSON.stringify([copies.map((x) => [x.key, S.saved[x.mediaId]?.state]), c.open, seen]);
+    const sig = JSON.stringify([copies.map((x) => [x.key, S.saved[x.mediaId]?.state]), c.open, seen, !!c.making]);
     if (sig !== c.sig) {
       c.sig = sig;
       const [, foot, others] = c.node.children;
@@ -696,6 +739,7 @@
         el("button", { type: "button", className: "key small copy", title: `Copy the ${siteFor(r).post}'s link`, "aria-label": `Copy link${r.handle ? " to @" + r.handle + "'s video" : ""}`, onclick: () => copyLink(r) }, icon("link"), el("span", {}, "Link")),
         el("button", { type: "button", className: "key small to-claude", title: "Send to Claude (N)", "aria-label": `Send${r.handle ? " @" + r.handle + "'s" : " this"} video to Claude`, "aria-expanded": String(note?.c === c), onclick: () => openNote(c) }, icon("claude")),
         saveKey(copies),
+        el("button", { type: "button", className: "key small dots", title: c.making ? "Making the GIF" : "More options", "aria-label": `More options${r.handle ? " for @" + r.handle + "'s video" : ""}`, "aria-haspopup": "menu", "aria-expanded": String(rack?.c === c), onclick: (e) => openMore(c, e.currentTarget, scope) }, c.making ? el("span", { className: "spin" }) : icon("dots")),
         ...(copies.length > 1 ? [el("button", { className: "link copies", type: "button", "aria-expanded": String(c.open), onclick: () => { c.open = !c.open; draw(); } }, `${copies.length} copies · best one shown`)] : []),
       );
       c.near.replaceChildren(saveKey(copies, ROUND));

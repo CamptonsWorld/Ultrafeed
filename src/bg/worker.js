@@ -56,7 +56,7 @@ let room = null;
 /** The hidden page where videos can be opened and drawn. */
 const openRoom = () =>
   (room ||= (async () => {
-    if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: "src/bg/frames.html", reasons: ["BLOBS"], justification: "Compares a few frames of two videos to see if they are copies, and draws a few onto one picture to send to Claude." });
+    if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: "src/bg/frames.html", reasons: ["BLOBS"], justification: "Compares a few frames of two videos to see if they are copies, and draws a few onto a picture or a GIF when asked." });
   })().catch((e) => { room = null; throw e; }));
 async function frames(items) {
   const todo = items.filter((i) => from(i.url, MEDIA)).slice(0, 12);
@@ -64,16 +64,6 @@ async function frames(items) {
   await openRoom();
   const found = await chrome.runtime.sendMessage({ to: "frames", items: todo });
   if (found) await remember(found);
-}
-
-/** Six moments of a video on one picture, or its cover when the file can't be read. */
-async function sheet({ record: r }) {
-  const files = (r?.mp4 || []).filter((v) => from(v.url, MEDIA));
-  // Big enough to read what's on screen, then the smallest.
-  const clear = files.findLast((v) => Math.min(v.w, v.h) >= 360) || files[0];
-  await openRoom();
-  const png = await chrome.runtime.sendMessage({ to: "sheet", videos: [...new Set([clear?.url, files.at(-1)?.url].filter(Boolean))], cover: from(r?.poster, IMAGES) ? r.poster : "" });
-  return png ? { png } : { error: "none" };
 }
 
 /** For a video that came only as a stream: the first MP4 beside it that really exists. */
@@ -86,6 +76,36 @@ async function beside(r) {
     } catch { /* try the next */ }
   }
   return null;
+}
+
+/** What to draw a video from: a file big enough to read what's on screen, then the smallest, then its cover. */
+async function drawn(r) {
+  const files = (r?.mp4 || []).filter((v) => from(v.url, MEDIA));
+  const clear = files.findLast((v) => Math.min(v.w, v.h) >= 360) || files[0] || (r?.hls ? await beside(r) : null);
+  await openRoom();
+  return { videos: [...new Set([clear?.url, files.at(-1)?.url].filter(Boolean))], cover: from(r?.poster, IMAGES) ? r.poster : "" };
+}
+/** Six moments of a video on one picture, or the one showing now. Its cover when the file can't be read. */
+async function picture(to, r, at = 0) {
+  const png = await chrome.runtime.sendMessage({ to, ...(await drawn(r)), at: Number(at) || 0 });
+  return png ? { png } : { error: "none" };
+}
+/** Makes a GIF and saves it beside the MP4s. Answers once the file is there. */
+async function gif({ record: r, at, seconds }) {
+  if (r.locked) return { error: "locked" };
+  const url = await chrome.runtime.sendMessage({ to: "gif", ...(await drawn(r)), at: Number(at) || 0, seconds: Math.min(10, Math.max(1, Number(seconds) || 6)) });
+  if (!url) return { error: "none" };
+  try {
+    const downloadId = await chrome.downloads.download({ url, filename: UFTopics.fileName(r, "Ultrafeed", "gif"), conflictAction: "uniquify", saveAs: false });
+    for (let i = 0; i < 100; i++) {
+      const [f] = await chrome.downloads.search({ id: downloadId });
+      if (f?.state === "complete") return { downloadId };
+      if (!f || f.state === "interrupted") break;
+      await new Promise((ok) => setTimeout(ok, 100));
+    }
+    return { error: "failed" };
+  } catch { return { error: "failed" }; }
+  finally { chrome.runtime.sendMessage({ to: "gif-done", url }).catch(() => {}); }
 }
 
 async function save(r) {
@@ -136,7 +156,9 @@ async function news({ force }) {
 }
 
 const jobs = {
-  sheet,
+  sheet: (m) => picture("sheet", m.record),
+  still: (m) => picture("still", m.record, m.at),
+  gif,
   claude: async (m, tab) => { await go(tab, UFClaude.url(String(m.text).slice(0, 4000))); },
   news,
   seen: (m) => seen(m.items),
