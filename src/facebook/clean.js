@@ -6,6 +6,8 @@
   const KEY = "plain:facebook", PICKS = "filter:facebook";
   const CHATS = "/messages/";
   const root = document.documentElement;
+  // Whether this is the small chat window.
+  let mini = false;
   let plain = true, peek = false, last = "";
 
   // What the Filter can show or hide, and how it starts.
@@ -166,6 +168,9 @@
 :host{all:initial;--card:#fff;--key:#fff;--well:#ececf0;--fg:#18181b;--dim:#5b5b64;--line:rgb(0 0 0/.12);--fill:#18181b;--on:#fafafa;position:fixed;z-index:9999;top:9px;left:50%;transform:translateX(-50%)}
 :host([dark]){--card:#111113;--key:#1b1b1f;--well:#050506;--fg:#fafafa;--dim:#a1a1aa;--line:rgb(255 255 255/.16);--fill:#fafafa;--on:#09090b}
 :host([hidden]),[hidden]{display:none!important}
+/* In the small chat window the bar takes the whole of Facebook's, and holds only the two chats. */
+:host([mini][chats]){box-sizing:border-box;inset:0 0 auto;transform:none;height:56px;display:grid;place-items:center;background:var(--card);border-bottom:1px solid var(--line)}
+:host([mini][chats]) .bar{border-radius:19px}
 .bar,.panel{font:600 13px/1 "Arial Rounded MT Bold","Segoe UI Variable",system-ui,sans-serif;color:var(--fg);border:1px solid var(--line)}
 .bar{display:flex;gap:4px;align-items:center;padding:3px;border-radius:19px;background:var(--well)}
 a,button{all:unset;box-sizing:border-box;height:30px;padding:0 14px;border-radius:15px;display:flex;align-items:center;color:var(--fg);cursor:pointer;white-space:nowrap}
@@ -184,8 +189,9 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
 .foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .foot button{font-size:12px;padding:0 10px}
 :focus-visible{outline:2px solid var(--fg);outline-offset:1px}
-@media (max-width:900px){:host{top:auto;bottom:14px}.panel{top:auto;bottom:46px}}
-</style><div class="bar"><a id="feed">Feed</a><a id="chats" href="${CHATS}">Messenger</a><button id="filter" aria-expanded="false" aria-controls="panel">Filter</button><button id="plain"></button></div>
+/* At the bottom it would cover the box you type in, so in Messenger it stays on top. */
+@media (max-width:1100px){:host(:not([chats])){top:auto;bottom:14px}.panel{top:auto;bottom:46px}}
+</style><div class="bar"><button id="videos" title="Back to your videos">Videos</button><a id="feed">Feed</a><a id="chats" href="${CHATS}">Messenger</a><button id="insta" title="Instagram messages">Instagram</button><button id="filter" aria-expanded="false" aria-controls="panel">Filter</button><button id="plain"></button></div>
 <div class="panel" id="panel" role="group" aria-label="Filter" hidden></div>`;
   const at = (id) => shade.getElementById(id);
   const make = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -206,6 +212,8 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
   const open = (yes) => { at("panel").hidden = !yes; at("filter").setAttribute("aria-expanded", String(yes)); };
   at("filter").onclick = () => open(at("panel").hidden);
   at("plain").onclick = () => setPlain(!plain);
+  at("videos").onclick = () => chrome.runtime.sendMessage({ job: "open" }).catch(() => {});
+  at("insta").onclick = () => chrome.runtime.sendMessage({ job: mini ? "chat" : "inbox", id: "instagram" }).catch(() => {});
   document.addEventListener("pointerdown", (e) => { if (e.target !== host) open(false); }, true);
   shade.addEventListener("keydown", (e) => { if (e.key === "Escape" && !at("panel").hidden) { e.stopPropagation(); open(false); at("filter").focus(); } });
 
@@ -227,12 +235,16 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
     root.dataset.ufOn = Object.keys(on).filter((k) => on[k]).join(" ");
     root.classList.toggle("uf-fb", !plain);
     root.classList.toggle("uf-fb-feed", !plain && isHome());
+    root.classList.toggle("uf-dm", !plain && isChats());
     root.classList.toggle("uf-fb-peek", !plain && peek);
     // No bar on a sign-in page, which has a banner too, or over a full-window photo, story or reel.
     host.hidden = !document.querySelector("[role=banner]") || !!document.querySelector("input[name=pass]") || /^\/(photo|stories|reel|watch|login|checkpoint)/.test(location.pathname);
+    host.toggleAttribute("mini", mini);
+    host.toggleAttribute("chats", isChats());
     host.toggleAttribute("dark", root.classList.contains("__fb-dark-mode"));
-    for (const id of ["feed", "chats", "filter"]) at(id).hidden = plain;
-    if (plain) open(false);
+    for (const id of ["videos", "feed", "chats", "insta", "filter"]) at(id).hidden = plain || (id === "filter" && isChats()) || (mini && isChats() && (id === "videos" || id === "feed"));
+    at("plain").hidden = mini && isChats();
+    if (plain || isChats()) open(false);
     at("feed").href = feed();
     at("feed").setAttribute("aria-current", isHome() ? "page" : "false");
     at("chats").setAttribute("aria-current", isChats() ? "page" : "false");
@@ -283,7 +295,7 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
   }
 
   chrome.runtime.onMessage.addListener((m, _from, reply) => {
-    if (m?.toggle) { setPlain(!plain); reply({ ok: true }); }
+    if (m?.toggle) { if (!mini) setPlain(!plain); reply({ ok: true }); }
   });
   window.addEventListener("message", (e) => {
     if (e.source !== window || e.data?.from !== "ultrafeed-pages" || !Array.isArray(e.data.pages)) return;
@@ -292,10 +304,11 @@ p{margin:0;font-size:12px;line-height:1.45;font-weight:500;color:var(--dim)}
   });
   chrome.storage.onChanged.addListener((c) => {
     if (c[PICKS]) { on = { ...START, ...c[PICKS].newValue }; soon(); }
-    if (c[KEY] && !!c[KEY].newValue !== plain) { plain = !!c[KEY].newValue; last = ""; check(); }
+    if (c[KEY] && !mini && !!c[KEY].newValue !== plain) { plain = !!c[KEY].newValue; last = ""; check(); }
   });
-  chrome.storage.local.get([KEY, PICKS]).then((s) => {
-    plain = !!s[KEY];
+  Promise.all([chrome.storage.local.get([KEY, PICKS]), chrome.runtime.sendMessage({ job: "small" }).catch(() => null)]).then(([s, small]) => {
+    mini = !!small?.yes;
+    plain = !!s[KEY] && !mini;
     on = { ...START, ...s[PICKS] };
     check();
     // A choice that needed another of Facebook's pages leaves the Filter open there.

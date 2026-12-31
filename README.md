@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.svg" width="112" alt="Ultrafeed logo"></p>
 <h1 align="center">Ultrafeed</h1>
-<p align="center">X and Pinterest with only the videos, and Facebook with only Messenger and the people and groups you pick.</p>
+<p align="center">X and Pinterest with only the videos, Facebook with only the people and groups you pick, and your Messenger and Instagram messages.</p>
 <p align="center"><a href="https://camptonsworld.github.io/Ultrafeed/"><b>Website</b></a> · <a href="https://github.com/CamptonsWorld/Ultrafeed/archive/refs/heads/main.zip"><b>Download</b></a> · <a href="#install"><b>Install</b></a></p>
 
 ![Ultrafeed playing every video in the feed at once, then a search for night sky, the deck, one video filling the window, and the news briefing with both sides](docs/header.gif)
@@ -97,8 +97,21 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything you kept, searchable.
 - **News:** a short briefing, updated three times a day: world news, AI, and what's moving forward in America. Each story says what happened, why it matters and what each side says, with links to the reports. Find videos hunts the story. A dot on News means it changed since you read it, and the stories that are new to you say New.
+- **Messages:** beside X and Pinterest in the top bar. Goes to your [Messenger or Instagram chats](#messages), whichever you used last.
 - **View:** the player's look, video length, tile size, and what you've hidden.
 - **Plain X**, **Plain Pinterest:** the normal site. `Alt+U` or the toolbar button switches either way.
+
+### Messages
+
+Messenger and Instagram messages, each in its own tab that stays open. **Videos**, **Messenger** and **Instagram** switch between them.
+
+- They are the sites' own chats, signed in as you are, so replies, photos and calls work as usual. Ultrafeed puts its switcher in place of Instagram's menu, and gives both its dark colours if the site is set to dark.
+- Ultrafeed doesn't read, send or keep messages. On Instagram it does nothing outside your messages.
+- **Plain** or `Alt+U` gives the normal page back.
+
+**Chat window:** the two round buttons at the bottom right of Ultrafeed open Messenger or Instagram as a small window there. Press again to bring it back to the front. It remembers its size.
+
+Facebook and Instagram don't let their pages load inside another site, which is why they get their own tabs and windows. This has only been tested on stand-in sites so far.
 
 ### Facebook
 
@@ -146,6 +159,7 @@ Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows m
 | `src/lib/claude.js` | The message a new Claude chat opens with |
 | `src/lib/news.js` | What a story needs before it's shown: both sides, two sources, safe links |
 | `src/facebook/` | Leaves out the parts of Facebook you don't use |
+| `src/messages/` | The switcher on Instagram's messages, and the dark colours for both inboxes |
 | `src/bg/` | Downloads, cover and frame fingerprints |
 | `src/app/` | The screens |
 

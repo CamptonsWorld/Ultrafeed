@@ -1,0 +1,21 @@
+/* Both inboxes in the Lens dark. The sites draw their chats from these named colours; with a site set to light, nothing changes.
+   clean.js (Facebook) and instagram.js put uf-dm on <html> while an inbox is showing. */
+html.uf-dm:is(.__fb-dark-mode, .__ig-dark-mode),
+html.uf-dm :is(.__fb-dark-mode, .__ig-dark-mode) {
+  --web-wash: #09090b !important;
+  --surface-background: #111113 !important;
+  --card-background: #111113 !important;
+  --messenger-card-background: #111113 !important;
+  --messenger-reply-background: #1b1b1f !important;
+  --chat-incoming-message-bubble-background-color: #232328 !important;
+  --divider: #29292e !important;
+  --ig-primary-background: 9, 9, 11 !important;
+  --ig-secondary-background: 27, 27, 31 !important;
+  --ig-elevated-background: 17, 17, 19 !important;
+  --ig-highlight-background: 27, 27, 31 !important;
+  --ig-stroke-prism: 9, 9, 11 !important;
+  --ig-separator: 41, 41, 46 !important;
+  --ig-elevated-separator: 41, 41, 46 !important;
+}
+/* Instagram's own menu, under Ultrafeed's strip. It keeps its place, so nothing on the page moves. */
+html.uf-dm [data-uf-menu] { visibility: hidden !important }
