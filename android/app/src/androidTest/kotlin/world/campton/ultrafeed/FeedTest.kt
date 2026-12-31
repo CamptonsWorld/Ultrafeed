@@ -90,9 +90,14 @@ class FeedTest {
         assertTrue("no ads", ui { act.clips.list.none { it.item.key == "ig:IGPOST90" || it.item.key.endsWith("POST12") } })
         until("still playing") { act.clips.now?.video == false || (act.clips.clip?.bar?.currentPosition ?: 0) > 300 }
 
-        ui { act.clips.now!!.let { act.onSave(it, false) } }
-        until("saved") { app.store.saved.size == 1 }
-        val s = ui { app.store.saved[0] }
+        ui { act.onHeart(act.clips.now!!, true) }
+        val s = ui { app.store.saved.single() }
+        assertTrue("a heart shows at once", ui { act.hearted(act.clips.now!!) })
+        until("the heart keeps the video in the app") { s.uris.isNotEmpty() && s.uris.all { it.startsWith("file:") } }
+        assertFalse("not in the gallery", ui { s.inGallery })
+        assertEquals("under its topic", ui { s.item.about.top!!.label }, ui { s.group })
+        ui { act.onSave(s.item) }
+        until("saved to the gallery") { s.inGallery }
         val size = app.contentResolver.openAssetFileDescriptor(Uri.parse(s.uris[0]), "r")!!.use { it.length }
         assertTrue("whole file: $size", media.listFiles()!!.any { it.length() == size })
         shot("3-saved-it")
@@ -138,11 +143,12 @@ class FeedTest {
         shot("a-start")
         cookies()
         val now = System.currentTimeMillis()
-        val posts = (20..31).map { n -> Item(if (n % 2 == 0) "ig:LOOK$n" else "tt:75000000000000000$n", if (n % 2 == 0) "ig" else "tt", if (n % 2 == 0) "https://www.instagram.com/reel/LOOK$n/" else "https://www.tiktok.com/@a/video/75000000000000000$n",
+        val posts = (20..39).map { n -> Item(if (n % 2 == 0) "ig:LOOK$n" else "tt:75000000000000000$n", if (n % 2 == 0) "ig" else "tt", if (n % 2 == 0) "https://www.instagram.com/reel/LOOK$n/" else "https://www.tiktok.com/@a/video/75000000000000000$n",
             listOf("clay.studio", "pixelgarden", "boxmaker", "nightdrive")[n % 4], "Printing a tall vase #3dprinting", "https://scontent.cdninstagram.com/p${n % 4 + 1}.jpg?look=$n", listOf(Media(true, listOf("https://scontent.cdninstagram.com/v${n % 4 + 1}.mp4?look=$n"), 360, 640)), 6000, now - n, "", now) }
         ui { act.onItems(act.sites[0], posts) }
         until("plays") { (act.clips.clip?.bar?.currentPosition ?: 0) > 300 }
         shot("b-feed")
+        ui { act.clips.read(true) }; shot("b-words"); ui { act.clips.read(false) }
         slide(act, .75f, .1f) {}
         assertFalse("sliding left to the end is silent", ui { app.store.sound })
         slide(act, .15f, .75f) { shot("b-volume") }
@@ -150,8 +156,8 @@ class FeedTest {
         assertTrue("and loud", app.getSystemService(android.media.AudioManager::class.java).let { it.getStreamVolume(3) > it.getStreamMaxVolume(3) / 2 })
         assertEquals("the feed stays on the same post", 0, ui { act.clips.index })
         for (k in 0..9) {
-            ui { act.onSave(act.clips.now!!, false) }
-            until("saved $k") { app.store.saved.size > k }
+            ui { act.onHeart(act.clips.now!!, true) }
+            until("saved $k") { app.store.saved.size > k && app.store.saved[0].uris.isNotEmpty() }
             if (k == 0) shot("c-saved")
             if (k < 2) { until("picture") { act.clips.clip?.piece?.frame() != null }; ui { act.onClaude(act.clips.now!!, act.clips.clip!!.piece!!.frame()) } }
             val at = ui { act.clips.index }; ui { act.clips.pager.currentItem = at + 1 }; until("next") { act.clips.index == at + 1 }
@@ -177,12 +183,27 @@ class FeedTest {
         assertTrue("the strip is wide", ui { act.clips.wide })
         ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         until("Back closes it") { !act.clips.wide }; shot("d-narrow")
+        ui { act.go("feed") }
+        assertTrue("a hold opens the switcher", ui { named(act.window.decorView, "Feed,").performLongClick() }); shot("h-switch")
+        ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK); SystemClock.sleep(400)
+        ui { act.show("tt") }
+        until("only TikTok") { act.clips.now != null && act.clips.list.all { it.item.site == "tt" } }; shot("h-tiktok")
+        ui { act.show("") }
+        until("mixed again") { act.clips.list.map { it.item.site }.toSet().size == 2 }
+        val film = ui { act.clips.list.first { it.item.video }.item }
+        val w = 90; val h = 160; val px = IntArray(w * h) { i -> (0xFF shl 24) or (i % w * 255 / w shl 16) or (i / w * 255 / h shl 8) or 90 }
+        val drawn = java.io.ByteArrayOutputStream().also { Gif(it, w, h, listOf(px)).apply { add(px, 10); end() } }.toByteArray().let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size)!! }
+        assertTrue("a GIF looks like what went in", px.indices.sumOf { i -> val p = drawn.getPixel(i % w, i / w); listOf(16, 8, 0).sumOf { s -> kotlin.math.abs((p shr s and 255) - (px[i] shr s and 255)) } } / 3.0 / px.size < 9)
+        var gif: Uri? = null; ui { Saver(app).gif(film, null, 1000, 3) { gif = it } }
+        until("a GIF") { gif != null }
+        app.contentResolver.openInputStream(gif!!)!!.use { val b = it.readBytes(); assertEquals("GIF89a", String(b, 0, 6)); val m = android.graphics.Movie.decodeByteArray(b, 0, b.size); assertEquals("three seconds", 3000, m.duration()); File(out, "gif.gif").writeBytes(b) }
         ui { act.go("saved") }
         until("saved posts show a picture") { pictures(act.window.decorView, "@") >= 9 }; shot("e-group"); ui { act.go("claude") }; shot("f-claude"); ui { act.go("mix") }; shot("g-mix")
     }
 
     private fun texts(v: android.view.View): List<android.widget.TextView> = if (v is android.view.ViewGroup) (0 until v.childCount).flatMap { texts(v.getChildAt(it)) } else listOfNotNull(v as? android.widget.TextView)
-    private fun dots(v: android.view.View): android.view.View = find(v) { it.contentDescription == "More" }!!
+    private fun dots(v: android.view.View): android.view.View = named(v, "More")
+    private fun named(v: android.view.View, name: String) = find(v) { it.contentDescription?.startsWith(name) == true }!!
     private fun find(v: android.view.View, f: (android.view.View) -> Boolean): android.view.View? = if (f(v)) v else (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it), f) } }
     private fun shows(v: android.view.View, s: String) = texts(v).any { s in it.text }
     private fun tap(v: android.view.View, s: String) { var at: android.view.View? = texts(v).first { s in it.text }; while (at != null && !at.performClick()) at = at.parent as? android.view.View }

@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -88,6 +89,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val code = assets.open("x-parse.js").bufferedReader().readText() + "\n" + assets.open("parse.js").bufferedReader().readText() + "\n" + assets.open("reader.js").bufferedReader().readText()
         sites = listOf(Site(this, "ig", "Instagram", webs, code, this), Site(this, "tt", "TikTok", webs, code, this), Site(this, "x", "X", webs, code, this))
         fill(); look()
+        // A heart whose video hadn't finished loading last time.
+        val at = System.currentTimeMillis(); store.saved.filter { it.uris.isEmpty() && it.item.fresh(at) }.forEach(::load)
         if (!Site.supported()) say("Update Android System WebView in the Play Store, then reopen Ultrafeed.")
         if (state == null) receive(intent)
         val news = updater.news()
@@ -158,18 +161,70 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         for ((id, label) in listOf("feed" to "Feed", "news" to "News", "saved" to "Saved", "claude" to "Claude", "mix" to "Mix")) {
             val on = tab == id
             val n = if (id == "claude") tray.pictures.size else 0
+            var hold: (MotionEvent) -> Unit = {}
             val v = FrameLayout(this).apply {
                 val dot = n > 0 || (id == "news" && !on && app.news.fresh)
-                contentDescription = if (n > 0) "$label, $n waiting" else if (dot) "$label, new briefing" else label; isSelected = on
+                contentDescription = if (id == "feed") "Feed, ${Site.NAMES[store.only] ?: "all sites"}. Hold to switch" else if (n > 0) "$label, $n waiting" else if (dot) "$label, new briefing" else label; isSelected = on
                 if (on) addView(View(context).apply { background = Ui.round(Ui.KEY, dp(21).toFloat(), 0) }, Ui.at(dp(60), dp(42), Gravity.CENTER))
-                addView(ImageView(context).apply { setImageDrawable(if (id == "claude") Ui.icon(context, id, 28, Ui.CLAUDE) else Ui.emoji(context, id, 28)) }, Ui.at(dp(28), dp(28), Gravity.CENTER))
+                addView(ImageView(context).apply { setImageDrawable(Flat.get(context, id, 27)) }, Ui.at(dp(27 + 2 * Flat.ROOM), dp(27 + 2 * Flat.ROOM), Gravity.CENTER))
+                // One site only: its mark sits on the play button.
+                if (id == "feed" && store.only.isNotEmpty()) addView(ImageView(context).apply { background = Ui.round(Ui.BG, dp(10).toFloat(), 0); setPadding(dp(4), dp(4), dp(4), dp(4)); setImageDrawable(Ui.icon(context, store.only, 12, Ui.FG)) }, Ui.at(dp(20), dp(20), Gravity.CENTER).apply { leftMargin = dp(15); topMargin = dp(13) })
                 // Pictures are waiting for Claude, or there's a briefing you haven't read.
                 if (dot) addView(View(context).apply { background = Ui.round(Ui.FG, dp(4).toFloat(), 0) }, Ui.at(dp(8), dp(8), Gravity.CENTER).apply { leftMargin = dp(19); bottomMargin = dp(13) })
                 setOnClickListener { if (tab == id && id == "feed") refresh() else go(id) }
+                if (id == "feed") setOnLongClickListener { hold = switcher(this); true }
             }
-            bar.addView(Ui.weigh(v), LinearLayout.LayoutParams(0, dp(54), 1f))
+            bar.addView(Ui.weigh(v) { hold(it) }, LinearLayout.LayoutParams(0, dp(54), 1f))
         }
     }
+
+    /** Holding the play button: every feed mixed, or one site. Tap one, or slide to it and let go. */
+    private fun switcher(by: View): (MotionEvent) -> Unit {
+        val col = Ui.column(this).apply { background = Ui.round(Ui.CARD, dp(20).toFloat()); setPadding(dp(6), dp(6), dp(6), dp(6)) }
+        val w = android.widget.PopupWindow(col, dp(216), Ui.WRAP, true).apply { elevation = dp(12).toFloat(); isOutsideTouchable = true; setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)) }
+        val rows = (listOf("" to "Mix") + sites.map { it.id to it.name }).map { (id, name) ->
+            val on = store.only == id
+            val v = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(54); setPadding(dp(8), 0, dp(14), 0); isSelected = on
+                background = Ui.round(if (on) Ui.KEY else Ui.CARD, dp(14).toFloat(), 0); contentDescription = "$name feed"
+                addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER; setImageDrawable(if (id == "") Flat.get(context, "all", 24) else Ui.icon(context, id, 24, Ui.FG)) }, LinearLayout.LayoutParams(dp(40), dp(40)))
+                addView(Ui.text(context, name, 16f, Ui.FG, true).apply { setPadding(dp(8), 0, 0, 0) }, LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
+                if (on) addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, "check", 20, Ui.FG)) }, LinearLayout.LayoutParams(dp(20), dp(20)))
+                else if (id != "" && !sites.first { it.id == id }.signedIn) addView(Ui.text(context, "Sign in", 12.5f, Ui.DIM))
+                setOnClickListener { w.dismiss(); show(id) }
+            }
+            col.addView(Ui.weigh(v), LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP)); v
+        }
+        col.measure(View.MeasureSpec.makeMeasureSpec(dp(216), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+        val spot = IntArray(2); by.getLocationInWindow(spot)
+        by.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); hidePill.run()
+        w.showAtLocation(root, Gravity.TOP or Gravity.START, spot[0] + dp(8), spot[1] - col.measuredHeight - dp(8))
+        col.alpha = 0f; col.scaleX = .9f; col.scaleY = .9f; col.pivotX = dp(30).toFloat(); col.pivotY = col.measuredHeight.toFloat()
+        col.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140)
+        var over: View? = null
+        return { e ->
+            val at = IntArray(2)
+            val now = rows.firstOrNull { it.getLocationOnScreen(at); e.rawX >= at[0] && e.rawX < at[0] + it.width && e.rawY >= at[1] && e.rawY < at[1] + it.height }
+            if (e.actionMasked == MotionEvent.ACTION_MOVE && now !== over) {
+                rows.forEach { (it.background as android.graphics.drawable.GradientDrawable).setColor(if (it === now || (now == null && it.isSelected)) Ui.KEY else Ui.CARD) }
+                over = now; now?.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+            } else if (e.actionMasked == MotionEvent.ACTION_UP && w.isShowing) now?.performClick()
+        }
+    }
+    /** Shows one site's posts, or all of them mixed. What was lined up for the other choice waits. */
+    fun show(only: String) {
+        if (only != store.only) {
+            store.only = only; store.keep()
+            val waiting = clips.list.drop(maxOf(clips.index, 0)).map { it.item }
+            clips.leave(); clips.reset(emptyList())
+            feed.putBack(waiting); feed.sift()
+            budget = 30; restart(); sites.forEach { it.again() }; fill(); looked = "?"
+        }
+        go("feed")
+        val s = sites.firstOrNull { it.id == only }
+        if (s != null && !s.signedIn) openSite(s) else say(if (s == null) "All your feeds, mixed" else "Only ${s.name}")
+    }
+    private fun restart() { fed = android.os.SystemClock.elapsedRealtime() }
 
     fun go(id: String) {
         clips.narrow()
@@ -218,19 +273,19 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             shownSite?.checkIn()
             askUpdate()
             fill()
-            if (feed.waiting < 10 && budget > 0 && shownSite == null) { if (live().count { it.step(pagesOf(it)) } > 0) budget-- } else if (shownSite == null) sites.forEach { it.rest() }
+            if (feed.waiting < 10 && budget > 0 && shownSite == null) { val on = live(); (sites - on.toSet()).forEach { it.rest() }; if (on.count { it.step(pagesOf(it)) } > 0) budget-- } else if (shownSite == null) sites.forEach { it.rest() }
             look()
             main.postDelayed(this, 1000)
         }
     }
     private fun pagesOf(s: Site): List<Stop> {
-        val own = Page.entries.filter { it.site == s.id && it.name in store.pages }.map { Stop(it.name, it.url) }
+        val own = Page.entries.filter { it.site == s.id && it.name in store.pages }.ifEmpty { if (s.id == store.only) Page.entries.filter { it.site == s.id && it.first } else emptyList() }.map { Stop(it.name, it.url) }
         if (s.id != "tt" || own.isEmpty() || !store.tags) return own
         // TikTok's own page for each topic that's on, a different one each day.
         val day = (System.currentTimeMillis() / 86_400_000).toInt()
         return own + Topic.entries.filter { it.name in store.topics && it.tags.isNotEmpty() }.map { Stop("", "https://www.tiktok.com/tag/" + it.tags[day % it.tags.size]) }
     }
-    private fun live() = sites.filter { it.signedIn && pagesOf(it).isNotEmpty() }
+    private fun live() = sites.filter { it.signedIn && (store.only.isEmpty() || it.id == store.only) && pagesOf(it).isNotEmpty() }
 
     /** Keeps four posts lined up. Choosing them late lets the order follow what was just watched. */
     private fun fill() {
@@ -254,6 +309,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val signed = sites.any { it.signedIn }
         val state = when {
             clips.list.isNotEmpty() -> ""
+            store.only.isNotEmpty() && signed && sites.first { it.id == store.only }.let { !it.signedIn } -> "sign"
             !signed -> if (updater.on && !updater.allowed) "in, updates" else "in"
             live().isEmpty() -> "off"
             budget <= 0 || live().all { it.dry } -> "end"
@@ -270,8 +326,9 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             "in", "in, updates" -> { head("Sign in to fill your feed"); sub("You sign in on each site's own page. One is enough. Ultrafeed never sees your password."); for (s in sites) add(Ui.key(this, "Sign in to ${s.name}", s.id == "ig", s.id) { openSite(s) }, if (s.id == "ig") 20 else 10)
                 sub("X can suspend accounts for this. Use a second one there.")
                 if (state != "in") { sub("Android also needs your yes, once, before Ultrafeed can update itself."); add(Ui.key(this, "Allow updates") { allowUpdates() }, 10) } }
+            "sign" -> { val s = sites.first { it.id == store.only }; head("Sign in to ${s.name}"); sub("You're looking at ${s.name} only."); add(Ui.key(this, "Sign in", true, s.id) { openSite(s) }, 18); add(Ui.key(this, "Show Mix") { show("") }, 10) }
             "off" -> { head("Every feed is off"); add(Ui.key(this, "Open Mix", true) { go("mix") }, 18) }
-            "end" -> { head("Nothing new right now"); if (store.topics.size < Topic.entries.size) sub("Nothing new on your topics, that is."); add(Ui.key(this, "Look again", true, "again") { refresh() }, 18); add(Ui.key(this, "Choose topics") { go("mix") }, 10) }
+            "end" -> { head("Nothing new right now"); if (store.topics.size < Topic.entries.size) sub("Nothing new on your topics, that is."); add(Ui.key(this, "Look again", true, "again") { refresh() }, 18); add(Ui.key(this, "Choose topics") { go("mix") }, 10); if (store.only.isNotEmpty()) add(Ui.key(this, "Show Mix") { show("") }, 10) }
             "wait" -> { add(ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Ui.FG) }); sub("Getting your feeds") }
         }
         playing()
@@ -321,7 +378,6 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val i = clips.list.indexOfFirst { it.item.key == item.key }
         if (i >= 0) main.post { clips.removeAt(clips.list.indexOfFirst { it.item.key == item.key }); fill(); look() }
     }
-    override fun isSaved(item: Item) = store.saved.any { it.item.key == item.key }
 
     /** What the three dots show in the widened strip: what can be done with this post, then every setting from Mix. */
     override fun onMore(item: Item) {
@@ -339,11 +395,13 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 addView(Ui.text(context, label, 11.5f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
                 setOnClickListener { c.narrow(); go() }; Ui.weigh(this)
             }
-            val tiles = listOf(
+            val tiles = listOfNotNull(
+                tile("save", if (item.video) "Save MP4" else "Save") { onSave(item) },
+                if (!item.video) null else tile("gif", "GIF") { val at = c.time; sheet("Make a GIF from here") { col, d -> for (n in listOf(3, 6, 10)) col.addView(line("$n seconds") { d.dismiss(); onGif(item, n, at) }) } },
+                tile("picture", "Copy frame") { onFrame(c.clip?.piece?.frame()) },
                 tile("plus", "See more") { seeMore(item) },
                 tile("minus", "See less") { seeLess(item) },
                 tile("hide", "Hide person") { hide(item) },
-                tile("share", "Share") { share(item) },
                 tile(if (store.sound) "sound" else "mute", if (store.sound) "Sound off" else "Sound on") { store.sound = !store.sound; store.keep(); clips.hear(); viewer?.hear() },
                 tile(item.site, Site.NAMES.getValue(item.site)) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } },
             )
@@ -351,6 +409,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 col.addView(LinearLayout(this).apply { three.forEachIndexed { k, t -> addView(t, LinearLayout.LayoutParams(0, dp(84), 1f).apply { if (k > 0) marginStart = dp(8) }) } },
                     LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { if (n > 0) topMargin = dp(8) })
             }
+            col.addView(Ui.text(this, "Send to a friend", 15f, Ui.FG, true), LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = dp(20); bottomMargin = dp(10) })
+            col.addView(friendRow(item, 46) { c.narrow() }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP))
             settings(col, 26, { c.narrow() }) { val y = scroll.scrollY; changed = true; store.keep(); fill(); scroll.post { scroll.scrollTo(0, y) } }
         }
         fill()
@@ -385,66 +445,162 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         val col = Ui.column(this).apply { background = Ui.round(Ui.CARD, dp(20).toFloat()); setPadding(dp(6), dp(6), dp(6), dp(6)) }
         val w = android.widget.PopupWindow(col, dp(236), Ui.WRAP, true).apply { elevation = dp(12).toFloat(); isOutsideTouchable = true; setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT)) }
         fun row(icon: String, label: String, go: () -> Unit) = col.addView(LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(48); setPadding(dp(12), 0, dp(12), 0); background = Ui.round(Ui.CARD, dp(14).toFloat(), 0)
+            gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(46); setPadding(dp(12), 0, dp(12), 0); background = Ui.round(Ui.CARD, dp(14).toFloat(), 0)
             addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, icon, 22, Ui.FG)) }, LinearLayout.LayoutParams(dp(22), dp(22)))
             addView(Ui.text(context, label, 15f, Ui.FG, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(14), 0, 0, 0) })
             setOnClickListener { w.dismiss(); go() }; Ui.weigh(this)
         }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP))
+        val c = viewer ?: clips; val at = c.time
+        col.addView(Ui.text(this, "Send to a friend", 12.5f, Ui.DIM, true).apply { setPadding(dp(12), dp(10), dp(12), dp(8)) })
+        col.addView(friendRow(item, 42) { w.dismiss() }.apply { setPadding(dp(10), 0, dp(10), dp(8)) }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP))
+        row("save", if (item.video) "Save MP4" else "Save pictures") { onSave(item) }
+        if (item.video) col.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(46); setPadding(dp(12), 0, dp(4), 0)
+            addView(ImageView(context).apply { setImageDrawable(Ui.icon(context, "gif", 22, Ui.FG)) }, LinearLayout.LayoutParams(dp(22), dp(22)))
+            addView(Ui.text(context, "GIF", 15f, Ui.FG, true).apply { setPadding(dp(14), 0, 0, 0) }, LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
+            for (n in listOf(3, 6, 10)) addView(Ui.chip(context, "${n}s", false) { w.dismiss(); onGif(item, n, at) }.apply { setPadding(dp(11), 0, dp(11), 0); contentDescription = "Make a $n second GIF" }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { marginStart = dp(4) })
+        }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP))
+        row("picture", "Copy this frame") { onFrame(c.clip?.piece?.frame()) }
         row("plus", "See more") { seeMore(item) }
         row("minus", "See less") { seeLess(item) }
         item.about.top?.let { t -> if (viewer == null && t.name in store.topics) row("close", "Turn off ${t.label}") {
             store.topics -= t.name; store.keep(); sift(); next(); say("${t.label} is off", "Undo") { store.topics += t.name; store.keep(); sift() }
         } }
         row("hide", "Hide @${item.who}") { hide(item) }
-        row("save", "Save to a group") { onSave(item, true) }
-        row("share", "Share") { share(item) }
+        kept(item)?.let { s -> row("shelf", "Move to another topic") { chooseGroup("Move to") { move(s, it) } } }
         row(item.site, "Open in ${Site.NAMES.getValue(item.site)}") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link))) } }
         col.measure(View.MeasureSpec.makeMeasureSpec(dp(236), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
-        val at = IntArray(2); by.getLocationInWindow(at)
+        val spot = IntArray(2); by.getLocationInWindow(spot)
         by.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); hidePill.run()
-        w.showAtLocation(root, Gravity.TOP or Gravity.START, at[0] - dp(236) - dp(12), maxOf(top + dp(8), at[1] + by.height - col.measuredHeight))
+        w.showAtLocation(root, Gravity.TOP or Gravity.START, spot[0] - dp(236) - dp(8), maxOf(top + dp(8), spot[1] + by.height - col.measuredHeight))
         col.alpha = 0f; col.scaleX = .9f; col.scaleY = .9f; col.pivotX = dp(236).toFloat(); col.pivotY = col.measuredHeight.toFloat()
         col.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140)
     }
     override fun onLink(item: Item) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", item.link)); say("Link copied") }
     private fun next() { val c = viewer ?: clips; if (c.index + 1 < c.list.size) c.pager.currentItem = c.index + 1 }
 
+    private val friends by lazy { Friends(this, store) }
+    /** The phone's messaging apps in a row, then the share sheet for everything else. */
+    private fun friendRow(item: Item, size: Int, done: () -> Unit) = Ui.strip(this, friends.ways().map { w ->
+        ImageView(this).apply { setImageDrawable(w.icon); contentDescription = "Send in ${w.name}"; layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)); setOnClickListener { done(); sendTo(item, w) }; Ui.weigh(this) }
+    } + ImageView(this).apply {
+        setImageDrawable(Ui.icon(context, "share", 20, Ui.FG)); scaleType = ImageView.ScaleType.CENTER; background = Ui.round(Ui.KEY, dp(size / 2).toFloat()); contentDescription = "Other apps and people"
+        layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)); setOnClickListener { done(); share(item) }; Ui.weigh(this)
+    })
+    /** Opens the app on its list of chats with the post in hand. The person picks who, and sends it. */
+    private fun sendTo(item: Item, to: Friends.Way) {
+        friends.used(to.pack)
+        fun hand(files: List<Uri>) {
+            val i = Intent(if (files.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).setPackage(to.pack)
+            if (files.isEmpty()) i.setType("text/plain").putExtra(Intent.EXTRA_TEXT, item.link)
+            else {
+                i.type = if (item.video) "video/mp4" else "image/*"
+                if (files.size > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files)) else i.putExtra(Intent.EXTRA_STREAM, files[0])
+                i.clipData = ClipData.newUri(contentResolver, "post", files[0]).apply { files.drop(1).forEach { addItem(ClipData.Item(it)) } }
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            if (runCatching { startActivity(i) }.isFailure) { if (files.isEmpty()) share(item) else hand(emptyList()) }
+        }
+        val had = files(item)
+        if (item.locked || to.link) return hand(emptyList())
+        if (had != null) return hand(had)
+        say("Getting the video ready")
+        val dir = File(cacheDir, "out/send"); dir.listFiles()?.forEach { it.delete() }
+        saver.save(item, null, inside = dir) { uris -> hidePill.run(); if (front) hand(uris?.map { own(File(Uri.parse(it).path!!)) }.orEmpty()) }
+    }
+    /** A kept post's files, in a form other apps may read. */
+    private fun files(item: Item) = kept(item)?.uris?.takeIf { it.isNotEmpty() }?.map { u -> Uri.parse(u).let { if (it.scheme == "file") own(File(it.path!!)) else it } }
+
     private fun share(item: Item) {
-        val files = store.saved.firstOrNull { it.item.key == item.key }?.uris
+        val files = files(item)
         val i = Intent(if ((files?.size ?: 0) > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND)
         if (files == null) { i.type = "text/plain"; i.putExtra(Intent.EXTRA_TEXT, item.link) }
-        else { i.type = if (item.video) "video/mp4" else "image/*"; val u = ArrayList(files.map(Uri::parse)); if (u.size > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, u) else i.putExtra(Intent.EXTRA_STREAM, u[0]); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        else { i.type = if (item.video) "video/mp4" else "image/*"; val u = ArrayList(files); if (u.size > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, u) else i.putExtra(Intent.EXTRA_STREAM, u[0]); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         startActivity(Intent.createChooser(i, null))
     }
 
     /* Saving */
 
-    override fun onSave(item: Item, choose: Boolean) {
-        val had = store.saved.firstOrNull { it.item.key == item.key }
-        if (had != null) { chooseGroup("Move to") { move(had, it) }; return }
-        if (choose) chooseGroup("Save to") { keep(item, it) } else keep(item, store.group.ifEmpty { store.groups.firstOrNull() ?: "Saved" })
+    override fun hearted(item: Item) = kept(item)?.heart == true
+    private fun kept(item: Item) = store.saved.firstOrNull { it.item.key == item.key }
+    private fun topicOf(item: Item) = item.about.top?.label ?: "Everything else"
+    private fun redrawSaved() { if (tab == "saved" && viewer == null) go("saved") }
+
+    /** A heart keeps the post inside Ultrafeed, under its topic. Nothing is liked on the site and nothing goes to the gallery. */
+    override fun onHeart(item: Item, off: Boolean) {
+        val had = kept(item); val c = viewer ?: clips
+        if (had?.heart == true) {
+            if (!off) { c.beat(); return }
+            had.heart = false; store.keep(true)
+            if (had.inGallery) say("Heart removed. It stays in Saved while you have the MP4.", "Undo") { had.heart = true; store.keep(true); c.chrome() }
+            else forget(had, "Removed from Saved")
+        } else if (had != null) { had.heart = true; store.keep(true); c.beat(); say("In Saved, under ${had.group}", "Move") { chooseGroup("Move to") { move(had, it) } } }
+        else { val s = heart(item); c.beat(); say("In Saved, under ${s.group}", "Move") { chooseGroup("Move to") { move(s, it) } } }
+        c.chrome()
     }
+    private fun heart(item: Item): Saved {
+        val s = Saved(item, topicOf(item), emptyList(), System.currentTimeMillis())
+        if (s.group !in store.groups) store.groups += s.group
+        store.saved.add(0, s); feed.ranker.learn(item, 3.0); store.keep(true); load(s)
+        return s
+    }
+    /** Addresses run out within hours, so a heart brings the video itself into the app. */
+    private fun load(s: Saved) {
+        if (s.item.locked || s.uris.isNotEmpty() || !saving.add(s.item.key)) return
+        saver.save(s.item, null) { uris ->
+            saving -= s.item.key
+            if (s !in store.saved || s.inGallery) uris?.let(saver::delete)
+            else if (uris != null) { s.uris = uris; store.keep(true); redrawSaved() }
+            else if (s.item.site != "x") { store.saved -= s; store.keep(true); (viewer ?: clips).chrome(); redrawSaved(); say("Couldn't keep @${s.item.who}'s post. The address may have run out.", "Open it") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.item.link))) } } }
+        }
+    }
+    /** Takes a post out of Saved. Its files go only once Undo has passed. */
+    private fun forget(s: Saved, words: String) {
+        store.saved -= s; store.keep(true); redrawSaved()
+        var back = false
+        say(words, "Undo") { back = true; s.heart = true; if (kept(s.item) == null) { store.saved.add(0, s); store.saved.sortByDescending { it.at } }; store.keep(true); (viewer ?: clips).chrome(); redrawSaved(); load(s) }
+        main.postDelayed({ if (!back && s.uris.none { u -> store.saved.any { u in it.uris } }) saver.delete(s.uris) }, 5200)
+    }
+
     private val saving = HashSet<String>()
-    private fun keep(item: Item, to: String, quiet: Boolean = false) {
-        if (item.locked) { if (!quiet) say("The creator turned downloads off"); return }
-        if (!saving.add(item.key)) return
-        val c = viewer ?: clips
-        c.saving()
-        saver.save(item, to) { uris ->
-            saving -= item.key
+    /** Puts the MP4, or the pictures, in the phone's gallery. */
+    fun onSave(item: Item) {
+        val had = kept(item)
+        if (item.locked) { say("The creator turned downloads off"); return }
+        if (had?.inGallery == true) { say("Already in your gallery", "Share") { share(item) }; return }
+        if (!saving.add("mp4 " + item.key)) return
+        say(if (item.video) "Saving the MP4" else "Saving the pictures")
+        val to = had?.group ?: topicOf(item)
+        saver.save(item, to, had?.uris.orEmpty()) { uris ->
+            saving -= "mp4 " + item.key
             if (uris == null) say("Couldn't save it. The address may have run out.", "Try again") { grab(item.link) }
             else {
                 if (to !in store.groups) store.groups += to
-                val s = Saved(item, to, uris, System.currentTimeMillis())
-                store.saved.add(0, s); store.group = to
-                feed.ranker.learn(item, 3.0); store.keep(true)
-                if (!quiet) say("Saved to $to", "Move") { chooseGroup("Move to") { move(s, it) } }
-                if (tab == "saved") go("saved")
+                val now = kept(item)
+                if (now != null) { saver.delete(now.uris); now.uris = uris; if (now.group != to) saver.move(now) } else { store.saved.add(0, Saved(item, to, uris, System.currentTimeMillis(), false)); feed.ranker.learn(item, 3.0) }
+                store.keep(true); say("Saved to your gallery", "Share") { share(item) }
+                redrawSaved()
             }
-            c.chrome()
+            (viewer ?: clips).chrome()
         }
     }
-    private fun move(s: Saved, to: String) { s.group = to; store.group = to; saver.move(s); store.keep(true); say("Moved to $to"); if (tab == "saved" && viewer == null) go("saved") }
+    private fun onGif(item: Item, seconds: Int, at: Long) {
+        if (item.locked) { say("The creator turned downloads off"); return }
+        if (!saving.add("gif")) { say("Still making the last GIF"); return }
+        say("Making the GIF")
+        saver.gif(item, kept(item)?.uris?.firstOrNull(), at, seconds) { u ->
+            saving -= "gif"
+            if (u == null) say("That video couldn't be made into a GIF") else say("GIF saved to your gallery", "Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/gif").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) }
+        }
+    }
+    private fun onFrame(picture: Bitmap?) {
+        if (picture == null) { say("Wait for the picture to load"); return }
+        val f = File(File(cacheDir, "out").apply { mkdirs() }, "frame.png")
+        f.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newUri(contentResolver, "frame", own(f))); say("Frame copied. Paste it anywhere")
+    }
+    private fun own(f: File) = androidx.core.content.FileProvider.getUriForFile(this, "world.campton.ultrafeed.files", f)
+    private fun move(s: Saved, to: String) { s.group = to; if (to !in store.groups) store.groups += to; saver.move(s); store.keep(true); say("Moved to $to"); if (tab == "saved" && viewer == null) go("saved") }
 
     private fun chooseGroup(title: String, then: (String) -> Unit) = sheet(title) { col, d ->
         for (g in store.groups) col.addView(line(g) { d.dismiss(); then(g) })
@@ -461,17 +617,17 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         s.open(url, key)
         main.postDelayed({ if (s.wanted != null) { s.wanted = null; s.again(); say("Couldn't find a video at that link", "Open it") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } } } }, 25_000)
     }
-    override fun onPost(site: Site, item: Item) { site.again(); if (isSaved(item)) say("You already saved this") else keep(item, store.group.ifEmpty { store.groups.firstOrNull() ?: "Saved" }) }
+    override fun onPost(site: Site, item: Item) { site.again(); onSave(item) }
 
     private fun savedScreen() {
         val col = Ui.column(this).apply { setPadding(dp(16), dp(12), dp(16), dp(24)) }
         val link = Ui.field(this, "Paste an Instagram, TikTok or X link").apply { isSingleLine = true; imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE; setOnEditorActionListener { v, _, _ -> grab(v.text.toString()); setText(""); true } }
         col.addView(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; addView(link, LinearLayout.LayoutParams(0, Ui.WRAP, 1f)); addView(Ui.key(context, "Save", true) { grab(link.text.toString()); link.setText("") }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { marginStart = dp(8) }) })
-        val names = listOf("") + store.groups
+        val names = listOf("") + store.groups.sortedBy { g -> store.saved.none { it.group == g } }
         if (group !in names) group = ""
         col.addView(Ui.strip(this, names.map { g -> val n = store.saved.count { g == "" || it.group == g }; Ui.chip(this, (if (g == "") "All" else g) + if (n > 0) "  $n" else "", g == group) { group = g; go("saved") }.apply { if (g != "") setOnLongClickListener { groupMenu(g); true } } }), LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(14); bottomMargin = dp(14) })
         val list = store.saved.filter { group == "" || it.group == group }
-        if (list.isEmpty()) col.addView(Ui.text(this, "Double-tap a post to save it here. Hold Save to pick the group.", 14.5f, Ui.DIM).apply { setPadding(0, dp(24), 0, 0) })
+        if (list.isEmpty()) col.addView(Ui.text(this, "Press the heart on any post. It's kept here, sorted by topic.", 14.5f, Ui.DIM).apply { setPadding(0, dp(24), 0, 0) })
         val w = (resources.displayMetrics.widthPixels - dp(32) - dp(12)) / 3
         list.take(300).chunked(3).forEachIndexed { r, three ->
             val row = LinearLayout(this)
@@ -488,7 +644,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         screen.addView(ScrollView(this).apply { addView(col) })
     }
     /** Small pictures come from the saved files, because the sites' own cover addresses run out. */
-    private fun thumb(v: ImageView, s: Saved) = app.io.execute {
+    private fun thumb(v: ImageView, s: Saved): Unit = if (s.uris.isEmpty() || (!s.item.video && !s.inGallery)) { v.load(s.uris.firstOrNull()?.let(Uri::parse) ?: app.rewrite(Uri.parse(s.item.cover))); Unit } else app.io.execute {
         val uri = Uri.parse(s.uris[0])
         val b = runCatching { contentResolver.loadThumbnail(uri, android.util.Size(360, 480), null) }.getOrNull()
             ?: runCatching { android.media.MediaMetadataRetriever().run { try { setDataSource(this@MainActivity, uri); getScaledFrameAtTime(0, 0, 360, 480) } finally { release() } } }.getOrNull()
@@ -496,15 +652,12 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
     }
     private fun savedMenu(s: Saved) = sheet("@${s.item.who}") { col, d ->
         fun add(label: String, go: () -> Unit) = col.addView(line(label) { d.dismiss(); go() })
-        add("Move to another group") { chooseGroup("Move to") { move(s, it) } }
-        add("Share file") { share(s.item) }
+        add("Move to another topic") { chooseGroup("Move to") { move(s, it) } }
+        if (!s.inGallery && !s.item.locked) add(if (s.item.video) "Save MP4 to the gallery" else "Save to the gallery") { onSave(s.item) }
+        add("Share") { share(s.item) }
         add("Copy link") { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", s.item.link)); say("Link copied") }
         add("Delete") {
-            store.saved.remove(s); go("saved")
-            // The file goes only once Undo has passed.
-            var undone = false
-            say("Deleted", "Undo") { undone = true; store.saved.add(0, s); store.saved.sortByDescending { it.at }; go("saved") }
-            main.postDelayed({ if (!undone) { saver.delete(s); store.keep(true) } }, 5200)
+            forget(s, "Deleted")
         }
     }
     private fun groupMenu(g: String) = sheet(g) { col, d ->
@@ -519,7 +672,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         viewer = v
         body.addView(v, Ui.at(Ui.FILL, Ui.FILL))
         v.addView(Ui.iconKey(this, "close", "Close") { closeViewer() }.apply { background = Ui.round(Ui.GLASS, dp(22).toFloat()) }, Ui.at(dp(44), dp(44), Gravity.START or Gravity.TOP).apply { topMargin = top + dp(8); marginStart = dp(12) })
-        v.reset(list.map { Clips.Entry(it.item, it.uris) }, at)
+        v.reset(list.map { Clips.Entry(it.item, it.uris.ifEmpty { null }) }, at)
         playing()
     }
     private fun closeViewer() { val v = viewer ?: return; viewer = null; v.run(false); v.release(); body.removeView(v); if (tab == "saved") go("saved") }
@@ -606,8 +759,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         if (tray.has(item.link)) { say("Already lined up for Claude", "Send now") { sendTray() }; return }
         tray.add(picture, item.link); feed.ranker.learn(item, 1.5); tabs(); c.hop()
         if (tray.note.isBlank()) tray.note = "Look at each post, tell me in a line what it is and why it might be useful, and sort them into groups: ${store.groups.joinToString(", ")}, or a better one. End with a list I can save."
-        if (store.saved.none { it.item.key == item.key }) keep(item, store.group.ifEmpty { store.groups.firstOrNull() ?: "Saved" }, true)
-        say((if (item.locked) "Not saved, the creator turned downloads off. " else "Saved. ") + "${tray.pictures.size} for Claude", "Send now") { sendTray() }
+        if (kept(item) == null) { heart(item); c.chrome() }
+        say("Saved. ${tray.pictures.size} for Claude", "Send now") { sendTray() }
     }
     private fun sendTray() {
         val project = store.projects.firstOrNull { it.name == store.project }?.name.orEmpty()

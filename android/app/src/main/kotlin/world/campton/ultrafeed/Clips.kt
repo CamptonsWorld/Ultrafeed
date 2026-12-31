@@ -14,6 +14,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.drawable.toBitmap
 import androidx.media3.common.AudioAttributes
@@ -214,7 +216,7 @@ class Clip(ctx: Context, private val on: Taps) : FrameLayout(ctx) {
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     interface Host {
-        fun onSave(item: Item, choose: Boolean)
+        fun onHeart(item: Item, off: Boolean)
         fun onClaude(item: Item, picture: Bitmap?)
         fun onMore(item: Item)
         fun onQuick(item: Item, by: View)
@@ -223,7 +225,7 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         fun onLeft(item: Item, watched: Double, ms: Long)
         fun onAt(index: Int)
         fun onBroken(item: Item)
-        fun isSaved(item: Item): Boolean
+        fun hearted(item: Item): Boolean
     }
     class Entry(val item: Item, val files: List<String>?)
 
@@ -237,17 +239,23 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     private val who = Ui.text(ctx, "", 13f, Ui.FG, true).apply { setShadowLayer(6f, 0f, 1f, 0x99000000.toInt()); maxLines = 1 }
     /** What the app takes the post to be about. A tap opens the topic switches. */
     private val kind = Ui.text(ctx, "", 12.5f, Ui.FG, true).apply { gravity = Gravity.CENTER; background = Ui.round(Ui.GLASS, dp(16).toFloat()); minHeight = dp(32); setPadding(dp(12), 0, dp(12), 0); setOnClickListener { now?.let(host::onTopics) }; Ui.weigh(this) }
+    /** Beside the @: opens the post's own words, with no replies or counts. */
+    private val open = Ui.flatKey(ctx, "open", "Read the post", 18) { read(words.visibility != VISIBLE) }.apply { rotation = 180f }
+    private val words = object : ScrollView(ctx) {
+        override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec((this@Clips.height * .45f).toInt(), MeasureSpec.AT_MOST))
+    }.apply { visibility = GONE; background = Ui.round(0xE6111113.toInt(), dp(16).toFloat()); clipToOutline = true; isVerticalScrollBarEnabled = false }
+    private val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val wave = Wave(ctx)
     private val audio = ctx.getSystemService(android.media.AudioManager::class.java)
-    private val claude = Ui.iconKey(ctx, "claude", "Send to Claude") { now?.let { host.onClaude(it, clip?.piece?.frame()) } }
-    private val save = Ui.iconKey(ctx, "save", "Save MP4", 28) { now?.let { host.onSave(it, false) } }.apply { setOnLongClickListener { now?.let { host.onSave(it, true) }; true } }
+    private val claude = Ui.flatKey(ctx, "claude", "Send to Claude") { now?.let { host.onClaude(it, clip?.piece?.frame()) } }
+    private val heart = Ui.flatKey(ctx, "heart", "Heart") { now?.let { host.onHeart(it, true) } }
     private val hold = ImageView(ctx).apply { setImageDrawable(Ui.icon(ctx, "feed", 54, 0xCCFFFFFF.toInt())); visibility = GONE }
     private val line = View(ctx).apply { setBackgroundColor(Ui.FG); pivotX = 0f; scaleX = 0f }
     private val keys: View
     /** The strip of side buttons. The three dots widen it from where it sits, and its options fill the new space. */
     private val rail = FrameLayout(ctx).apply { clipToOutline = true; isClickable = true }
     private val drawer = FrameLayout(ctx).apply { visibility = GONE }
-    private val more = Ui.iconKey(ctx, "more", "More") { if (wide) narrow() else now?.let(host::onMore) }.apply { setOnLongClickListener { if (!wide) now?.let { host.onQuick(it, this) }; true } }
+    private val more = Ui.flatKey(ctx, "dots", "More") { if (wide) narrow() else now?.let(host::onMore) }.apply { setOnLongClickListener { if (!wide) now?.let { host.onQuick(it, this) }; true } }
     private val away = View(ctx).apply { visibility = GONE; contentDescription = "Close options"; setOnClickListener { narrow() } }
     private var closed: (() -> Unit)? = null
     private var growing: android.animation.ValueAnimator? = null
@@ -261,7 +269,7 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     val adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = list.size
         override fun onCreateViewHolder(g: ViewGroup, t: Int): RecyclerView.ViewHolder = Holder(Clip(context, object : Clip.Taps {
-            override fun onTwice() { now?.let { host.onSave(it, false) } }
+            override fun onTwice() { now?.let { host.onHeart(it, false) } }
             override fun onBroken(item: Item) = host.onBroken(item)
             override fun onHeld(on: Boolean) { hold.visibility = if (on) VISIBLE else GONE }
             override fun onSlide(part: Float, start: Boolean) = loud(part, start)
@@ -278,17 +286,20 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         addView(pager, Ui.at(Ui.FILL, Ui.FILL))
         addView(hold, Ui.at(Ui.WRAP, Ui.WRAP, Gravity.CENTER))
         addView(wave, Ui.at(Ui.FILL, dp(150), Gravity.CENTER).apply { marginStart = dp(28); marginEnd = dp(28) })
-        val link = Ui.iconKey(ctx, "link", "Copy link") { now?.let(host::onLink) }
-        keys = Ui.column(ctx, 6, link, save, claude, more).apply {
-            for (i in 0 until childCount) getChildAt(i).let { it.layoutParams.width = dp(48); it.layoutParams.height = dp(48) }
-            setPadding(dp(2), dp(4), dp(2), dp(4))
+        val link = Ui.flatKey(ctx, "link", "Copy link") { now?.let(host::onLink) }
+        keys = Ui.column(ctx, 4, heart, claude, link, more).apply {
+            for (i in 0 until childCount) getChildAt(i).let { it.layoutParams.width = dp(52); it.layoutParams.height = dp(52) }
+            setPadding(0, dp(4), 0, dp(4))
         }
-        rail.background = Ui.round(Ui.GLASS, dp(26).toFloat())
+        // Nothing behind the buttons until the strip widens.
+        rail.background = Ui.round(0, dp(26).toFloat(), 0)
         rail.addView(drawer, Ui.at(0, 0, Gravity.END or Gravity.BOTTOM).apply { marginEnd = dp(52) })
         rail.addView(keys, Ui.at(dp(52), Ui.WRAP, Gravity.END or Gravity.BOTTOM))
         addView(rail, Ui.at(dp(52), Ui.WRAP, Gravity.END or Gravity.BOTTOM).apply { marginEnd = dp(10); bottomMargin = dp(28) })
-        addView(who, Ui.at(Ui.FILL, Ui.WRAP, Gravity.START or Gravity.BOTTOM).apply { marginStart = dp(16); bottomMargin = dp(28); marginEnd = dp(80) })
-        addView(kind, Ui.at(Ui.WRAP, dp(32), Gravity.START or Gravity.BOTTOM).apply { marginStart = dp(14); bottomMargin = dp(54) })
+        foot.addView(words, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { bottomMargin = dp(10); marginStart = dp(4) })
+        foot.addView(kind, LinearLayout.LayoutParams(Ui.WRAP, dp(32)).apply { marginStart = dp(4) })
+        foot.addView(LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL; addView(who, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { marginStart = dp(6) }); addView(open, LinearLayout.LayoutParams(dp(44), dp(44))) })
+        addView(foot, Ui.at(Ui.FILL, Ui.WRAP, Gravity.START or Gravity.BOTTOM).apply { marginStart = dp(10); bottomMargin = dp(16); marginEnd = dp(72) })
         // Above the picture, the name and the wave, below the strip.
         addView(away, Ui.at(Ui.FILL, Ui.FILL)); rail.bringToFront()
         // Drag along the bottom edge to move through a video.
@@ -300,6 +311,21 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         addView(seek, Ui.at(Ui.FILL, dp(20), Gravity.BOTTOM))
         pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() { override fun onPageSelected(p: Int) = turn(p) })
         hear(); chrome()
+    }
+
+    /** Opens or shuts the post's own words, above its name. */
+    fun read(on: Boolean) {
+        val i = now
+        words.removeAllViews(); words.visibility = if (on && i != null) VISIBLE else GONE
+        open.rotation = if (on) 0f else 180f; open.contentDescription = if (on) "Close the post" else "Read the post"
+        if (!on || i == null) return
+        words.scrollTo(0, 0)
+        words.addView(Ui.column(context, 6).apply {
+            setPadding(dp(14), dp(12), dp(14), dp(14))
+            if (i.at > 0) addView(Ui.text(context, android.text.format.DateUtils.formatDateTime(context, i.at, android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_YEAR), 12.5f, Ui.DIM))
+            addView(Ui.text(context, i.text.trim().ifEmpty { "This post has no words." }, 15f, Ui.FG).apply { setLineSpacing(0f, 1.35f); setPadding(0, dp(4), 0, 0) })
+        })
+        words.alpha = 0f; words.translationY = dp(8).toFloat(); words.animate().alpha(1f).translationY(0f).setDuration(160).start()
     }
 
     private val ticker = object : Runnable { override fun run() { tick(); if (running) postDelayed(this, 120) } }
@@ -314,18 +340,19 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     /** Grows the strip to the left and up into a square, with [options] beside the buttons. */
     fun widen(options: View, then: () -> Unit) {
         if (wide) return
+        read(false)
         wide = true; closed = then
         val side = minOf(width - dp(20), height - dp(80), dp(560))
         drawer.removeAllViews(); drawer.addView(options, Ui.at(Ui.FILL, Ui.FILL))
         drawer.layoutParams = (drawer.layoutParams as LayoutParams).apply { width = side - dp(52); height = side }
-        drawer.alpha = 0f; drawer.visibility = VISIBLE; away.visibility = VISIBLE; who.visibility = INVISIBLE; kind.visibility = INVISIBLE
+        drawer.alpha = 0f; drawer.visibility = VISIBLE; away.visibility = VISIBLE; foot.visibility = INVISIBLE
         more.setImageDrawable(Ui.icon(context, "close", 24, Ui.FG)); more.contentDescription = "Close options"
         grow(side, maxOf(side, keys.height), 1f, 260) {}
     }
     fun narrow() {
         if (!wide) return
-        wide = false; away.visibility = GONE; who.visibility = VISIBLE; kind.visibility = VISIBLE
-        more.setImageDrawable(Ui.icon(context, "more", 26, Ui.FG)); more.contentDescription = "More"
+        wide = false; away.visibility = GONE; foot.visibility = VISIBLE
+        more.setImageDrawable(Flat.get(context, "dots", 34)); more.contentDescription = "More"
         (context.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(windowToken, 0)
         grow(dp(52), keys.height, 0f, 190) { drawer.visibility = GONE; drawer.removeAllViews(); rail.layoutParams = rail.layoutParams.apply { height = Ui.WRAP } }
         closed?.also { closed = null }?.invoke()
@@ -340,7 +367,7 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
                 drawer.alpha = a0 + (shown - a0) * f
                 // Darker as it opens, so the options read clearly over a bright video.
                 val open = if (shown > 0) f else 1 - f
-                (rail.background as android.graphics.drawable.GradientDrawable).setColor(android.graphics.Color.argb((184 + 60 * open).toInt(), 9, 9, 11))
+                (rail.background as android.graphics.drawable.GradientDrawable).apply { setColor(android.graphics.Color.argb((244 * open).toInt(), 9, 9, 11)); setStroke(1, android.graphics.Color.argb((28 * open).toInt(), 255, 255, 255)) }
             }
             var stopped = false
             addListener(object : android.animation.AnimatorListenerAdapter() {
@@ -373,10 +400,16 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
         rail.visibility = if (i == null) GONE else VISIBLE
         who.text = if (i == null) "" else "@${i.who}"
         kind.text = i?.about?.top?.label ?: "Topics"; kind.contentDescription = "Topic: ${i?.about?.top?.label ?: "not sure"}. Choose topics"
-        kind.visibility = if (i == null || wide) GONE else VISIBLE
-        save.setImageDrawable(Ui.icon(context, if (i != null && host.isSaved(i)) "check" else "save", 28, Ui.FG))
+        kind.visibility = if (i == null) GONE else VISIBLE; open.visibility = kind.visibility
+        if (i !== wordsOf) { wordsOf = i; read(false) }
+        val on = i != null && host.hearted(i)
+        heart.setImageDrawable(Flat.get(context, if (on) "hearted" else "heart", 34)); heart.contentDescription = if (on) "Remove the heart" else "Heart"; heart.isSelected = on
     }
-    fun saving() = save.setImageDrawable(Ui.icon(context, "wait", 28, Ui.DIM))
+    private var wordsOf: Item? = null
+    /** The heart swells once as it fills. */
+    fun beat() { chrome(); heart.scaleX = .6f; heart.scaleY = .6f; heart.animate().scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(android.view.animation.OvershootInterpolator(4f)).start() }
+    /** Where the video is now, in milliseconds. */
+    val time get() = clip?.bar?.currentPosition ?: 0L
 
     private var from = 0f
     /** The slide sets the phone's own media volume. All the way left is silent. */

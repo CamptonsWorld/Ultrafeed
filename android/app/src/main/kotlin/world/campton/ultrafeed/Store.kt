@@ -7,7 +7,13 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 
-class Saved(val item: Item, var group: String, val uris: List<String>, val at: Long)
+/**
+ * A post that's kept. [uris] are its files: the app's own copies for a heart, the gallery's for a saved MP4.
+ * It has none while they load, or when the creator turned downloads off.
+ */
+class Saved(val item: Item, var group: String, var uris: List<String>, val at: Long, var heart: Boolean = true) {
+    val inGallery get() = uris.any { it.startsWith("content") }
+}
 class Project(val name: String, val link: String)
 
 /** Everything the app remembers, in one private file on the phone. Used from the main thread only. */
@@ -30,6 +36,10 @@ class Store(ctx: Context) {
     var tags = true
     var queue: List<Item> = emptyList()
     var order = Order.TASTE
+    /** The one site to show, or "" for all of them mixed. */
+    var only = ""
+    /** Messaging apps used to send a post, latest first. */
+    val sent = ArrayList<String>()
     var more = ""
     var less = ""
     var maxSeconds = 0
@@ -50,14 +60,14 @@ class Store(ctx: Context) {
         words("seen", seen); words("hidden", hidden)
         words("groups", groups, listOf("Inspiration", "UI ideas", "Game ideas"))
         words("pages", pages, Page.entries.filter { it.first }.map { it.name })
-        words("topics", topics, Topic.FIRST)
+        words("sent", sent); words("topics", topics, Topic.FIRST)
         o?.optJSONObject("taste")?.let { t -> for (k in t.keys()) taste[k] = t.getDouble(k) }
-        each("saved") { s -> Item.of(s.getJSONObject("item"), "", 0)?.let { i -> saved += Saved(i, s.getString("group"), s.getJSONArray("uris").let { a -> (0 until a.length()).map(a::getString) }, s.getLong("at")) } }
+        each("saved") { s -> Item.of(s.getJSONObject("item"), "", 0)?.let { i -> saved += Saved(i, s.getString("group"), s.getJSONArray("uris").let { a -> (0 until a.length()).map(a::getString) }, s.getLong("at"), s.optBoolean("heart", true)) } }
         each("projects") { projects += Project(it.getString("name"), it.optString("link")) }
         val q = ArrayList<Item>(); each("queue") { j -> Item.of(j, "", 0)?.let(q::add) }; queue = q
         if (o != null) {
             order = runCatching { Order.valueOf(o.optString("order")) }.getOrDefault(order)
-            more = o.optString("more"); less = o.optString("less"); maxSeconds = o.optInt("maxSeconds")
+            only = o.optString("only").takeIf { it in Site.HOMES }.orEmpty(); more = o.optString("more"); less = o.optString("less"); maxSeconds = o.optInt("maxSeconds")
             unsure = o.optBoolean("unsure", true); tags = o.optBoolean("tags", true); photos = o.optBoolean("photos", true); sound = o.optBoolean("sound", true); tilt = o.optBoolean("tilt", true); told = o.optBoolean("told"); newsMade = o.optLong("newsMade"); newsTitles = o.optJSONArray("newsTitles")?.let { a -> (0 until a.length()).map(a::getString) } ?: emptyList(); group = o.optString("group"); project = o.optString("project")
         }
         if (projects.isEmpty() && o == null) { projects += Project("UI ideas", ""); projects += Project("Game ideas", "") }
@@ -66,9 +76,9 @@ class Store(ctx: Context) {
     private val write = Runnable {
         while (seen.size > 6000) seen.remove(seen.first())
         val o = JSONObject().put("seen", JSONArray(seen.toList())).put("hidden", JSONArray(hidden.toList())).put("groups", JSONArray(groups)).put("pages", JSONArray(pages.toList()))
-            .put("taste", JSONObject(taste as Map<*, *>)).put("order", order.name).put("more", more).put("less", less).put("maxSeconds", maxSeconds)
+            .put("taste", JSONObject(taste as Map<*, *>)).put("order", order.name).put("only", only).put("sent", JSONArray(sent)).put("more", more).put("less", less).put("maxSeconds", maxSeconds)
             .put("topics", JSONArray(topics.toList())).put("unsure", unsure).put("tags", tags).put("photos", photos).put("sound", sound).put("tilt", tilt).put("told", told).put("newsMade", newsMade).put("newsTitles", JSONArray(newsTitles)).put("group", group).put("project", project)
-            .put("saved", JSONArray(saved.map { JSONObject().put("item", it.item.json()).put("group", it.group).put("uris", JSONArray(it.uris)).put("at", it.at) }))
+            .put("saved", JSONArray(saved.map { JSONObject().put("item", it.item.json()).put("group", it.group).put("uris", JSONArray(it.uris)).put("at", it.at).put("heart", it.heart) }))
             .put("projects", JSONArray(projects.map { JSONObject().put("name", it.name).put("link", it.link) }))
             .put("queue", JSONArray(queue.take(40).map { it.json() }))
         disk.execute {
