@@ -192,3 +192,8 @@ chrome.omnibox.onInputEntered.addListener(async (text, where) => {
   if (where === "currentTab" && tab) return chrome.tabs.update(tab.id, { url });
   return chrome.tabs.create({ url, active: where !== "newBackgroundTab" });
 });
+
+// The first time it's added, the guide's last page says so. Updates and reloads open nothing.
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("Install Guide.html") });
+});

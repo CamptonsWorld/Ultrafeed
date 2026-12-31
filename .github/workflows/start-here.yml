@@ -1,7 +1,7 @@
 name: Start Here
 on:
   push:
-    paths: ["Start Here.bat", "Install Guide.html", "manifest.json", ".gitattributes", ".github/workflows/start-here.yml"]
+    paths: ["Start Here.bat", "Install Guide.html", "guide/**", "manifest.json", ".gitattributes", ".github/workflows/start-here.yml"]
 permissions:
   contents: read
 jobs:
@@ -14,35 +14,38 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          git archive --format=zip -o "$env:TEMP\u.zip" HEAD
+          # GitHub's zip keeps the line endings in the repository, so this one does too.
+          git -c core.autocrlf=false archive --format=zip -o "$env:TEMP\u.zip" HEAD
           $from = "$env:USERPROFILE\Down (1) & loads"
           Expand-Archive "$env:TEMP\u.zip" $from
           function Run($dir, $want) {
             $p = Start-Process cmd -ArgumentList '/c', '"Start Here.bat" < NUL' -WorkingDirectory $dir -PassThru -NoNewWindow
             $null = $p.Handle
             # Not -Wait: that would wait for the browser it opens, too.
-            if (-not $p.WaitForExit(60000)) { throw "still running after a minute" }
+            if (-not $p.WaitForExit(90000)) { throw "still running after a minute" }
             if ($p.ExitCode -ne $want) { throw "exit $($p.ExitCode), wanted $want" }
           }
           function Same($to) {
-            $a = Get-ChildItem $from -Recurse -File -Exclude README.md, "Start Here.bat" | ForEach-Object { $_.FullName.Substring($from.Length) + (Get-FileHash $_).Hash }
+            $a = Get-ChildItem $from -Recurse -File -Exclude README.md | ForEach-Object { $_.FullName.Substring($from.Length) + (Get-FileHash $_).Hash }
             $b = Get-ChildItem $to -Recurse -File | ForEach-Object { $_.FullName.Substring($to.Length) + (Get-FileHash $_).Hash }
             if (Compare-Object $a $b) { Compare-Object $a $b | Out-String | Write-Host; throw "the copy in $to differs" }
           }
           $to = "$env:USERPROFILE\Ultrafeed"
 
-          "Still inside the zip"
+          "Nothing beside it, and no internet"
           mkdir "$env:TEMP\lone" | Out-Null
           Copy-Item "$from\Start Here.bat" "$env:TEMP\lone"
+          $env:UF_ZIP = "https://github.invalid/none.zip"
           Run "$env:TEMP\lone" 1
           if (Test-Path $to) { throw "copied with files missing" }
+          $env:UF_ZIP = "https://codeload.github.com/$env:GITHUB_REPOSITORY/zip/$env:GITHUB_SHA"
 
           # Chrome as a friend has it: used before, so no welcome screen.
           $ud = "$env:LOCALAPPDATA\Google\Chrome\User Data"
           New-Item -ItemType File -Force "$ud\First Run" | Out-Null
 
-          "First time"
-          Run $from 0
+          "First time, double-clicked inside the zip, so it downloads the rest"
+          Run "$env:TEMP\lone" 0
           Same $to
           if ((Get-Clipboard -Raw).Trim() -ne "chrome://extensions") { throw "clipboard: $(Get-Clipboard -Raw)" }
           $title = ""
@@ -56,6 +59,11 @@ jobs:
           "Again, over an old copy"
           Set-Content "$to\src\old.js" "old"
           Run $from 0
+          Same $to
+
+          "Updating from the installed folder"
+          Set-Content "$to\src\old.js" "old"; Set-Content "$to\guide\guide.js" "old"
+          Run $to 0
           Same $to
 
           "A folder of theirs has the name"

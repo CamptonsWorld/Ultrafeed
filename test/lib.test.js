@@ -12,6 +12,18 @@ const ID = "1870000000000000000";
 const user = { result: { core: { screen_name: "stormy", name: "Stormy" } } };
 const oldPost = (id, m, extra = {}) => ({ __typename: "Tweet", rest_id: id, core: { user_results: user }, legacy: { full_text: "Barn hit #tornado", entities: { hashtags: [{ text: "Tornado" }], urls: [] }, extended_entities: { media: m } }, ...extra });
 
+test("The guide says the same in the README, the zip and on the website, and every picture is there", () => {
+  const fs = require("node:fs"), read = (f) => fs.readFileSync(require("node:path").join(__dirname, "..", f), "utf8");
+  const guide = read("Install Guide.html"), readme = read("README.md");
+  const steps = [...guide.matchAll(/<i>(\d)<\/i><h2>(.*?)<\/h2>/g)].map((m) => `### ${m[1]}. ${m[2]}`);
+  assert.equal(steps.length, 6);
+  for (const s of steps) assert.ok(readme.includes(s), s);
+  const pics = (t) => [...new Set(t.match(/guide\/\w+\.webp/g))].sort();
+  assert.deepEqual(pics(guide), pics(readme));
+  for (const p of pics(guide)) assert.ok(read(p) === read("docs/install/" + p), p);
+  assert.equal(guide, read("docs/install/index.html"), "run npm run pack");
+  assert.equal(read("guide/guide.js"), read("docs/install/guide/guide.js"), "run npm run pack");
+});
 test("reads a post from the old app and picks the biggest file first", () => {
   const [r] = P.videosIn({ data: { entries: [{ content: { tweet_results: { result: oldPost(ID, [media("111")]) } } }] } });
   assert.equal(r.handle, "stormy");
