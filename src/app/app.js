@@ -19,7 +19,7 @@
   const S = {
     mode: "feed", place: "feed", plain: false, sort: "top", closer: true, pauseUntil: 0,
     topics: [], feed: { id: FEED, text: "From your feed", items: [], at: 0 },
-    prints: {}, saved: {}, hearts: {}, shelf: "", places: [], claudeTo: null, topic: null,
+    prints: {}, saved: {}, hearts: {}, shelf: "", places: [], claudeTo: null, friends: [], topic: null,
     seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m", auto: "feed",
     player: { muted: true, volume: 0.8, speed: 1, look: "line", all: true, autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answers: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
@@ -78,6 +78,7 @@
     const act = {
       "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }), e: playAll,
       " ": () => p?.toggle(), s: () => r && save(r), l: () => r && heart(S.mode === "watch" ? [r] : clipOf.get(tile.screen).copies, S.mode === "watch" ? "" : clipOf.get(tile.screen).scope), t: () => S.mode !== "watch" && tile && openWords(clipOf.get(tile.screen)), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r), g: () => S.mode !== "watch" && tile && makeGif(clipOf.get(tile.screen), 6), n: () => S.mode !== "watch" && tile && openNote(clipOf.get(tile.screen)),
+      d: () => { const c = S.mode !== "watch" && tile && clipOf.get(tile.screen); if (c) openFriends(c, c.node.querySelector(".dots")); },
       ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
       ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
       ArrowDown: S.mode === "watch" ? () => watchStep(1) : null, ArrowUp: S.mode === "watch" ? () => watchStep(-1) : null,
@@ -463,7 +464,7 @@
       el("p", { className: words.length ? "" : "dim" }, words.length ? words : `This ${siteFor(r).post} has no words, only the video.`)];
   }
   const copy = (text, said) => navigator.clipboard.writeText(text).then(() => toast(said), () => toast("Your browser blocked the copy."));
-  const copyLink = (r) => copy(new URL(postUrl(r), siteFor(r).origin).href, "Link copied.");
+  const copyLink = (r) => copy(linkOf(r), "Link copied.");
 
   // ---- Sending to Claude ----------------------------------------------------------------------
 
@@ -530,6 +531,36 @@
     input.focus({ preventScroll: true });
   }
 
+  // ---- Sending to a friend --------------------------------------------------------------------
+
+  const linkOf = (r) => new URL(postUrl(r), siteFor(r).origin).href;
+  /** Hands the link to a messaging app, and to one friend's chat when there is one. The person always presses send there. */
+  async function sendTo(r, app, friend) {
+    closeMore();
+    const link = linkOf(r);
+    // On the clipboard too, in case the app doesn't take it. This comes first: the page has to be in front to copy.
+    const copied = await navigator.clipboard.writeText(link).then(() => true, () => false);
+    if (app.chat) {
+      const got = await ask("friend", { app: app.id, text: link, to: friend?.url });
+      return toast(got?.error ? `${app.name} didn't open. Try once more.` : friend ? `Press Enter in the chat window to send it.` : `Open a chat in the ${app.name} window, then press Enter.`);
+    }
+    const url = app.to(link, r.handle);
+    if (app.local) el("a", { href: url }).click(); else open(url, "_blank", "noopener");
+    toast(app.paste ? (copied ? `Link copied. Pick a friend in ${app.name} and paste it.` : "Your browser blocked the copy.") : `Pick a friend in ${app.name}.${copied ? " The link is copied too." : ""}`);
+  }
+  /** The friends used last, then every app. */
+  function openFriends(c, key) {
+    const r = c.copies[0], apps = UFFriends.APPS, list = el("div", { className: "names friends" });
+    const fill = () => list.replaceChildren(...S.friends.map((f) => {
+      const app = apps.find((a) => a.id === f.app), name = f.name || app.name + " chat " + f.url.split("/").at(-2).slice(-4);
+      return el("div", {}, el("button", { type: "button", role: "menuitem", title: `${name} on ${app.name}`, onclick: () => sendTo(r, app, f) }, emoji(app.id), el("span", {}, name)),
+        el("button", { type: "button", className: "forget", title: `Take ${name} off this list`, "aria-label": `Take ${name} off this list`, onclick: () => { S.friends = S.friends.filter((x) => x !== f); ask("friend-forget", { url: f.url }); fill(); } }, icon("x")));
+    }));
+    fill();
+    const node = pop(c, key, "Send to a friend", [list, el("div", { className: "apps" }, apps.map((a) => el("button", { type: "button", role: "menuitem", title: a.name, "aria-label": a.name, onclick: () => sendTo(r, a) }, emoji(a.id))))]);
+    node.querySelector("button")?.focus({ preventScroll: true });
+  }
+
   // ---- More options ---------------------------------------------------------------------------
 
   let rack = null;
@@ -567,6 +598,7 @@
     const line = (pic, words, fn, why = "") => el("button", { type: "button", role: "menuitem", disabled: !!why, title: why, onclick: () => { closeMore(); fn(); } }, icon(pic), words);
     const off = noFile(r), s = savedOf(c.copies), file = toSave(c.copies);
     const node = pop(c, key, "More options", [
+      line("send", "Send to a friend", () => openFriends(c, key)),
       s?.state === "done" ? line("folder", "Show the MP4 in its folder", () => show(s)) : line("save", s ? "Saving the MP4" : "Save MP4", () => save(file), s ? "Saving" : noFile(file)),
       el("div", { className: "gifs" }, icon("gif"), el("span", {}, "Make into a GIF"), [3, 6, 10].map((n) => el("button", { type: "button", role: "menuitem", disabled: !!off, title: off || `${n} seconds, from where the video is now`, "aria-label": `Make a ${n} second GIF`, onclick: () => { closeMore(); makeGif(c, n); } }, n + "s"))),
       line("picture", "Copy this frame", () => copyPicture(ask("still", { record: r, at: timeOf(c) }).then((got) => got?.png || "")).then((ok) => toast(ok ? "Frame copied. Paste it anywhere." : "That frame couldn't be copied."))),
@@ -781,7 +813,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["L", "Heart: save here, by topic"], ["S", "Save the MP4"], ["T", "Read the post"], ["C", "Copy the link"], ["N", "Send to Claude, with a note"], ["G", "Make a 6 second GIF"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["L", "Heart: save here, by topic"], ["S", "Save the MP4"], ["T", "Read the post"], ["C", "Copy the link"], ["N", "Send to Claude, with a note"], ["D", "Send to a friend"], ["G", "Make a 6 second GIF"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -1217,7 +1249,7 @@
   }
 
   async function start() {
-    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "hearts", "places", "claudeTo", "seen", "hidden", "length", "size", "auto", "player", "news", "newsRead"]);
+    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "hearts", "places", "claudeTo", "friends", "seen", "hidden", "length", "size", "auto", "player", "news", "newsRead"]);
     for (const k of OWN) if (own(k) !== k && own(k) in got) { got[k] = got[own(k)]; delete got[own(k)]; }
     for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player, look: got.player.picked ? got.player.look : S.player.look } : got[k];
     build();
@@ -1244,6 +1276,7 @@
     if (c.newsRead) S.newsRead = c.newsRead.newValue || null;
     if (c.saved) { S.saved = c.saved.newValue || {}; landed(); }
     if (c.places) S.places = c.places.newValue || [];
+    if (c.friends) S.friends = c.friends.newValue || [];
     if (c.claudeTo) S.claudeTo = c.claudeTo.newValue || null;
     if (c.hearts) S.hearts = c.hearts.newValue || {};
     if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};

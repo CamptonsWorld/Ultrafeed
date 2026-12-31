@@ -5,8 +5,7 @@
   if (window.top !== window) return;
   const { place } = UFClaude;
   const ask = (job, data) => chrome.runtime.sendMessage({ job, ...data }).catch(() => ({}));
-  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  const squash = (s) => String(s || "").replace(/\s+/g, "");
+  const { wait, squash, textIn, toEnd, paste, putText } = UFTyping;
 
   // ---- The message box --------------------------------------------------------------------------
 
@@ -27,26 +26,6 @@
       await wait(160);
     }
     return null;
-  }
-  const textIn = (n) => squash(n.value ?? n.innerText);
-  function toEnd(n) {
-    n.focus();
-    if ("value" in n) return n.setSelectionRange(n.value.length, n.value.length);
-    const s = getSelection(); s.selectAllChildren(n); s.collapseToEnd();
-  }
-  function paste(n, fill) {
-    const data = new DataTransfer();
-    fill(data);
-    // True when the page took it.
-    return !n.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-  }
-  async function putText(n, text) {
-    const there = () => textIn(n).includes(squash(text).slice(0, 200));
-    toEnd(n);
-    const full = (textIn(n) ? "\n\n" : "") + text;
-    if (!("value" in n)) { paste(n, (d) => d.setData("text/plain", full)); await wait(150); }
-    if (!there()) { toEnd(n); document.execCommand("insertText", false, full); await wait(150); }
-    return there();
   }
   async function putPicture(n, b64) {
     const file = new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], "video-frames.png", { type: "image/png" });
