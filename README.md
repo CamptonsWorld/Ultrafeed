@@ -40,7 +40,7 @@ If the browser asks where to save every file, turn that off in its download sett
 - **Play all:** in the top bar, or `E`. Every video on screen plays at once, up to 48. Point at one to hear it: only one has sound. Turn it off to play one at a time.
 - **Under each video:** its @name, which copies when you press it, and the yellow arrow beside it, which opens the post's own words with no replies and no counts (`T`). Then, as pictures: copy the link, send to Claude, the heart, and more options. Point at one to see its name.
 - **Heart:** keeps the video in Saved, or `L` on the one that's playing. It's only in Ultrafeed: nobody on the site sees it, and nothing is downloaded.
-- **Send to Claude:** the Claude button under a video, or `N` on the one that's playing. Type a note or leave it empty, and press Enter. A new chat opens in your browser with the note, the link and the post's words typed in, and six moments of the video are on your clipboard. There, `Ctrl+V` adds the picture and Enter sends. Nothing is sent before that. It replaces what you had copied.
+- **Send to Claude:** the Claude button under a video, or `N` on the one that's playing. Type a note or leave it empty, and press Enter. Claude opens in your browser with the note, the link, the post's words and six moments of the video in the message box. You press send. **To** picks where it goes: a new chat, or a chat, project or thread you've had open on claude.ai. You can paste a link there too, with a name before it if you like. It remembers the last one. If the picture doesn't show up in Claude, `Ctrl+V` adds it: it's on your clipboard, in place of what you had copied.
 - **⋯ More options:** under each video. **Save MP4** puts the file in `Downloads\Ultrafeed` (`S`). **Make into a GIF** takes 3, 6 or 10 seconds from where the video is now and saves the GIF beside your MP4s (`G` makes a 6 second one). Also: copy the frame that's showing, open in Watch, open the post, more from that person, and hide the video or the person.
 - **Watch:** one video at a time. With Autoplay on it moves to the next by itself.
 - **Saved:** everything with a heart and every MP4 you saved, sorted by topic: AI, Science and space, Animals and so on. The topic comes from the post's words, or from what you were hunting, and it's worked out in your browser. Move a video from its ⋯ menu, to a topic that's there or a new one. Press a topic to see only that one, and Watch plays just those.
@@ -91,7 +91,7 @@ Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows m
 - To compare clips it fetches their covers, and the smallest file of up to 12 look-alikes per pass, from the site's media servers.
 - When the site says slow down, it stops for a while.
 - Autoplay loads the video on screen from the site's media server, as the site does. Play all loads every video on screen, so it uses more data. Watch also loads the next one early.
-- Topics, saved and seen videos and fingerprints stay in this browser. There is no server and no telemetry. A video goes to Claude only when you press its button.
+- Topics, saved and seen videos and fingerprints stay in this browser. There is no server and no telemetry. A video goes to Claude only when you press its button. On claude.ai, Ultrafeed keeps the names and links of your chats for that list, in this browser only. It doesn't read what's in them.
 - The briefing is one public file, `news.json` on this repository's `news` branch. The extension downloads it from GitHub when you open Ultrafeed or News, at most twice an hour unless you press Refresh, and sends nothing about you. An AI writes it from published reports, and it can be wrong, so each story links to its sources.
 - X's terms ban reading its site with outside tools, and X has suspended people for using extensions before. Pinterest's [guidelines](https://policy.pinterest.com/en/community-guidelines) ban automation it hasn't approved. The risk is lower this way, not zero.
 
@@ -104,7 +104,9 @@ Keys: `R` refresh, `A` autoplay, `E` play all, `M` sound, `Space` play, arrows m
 | `src/page/pins-reader.js`, `src/lib/pins.js` | The same two jobs for Pinterest |
 | `src/lib/topics.js` | What differs between the two sites |
 | `src/lib/match.js` | Copies, same moment, and Also try |
-| `src/lib/claude.js` | The message a new Claude chat opens with |
+| `src/lib/claude.js` | The message Claude gets, and which claude.ai links it can go to |
+| `src/claude/` | Puts it in the message box on claude.ai |
+| `src/lib/shelves.js` | Which topic a saved video goes under |
 | `src/lib/news.js` | What a story needs before it's shown: both sides, two sources, safe links |
 | `src/facebook/` | Leaves out the parts of Facebook you don't use |
 | `src/messages/` | The switcher on Instagram's messages, and the dark colours for both inboxes |

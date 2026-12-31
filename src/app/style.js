@@ -84,7 +84,7 @@ svg.claude{fill:#d97757;stroke:none}
 .heart{--off:#ececf1;--edge:#85858f}.heart .m{fill:var(--off)}.heart[aria-pressed=true]{--off:#ee5566;--edge:#93293a}
 svg.flat{stroke:none;fill:none}
 .foot .open{width:26px;margin-left:-3px}.foot .open svg{width:16px;height:16px}.foot .open[aria-expanded=true] svg{transform:rotate(180deg);filter:drop-shadow(0 -1.5px 0 var(--edge))}
-.foot .to-claude[aria-expanded=true],.foot .dots[aria-expanded=true]{background:var(--key2)}
+.foot .to-claude[aria-expanded=true] svg,.foot .dots[aria-expanded=true] svg{transform:scale(1.18)}
 @media (prefers-color-scheme:light){.heart{--off:#c9ccd6;--edge:#8b8f9d}.foot .key svg{filter:drop-shadow(0 1.5px 0 var(--edge)) drop-shadow(0 3px 2px rgb(0 0 0/.25))}}
 .words{margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);max-height:340px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font:400 14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
 .words p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.words .by{display:flex;flex-wrap:wrap;gap:0 8px;margin-bottom:4px;font-size:12.5px;white-space:normal}.words b{font-weight:600}.words time{color:var(--dim)}.words a{text-underline-offset:3px}
@@ -106,7 +106,9 @@ svg.flat{stroke:none;fill:none}
 .note-box input::placeholder{color:var(--dim)}
 .note-box .key{height:32px;width:36px;padding:0;border-radius:16px;background:#d97757;border-color:transparent;color:#fff}
 .note-box .key svg{fill:#fff}
-.note-box p{flex:1 0 100%;margin:0;font-size:11.5px;color:var(--dim)}
+.dest{flex:1 0 100%;display:flex;align-items:center;gap:4px 10px;min-width:0;flex-wrap:wrap}.dest p{margin:0;font-size:11.5px;color:var(--dim)}
+.to{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;height:26px;padding:0 8px;margin-left:-2px;border:0;border-radius:9px;background:var(--key2);font-size:12px;cursor:pointer}.to span{color:var(--dim)}.to b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;max-width:190px}.to svg{width:11px;height:11px}
+.names small{color:var(--dim);font-size:11px;font-weight:500}.names button span{overflow:hidden;text-overflow:ellipsis}.names p{margin:0;padding:8px 10px;color:var(--dim);font-size:12.5px;max-width:260px;white-space:normal}
 .heard{border-color:var(--fg)}
 .link{border:0;background:none;padding:4px 0;font-size:12px;color:var(--fg2);cursor:pointer;text-align:left}
 .link:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
