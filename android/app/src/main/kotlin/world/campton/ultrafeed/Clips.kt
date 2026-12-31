@@ -240,7 +240,7 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     /** What the app takes the post to be about. A tap opens the topic switches. */
     private val kind = Ui.text(ctx, "", 12.5f, Ui.FG, true).apply { gravity = Gravity.CENTER; background = Ui.round(Ui.GLASS, dp(16).toFloat()); minHeight = dp(32); setPadding(dp(12), 0, dp(12), 0); setOnClickListener { now?.let(host::onTopics) }; Ui.weigh(this) }
     /** Beside the @: opens the post's own words, with no replies or counts. */
-    private val open = Ui.flatKey(ctx, "open", "Read the post", 18) { read(words.visibility != VISIBLE) }.apply { rotation = 180f }
+    private val open = Ui.flatKey(ctx, "shut", "Read the post", 18) { read(words.visibility != VISIBLE) }
     private val words = object : ScrollView(ctx) {
         override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec((this@Clips.height * .45f).toInt(), MeasureSpec.AT_MOST))
     }.apply { visibility = GONE; background = Ui.round(0xE6111113.toInt(), dp(16).toFloat()); clipToOutline = true; isVerticalScrollBarEnabled = false }
@@ -317,7 +317,7 @@ class Clips(ctx: Context, private val host: Host) : FrameLayout(ctx) {
     fun read(on: Boolean) {
         val i = now
         words.removeAllViews(); words.visibility = if (on && i != null) VISIBLE else GONE
-        open.rotation = if (on) 0f else 180f; open.contentDescription = if (on) "Close the post" else "Read the post"
+        open.setImageDrawable(Flat.get(context, if (on) "open" else "shut", 18)); open.contentDescription = if (on) "Close the post" else "Read the post"
         if (!on || i == null) return
         words.scrollTo(0, 0)
         words.addView(Ui.column(context, 6).apply {

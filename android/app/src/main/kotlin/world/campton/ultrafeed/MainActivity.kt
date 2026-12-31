@@ -388,6 +388,8 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         fun fill() {
             col.removeAllViews()
             if (item.text.isNotEmpty()) col.addView(Ui.text(this, item.text, 13.5f, Ui.DIM).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, 0, 0, dp(12)) })
+            col.addView(Ui.text(this, "Send to a friend", 13f, Ui.DIM, true), LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { bottomMargin = dp(8) })
+            col.addView(friendRow(item, 46) { c.narrow() }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { bottomMargin = dp(14) })
             fun tile(icon: String, label: String, go: () -> Unit) = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; contentDescription = label
                 background = Ui.round(Ui.KEY, dp(16).toFloat()); setPadding(dp(4), 0, dp(4), 0)
@@ -409,8 +411,6 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
                 col.addView(LinearLayout(this).apply { three.forEachIndexed { k, t -> addView(t, LinearLayout.LayoutParams(0, dp(84), 1f).apply { if (k > 0) marginStart = dp(8) }) } },
                     LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { if (n > 0) topMargin = dp(8) })
             }
-            col.addView(Ui.text(this, "Send to a friend", 15f, Ui.FG, true), LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = dp(20); bottomMargin = dp(10) })
-            col.addView(friendRow(item, 46) { c.narrow() }, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP))
             settings(col, 26, { c.narrow() }) { val y = scroll.scrollY; changed = true; store.keep(); fill(); scroll.post { scroll.scrollTo(0, y) } }
         }
         fill()
@@ -463,7 +463,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         row("picture", "Copy this frame") { onFrame(c.clip?.piece?.frame()) }
         row("plus", "See more") { seeMore(item) }
         row("minus", "See less") { seeLess(item) }
-        item.about.top?.let { t -> if (viewer == null && t.name in store.topics) row("close", "Turn off ${t.label}") {
+        item.about.top?.let { t -> if (viewer == null && t.name in store.topics) row("close", "Turn off this topic") {
             store.topics -= t.name; store.keep(); sift(); next(); say("${t.label} is off", "Undo") { store.topics += t.name; store.keep(); sift() }
         } }
         row("hide", "Hide @${item.who}") { hide(item) }
@@ -481,12 +481,13 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
 
     private val friends by lazy { Friends(this, store) }
     /** The phone's messaging apps in a row, then the share sheet for everything else. */
-    private fun friendRow(item: Item, size: Int, done: () -> Unit) = Ui.strip(this, friends.ways().map { w ->
-        ImageView(this).apply { setImageDrawable(w.icon); contentDescription = "Send in ${w.name}"; layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)); setOnClickListener { done(); sendTo(item, w) }; Ui.weigh(this) }
-    } + ImageView(this).apply {
-        setImageDrawable(Ui.icon(context, "share", 20, Ui.FG)); scaleType = ImageView.ScaleType.CENTER; background = Ui.round(Ui.KEY, dp(size / 2).toFloat()); contentDescription = "Other apps and people"
-        layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)); setOnClickListener { done(); share(item) }; Ui.weigh(this)
-    })
+    private fun friendRow(item: Item, size: Int, done: () -> Unit): View {
+        fun key(name: String, go: () -> Unit, look: ImageView.() -> Unit) = FrameLayout(this).apply {
+            addView(ImageView(context).apply(look), Ui.at(dp(size), dp(size))); contentDescription = name; setOnClickListener { done(); go() }; Ui.weigh(this)
+        }
+        return Ui.strip(this, friends.ways().map { w -> key("Send in ${w.name}", { sendTo(item, w) }) { setImageDrawable(w.icon) } } +
+            key("Other apps and people", { share(item) }) { setImageDrawable(Ui.icon(context, "share", 20, Ui.FG)); scaleType = ImageView.ScaleType.CENTER; background = Ui.round(Ui.KEY, dp(size / 2).toFloat()) })
+    }
     /** Opens the app on its list of chats with the post in hand. The person picks who, and sends it. */
     private fun sendTo(item: Item, to: Friends.Way) {
         friends.used(to.pack)

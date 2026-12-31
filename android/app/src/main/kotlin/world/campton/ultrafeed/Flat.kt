@@ -29,6 +29,7 @@ object Flat {
         "link" to Art(0xFF3F5C7D, Part(box(10.2, 8.3, 11.8, 7.4, 3.7), 0xFF6B8FB8, 3.1f, turn = -45f), Part(box(2.0, 8.3, 11.8, 7.4, 3.7), 0xFF93B4D8, 3.1f, turn = -45f)),
         "dots" to Art(0xFF65579A, Part(dot(4.3, 12.0, 2.7) + dot(12.0, 12.0, 2.7) + dot(19.7, 12.0, 2.7), 0xFFA998DC)),
         "open" to Art(0xFF8E6F2A, Part("M6.2 9.5h11.6L12 16z", 0xFFE2BB62, 3f, true)),
+        "shut" to Art(0xFF8E6F2A, Part("M6.2 14.5h11.6L12 8z", 0xFFE2BB62, 3f, true)),
         "feed" to Art(0xFF345A87, Part(box(2.0, 2.0, 20.0, 20.0, 5.5), 0xFF6F9FD6), Part("M9.3 7.6v8.8l7-4.4z", 0xFFFFFFFF, 1.6f, true)),
         "news" to Art(0xFF777B86, Part("M18 8h2.5A1.5 1.5 0 0 1 22 9.5V18a3 3 0 0 1-3 3h-2z", 0xFFA9AEBB), Part("M2 5a2 2 0 0 1 2-2h12.5a2 2 0 0 1 2 2v13.5A2.5 2.5 0 0 0 20 21H4.5A2.5 2.5 0 0 1 2 18.5z", 0xFFE6E3DA),
             Part("M5 7h10.5M11.5 11.5h4M11.5 15h4M5 18h10.5", 0xFF7D8391, 1.7f), Part(box(4.5, 10.3, 5.0, 5.2, 1.0), 0xFF6B8FB8)),
