@@ -1,1 +1,1 @@
-<paths><files-path name="tray" path="tray/" /></paths>
+<paths><files-path name="tray" path="tray/" /><files-path name="kept" path="kept/" /><cache-path name="out" path="out/" /></paths>

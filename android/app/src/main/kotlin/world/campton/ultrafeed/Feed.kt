@@ -26,15 +26,15 @@ class Feed(private val store: Store) {
     /** After a change in Mix. */
     fun sift() { val all = pool.values + aside.values; pool.clear(); aside.clear(); take(all.toList()) }
 
-    fun fits(i: Item): Boolean = i.key !in store.seen && i.author !in store.hidden && store.saved.none { it.item.key == i.key } &&
-        (i.from.isEmpty() || i.from in store.pages) && (store.photos || i.video) &&
+    fun fits(i: Item): Boolean = i.key !in store.seen && (store.only.isEmpty() || i.site == store.only) && i.author !in store.hidden && store.saved.none { it.item.key == i.key } &&
+        (i.from.isEmpty() || i.from in store.pages || i.site == store.only) && (store.photos || i.video) &&
         (store.maxSeconds == 0 || i.ms <= store.maxSeconds * 1000L) && topics(store.less).none { Ranker.mentions(i, it) } &&
         (wanted(i) || fit(i).let { it == Topic.Companion.Fit.IN || (it == Topic.Companion.Fit.UNSURE && store.unsure) })
 
     /** With [spare], a post whose topic can't be told will do. */
     fun next(line: List<Item>, spare: Boolean = false): Item? {
         val now = System.currentTimeMillis()
-        pool.values.removeAll { !it.fresh(now) || !fits(it) }
+        for (i in pool.values.filter { !it.fresh(now) || !fits(it) }) { pool.remove(i.key); if (i.key !in store.seen) aside[i.key] = i }
         val i = ranker.next(pool.values.filter(::sure).ifEmpty { if (spare) pool.values.toList() else emptyList() }, line, store.order, topics(store.more)) ?: return null
         pool.remove(i.key); shown += i.key
         return i
