@@ -15,7 +15,7 @@ export const POSTS = [
   [4, "clipsdaily", "113", "tornado vs barn", 640, 480, 12000],
   [5, "roadcam", "114", "Second angle of the barn roof near Enid Oklahoma, from Highway 81 #okwx", 640, 360, 9000],
   [6, "gardenfan", "115", "My cat reacts to the tornado siren", 640, 360, 12000],
-  [7, "tallvideo", "116", "Vertical view of a dust devil", 360, 640, 15000, { locked: true }],
+  [7, "tallvideo", "116", "Vertical view of a dust devil", 360, 640, 15000, { locked: true, long: true }],
   [8, "adbrand", "117", "Buy storm shelters", 640, 360, 6000, { ad: true }],
 ];
 export const NEXT = [[9, "latecomer", "117", "Shelf cloud timelapse over Kansas", 640, 360, 6000]];
@@ -23,7 +23,8 @@ const media = ([, , m, , w, h, ms, o = {}]) => ({ type: "video", id_str: m, medi
 const tags = (t) => [...t.matchAll(/#(\w+)/g)].map((x) => ({ text: x[1] }));
 /** More of the feed, for as long as it's scrolled. Every third part has no videos in it. */
 const deep = (n) => (n % 3 === 0 ? [] : [0, 1, 2, 3].map((k) => [100 + n * 4 + k, "deep" + n + "x" + k, String(900000 + n * 40 + k * 10 + 1 + (n + k) % 6), "Part " + n + " clip " + k, 640, 360, 20000 + (n * 4 + k) * 1500]));
-const answer = (posts) => ({ data: { search_by_raw_query: { search_timeline: { timeline: { instructions: [{ entries: posts.map((p) => ({ content: { itemContent: { ...(p[7]?.ad ? { promotedMetadata: { advertiser: 1 } } : {}), tweet_results: { result: { __typename: "Tweet", rest_id: id(p[0]), core: { user_results: { result: { core: { screen_name: p[1], name: p[1] } } } }, legacy: { full_text: p[3], favorite_count: 4821, entities: { hashtags: tags(p[3]), urls: [] }, extended_entities: { media: [media(p)] } } } } } } })) }] } } } } });
+export const LONG = "Vertical view of a dust devil.\n\n" + "It crossed the field in about a minute &amp; nobody was hurt. ".repeat(14) + "More: https://t.co/aaa\n\nThe end. https://t.co/vid7";
+const answer = (posts) => ({ data: { search_by_raw_query: { search_timeline: { timeline: { instructions: [{ entries: posts.map((p) => ({ content: { itemContent: { ...(p[7]?.ad ? { promotedMetadata: { advertiser: 1 } } : {}), tweet_results: { result: { __typename: "Tweet", rest_id: id(p[0]), core: { user_results: { result: { core: { screen_name: p[1], name: p[1] } } } }, ...(p[7]?.long ? { note_tweet: { note_tweet_results: { result: { text: LONG, entity_set: { urls: [{ url: "https://t.co/aaa", expanded_url: "https://www.weather.gov/oun/devils" }] } } } } } : {}), legacy: { full_text: p[3] + " https://t.co/vid" + p[0], favorite_count: 4821, entities: { hashtags: tags(p[3]), urls: [] }, extended_entities: { media: [media(p)] } } } } } } })) }] } } } } });
 function relay(posts) {
   const r = {};
   for (const p of posts) {

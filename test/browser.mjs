@@ -35,23 +35,25 @@ await step("hides likes, captions and ads", async () => {
 });
 await step("keys never reach X", async () => {
   await page.locator(".bar .grow").click({ force: true, position: { x: 1, y: 0 } }).catch(() => {});
-  await page.keyboard.press("l");
+  await page.keyboard.press("j"); await page.keyboard.press("l"); await page.keyboard.press("l");
   assert.equal(await page.evaluate(() => window.liked), undefined);
 });
 await step("saves the MP4 into Downloads/Ultrafeed under a readable name", async () => {
-  // The button says Save, on the same row as Link. Claude and More have only a picture.
-  assert.deepEqual(await page.locator(".moment .clip").first().locator(".foot .key").allInnerTexts(), ["Link", "", "Save", ""]);
-  await page.locator(".moment .clip").first().getByRole("button", { name: /Save MP4/ }).click();
+  // The row under a video is pictures only. Save MP4 is in its ⋯ menu.
+  assert.deepEqual(await page.locator(".moment .clip").first().locator(".foot .key").allInnerTexts(), ["", "", "", "", ""]);
+  const dots = page.locator(".moment .clip").first().locator(".dots");
+  await dots.click(); await page.getByRole("menuitem", { name: "Save MP4" }).click();
   await page.getByText("Saved to Downloads › Ultrafeed.").waitFor();
   await page.getByRole("button", { name: "Show in folder", exact: true }).waitFor();
   await until(async () => Object.values((await get("saved")).saved || {})[0]?.state === "done", "saved");
   const s = Object.values((await get("saved")).saved)[0];
   assert.equal(s.record.h, 720);
   assert.match(s.file.replaceAll("\\", "/"), /Ultrafeed\/stormlena_\d{4}-\d\d-\d\d_\d+\.mp4$/);
-  await page.locator(".moment .clip").first().getByRole("button", { name: "Saved", exact: true }).waitFor();
+  await dots.click(); await page.getByRole("menuitem", { name: "Show the MP4 in its folder" }).waitFor(); await page.keyboard.press("Escape");
 });
 await step("greys out the button when the creator turned downloads off", async () => {
-  assert.equal(await page.locator('.foot button[title="The creator turned downloads off"]').isDisabled(), true);
+  await page.locator(".clip", { hasText: "@tallvideo" }).locator(".dots").click();
+  assert.equal(await page.getByRole("menuitem", { name: "Save MP4" }).isDisabled(), true); await page.keyboard.press("Escape");
 });
 await step("More loads one more batch, once", async () => {
   const before = state.hits.filter((h) => h.includes("SearchTimeline")).length;
@@ -83,10 +85,10 @@ await step("Save sits beside Play on hover, before and while it plays", async ()
     const root = document.querySelector("ultra-feed").shadowRoot, bar = root.querySelector(".clip .pl");
     const box = (q) => bar.querySelector(q).getBoundingClientRect(), w = bar.getBoundingClientRect();
     const keys = [...bar.querySelectorAll(".pk")].filter((k) => k.offsetWidth);
-    return { gap: box(".pk-save").left - box(".pk-play").right, names: keys.map((k) => k.getAttribute("aria-label")), out: keys.filter((k) => k.getBoundingClientRect().right > w.right || k.getBoundingClientRect().left < w.left).length, lines: new Set(keys.map((k) => Math.round(k.getBoundingClientRect().top))).size, word: bar.querySelector(".pk-save").innerText };
+    return { gap: box(".pk-save").left - box(".pk-play").right, names: keys.map((k) => k.getAttribute("aria-label")), out: keys.filter((k) => k.getBoundingClientRect().right > w.right || k.getBoundingClientRect().left < w.left).length, lines: new Set(keys.map((k) => Math.round(k.getBoundingClientRect().top))).size };
   });
   assert.ok(got.gap >= 0 && got.gap < 8, String(got.gap));
-  assert.equal(got.word, "Save"); assert.equal(got.out, 0); assert.equal(got.lines, 1);
+  assert.equal(got.out, 0); assert.equal(got.lines, 1);
   for (const n of ["Save the MP4", "Copy link", "Open in Watch"]) assert.ok(got.names.includes(n), n + " in " + got.names);
   await shot("tile-controls");
   // At every tile size the keys stay on one line, inside the picture, without touching.

@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   if (window.top !== window) return;
-  const { icon, el, clock, ago, plural, arrange } = UFUi;
+  const { icon, emoji, el, clock, ago, plural, arrange } = UFUi;
   const M = UFMatch, T = UFTopics.siteOf(location.hostname);
   if (!T) return;
   const { SITES, clean } = UFTopics;
@@ -19,7 +19,7 @@
   const S = {
     mode: "feed", place: "feed", plain: false, sort: "top", closer: true, pauseUntil: 0,
     topics: [], feed: { id: FEED, text: "From your feed", items: [], at: 0 },
-    prints: {}, saved: {}, topic: null,
+    prints: {}, saved: {}, hearts: {}, shelf: "", topic: null,
     seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m", auto: "feed",
     player: { muted: true, volume: 0.8, speed: 1, look: "line", all: true, autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answers: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
@@ -67,7 +67,7 @@
     if (e.type !== "keydown" || e.ctrlKey || e.metaKey || e.altKey) return;
     const at = shade.activeElement;
     wakeSound();
-    if (at?.type === "text") { if (e.key === "Escape") { at.blur(); if (at.closest(".note-box")) closeNote(); } return; }
+    if (at?.type === "text") { if (e.key === "Escape") { if (rack?.node.contains(at)) return void closeMore(); at.blur(); if (at.closest(".note-box")) closeNote(); } return; }
     // A control reached with Tab keeps its own keys. One that was clicked doesn't hold on to them.
     const own = at?.matches?.(":focus-visible") && (at.tagName === "BUTTON" || at.tagName === "INPUT" || at.tagName === "A");
     if (own && (e.key === " " || e.key === "Enter" || (at.type === "range" && e.key.startsWith("Arrow")))) return;
@@ -77,7 +77,7 @@
     const r = S.mode === "watch" ? S.watchList[S.watchAt] : tile?.r;
     const act = {
       "/": () => ui.input.focus(), "?": () => panel("keys"), r: refreshHere, m: () => setPlayer({ muted: !S.player.muted }), a: () => setPlayer({ autoplay: !S.player.autoplay }), e: playAll,
-      " ": () => p?.toggle(), s: () => r && save(r), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r), g: () => S.mode !== "watch" && tile && makeGif(clipOf.get(tile.screen), 6), n: () => S.mode !== "watch" && tile && openNote(clipOf.get(tile.screen)),
+      " ": () => p?.toggle(), s: () => r && save(r), l: () => r && heart(S.mode === "watch" ? [r] : clipOf.get(tile.screen).copies, S.mode === "watch" ? "" : clipOf.get(tile.screen).scope), t: () => S.mode !== "watch" && tile && openWords(clipOf.get(tile.screen)), h: () => r && hide(r, "videos"), f: () => p?.full(), p: () => p?.pip(), c: () => r && copyLink(r), g: () => S.mode !== "watch" && tile && makeGif(clipOf.get(tile.screen), 6), n: () => S.mode !== "watch" && tile && openNote(clipOf.get(tile.screen)),
       ",": () => stepSpeed(-1), ".": () => stepSpeed(1),
       ArrowLeft: () => p?.seek(-5), ArrowRight: () => p?.seek(5),
       ArrowDown: S.mode === "watch" ? () => watchStep(1) : null, ArrowUp: S.mode === "watch" ? () => watchStep(-1) : null,
@@ -211,7 +211,7 @@
     const hls = okUrl(r.hls, T.media) ? r.hls : "";
     if (!mp4.length && !hls) return null;
     const strs = (a, k) => (Array.isArray(a) ? a.slice(0, k).map((x) => String(x).slice(0, 300)) : []);
-    return { key: r.id + ":" + r.mediaId, id: r.id, mediaId: r.mediaId, kind: r.kind === "gif" ? "gif" : "video", handle: /^\w{1,30}$/.test(r.handle) ? r.handle : "", name: String(r.name || "").slice(0, 80), text: String(r.text || "").slice(0, 600), tags: strs(r.tags, 12), links: strs(r.links, 6), at: n(r.at), poster: okUrl(r.poster, T.images) ? r.poster : "", ms: n(r.ms), w: n(r.w) || 16, h: n(r.h) || 9, mp4, hls, locked: r.locked === true, ...(T.id === "x" ? {} : { site: T.id }) };
+    return { key: r.id + ":" + r.mediaId, id: r.id, mediaId: r.mediaId, kind: r.kind === "gif" ? "gif" : "video", handle: /^\w{1,30}$/.test(r.handle) ? r.handle : "", name: String(r.name || "").slice(0, 80), text: String(r.text || "").slice(0, 600), ...(String(r.text || "").length > 600 ? { full: String(r.text).slice(0, 6000) } : {}), tags: strs(r.tags, 12), links: strs(r.links, 6), at: n(r.at), poster: okUrl(r.poster, T.images) ? r.poster : "", ms: n(r.ms), w: n(r.w) || 16, h: n(r.h) || 9, mp4, hls, locked: r.locked === true, ...(T.id === "x" ? {} : { site: T.id }) };
   }
   function hear(m) {
     if (m.kind === "answer") { S.answers++; S.answered = true; S.unread = false; return draw(); }
@@ -364,30 +364,103 @@
     if (got?.error) mine.delete(r.mediaId);
     if (got?.error) toast(got.error === "none" ? `${siteFor(r).name} has no MP4 for this one, only a stream.` : `That didn't save. Try once more, or open the ${siteFor(r).post} itself.`);
   }
-  const PK = "pk wide pk-save", ROUND = "key round near";
-  /** The Save button: under a tile, beside its Play button ("round"), and in the player ("pk"). */
-  function saveKey(copies, look = "key small") {
-    const r = copies.find((x) => x.mp4.length && !x.locked) || copies.find((x) => savable(x) && !x.locked) || copies[0];
-    const s = savedOf(copies), foot = look === "key small";
+  const PK = "pk pk-save", ROUND = "key round near";
+  /** Which of the copies to save, and why it can't be, if it can't. */
+  const toSave = (copies) => copies.find((x) => x.mp4.length && !x.locked) || copies.find((x) => savable(x) && !x.locked) || copies[0];
+  const noFile = (r) => (r.locked ? "The creator turned downloads off" : savable(r) ? "" : `${siteFor(r).name} has no file for this one, only a stream`);
+  /** The MP4 button: beside a tile's Play button ("round"), and in the player ("pk"). */
+  function saveKey(copies, look) {
+    const r = toSave(copies), s = savedOf(copies), why = noFile(r);
     const b = el("button", { type: "button", className: look });
-    const face = (pic, word) => b.append(pic, el("span", {}, word));
-    if (s?.state === "done") {
-      face(icon("check"), "Saved");
-      b.title = "Show in folder";
-      b.setAttribute("aria-label", foot ? "Saved" : "Saved, show in folder");
-      b.addEventListener("click", () => show(s));
-    } else if (s) { b.disabled = true; b.title = "Saving"; face(el("span", { className: "spin" }), "Saving"); }
+    const say = (pic, title, label = title) => { b.append(pic); b.title = title; b.setAttribute("aria-label", label); };
+    if (s?.state === "done") { say(icon("check"), "Show in folder", "Saved, show in folder"); b.addEventListener("click", () => show(s)); }
+    else if (s) { b.disabled = true; say(el("span", { className: "spin" }), "Saving"); }
     else {
-      face(icon("save"), "Save");
-      if (r.locked) { b.disabled = true; b.title = "The creator turned downloads off"; }
-      else if (!savable(r)) { b.disabled = true; b.title = `${siteFor(r).name} has no MP4 for this one, only a stream`; }
-      else {
-        b.title = "Save the MP4 to Downloads › Ultrafeed (S)";
-        b.setAttribute("aria-label", foot ? `Save MP4${r.handle ? " from @" + r.handle : ""}` : "Save the MP4");
-        b.addEventListener("click", (e) => { e.stopPropagation(); save(r); });
-      }
+      say(icon("save"), why || "Save the MP4 to Downloads › Ultrafeed (S)", "Save the MP4");
+      b.disabled = !!why;
+      b.addEventListener("click", (e) => { e.stopPropagation(); save(r); });
     }
     return b;
+  }
+
+  // ---- Hearts ---------------------------------------------------------------------------------
+
+  const heartOf = (copies) => copies.map((r) => S.hearts[r.mediaId]).find(Boolean);
+  /** The topic a video was found under, if it was hunted. */
+  const huntedAs = (scope) => (scope === "saved" ? "" : S.topics.find((t) => t.id === scope)?.text || (!scope && S.place === "hunt" && S.topic?.text) || "");
+  function setHearts(items, off = []) {
+    for (const id of off) delete S.hearts[id];
+    for (const h of items) S.hearts[h.record.mediaId] = h;
+    ask("keep", { items, off });
+    draw();
+  }
+  /** Keeps a video in Saved, under its topic, or takes it out again. Only here: nobody on the site can see it. */
+  function heart(copies, scope) {
+    const had = copies.map((r) => S.hearts[r.mediaId]).filter(Boolean);
+    if (had.length) {
+      setHearts([], had.map((h) => h.record.mediaId));
+      return toast(savedOf(copies) ? "Heart removed. It stays in Saved while you have the MP4." : "Removed from Saved.", "Undo", () => setHearts(had));
+    }
+    const h = { record: copies[0], topic: UFShelves.topicOf(copies[0], huntedAs(scope)), at: Date.now() };
+    setHearts([h]);
+    toast(`Saved in ${h.topic}.`, "See it", () => { setMode("saved"); S.shelf = h.topic; draw(); });
+  }
+  function heartKey(copies, scope, look) {
+    const on = !!heartOf(copies), r = copies[0];
+    return el("button", { type: "button", className: look + " heart", title: on ? "Remove from Saved (L)" : "Save in Ultrafeed, by topic (L)", "aria-label": `Heart${r.handle ? " @" + r.handle + "'s video" : ""}`, "aria-pressed": String(on), onclick: (e) => { e.stopPropagation(); heart(copies, scope); } }, emoji("heart"));
+  }
+  /** Everything kept: what has a heart, and every MP4 that was saved, newest first. */
+  function keptList() {
+    const all = new Map(Object.values(S.hearts).map((h) => [h.record.mediaId, h]));
+    for (const s of Object.values(S.saved)) if (s.state !== "failed" && !all.has(s.record.mediaId)) all.set(s.record.mediaId, { record: s.record, at: s.at, topic: (s.topic ||= UFShelves.topicOf(s.record)) });
+    return [...all.values()].sort((a, b) => b.at - a.at);
+  }
+  /** What Saved is showing now, in the order it's shown: topic by topic, the ones used last first. */
+  function shelves() {
+    const f = S.filter.toLowerCase(), by = new Map();
+    for (const h of keptList()) {
+      if (f && !(h.topic + " " + h.record.text + " @" + h.record.handle + " " + h.record.tags.join(" ")).toLowerCase().includes(f)) continue;
+      if (!by.has(h.topic)) by.set(h.topic, []);
+      by.get(h.topic).push(h.record);
+    }
+    const all = [...by].sort((a, b) => (a[0] === UFShelves.OTHER) - (b[0] === UFShelves.OTHER));
+    if (S.shelf && !by.has(S.shelf)) S.shelf = "";
+    return { all, on: S.shelf ? all.filter(([name]) => name === S.shelf) : all };
+  }
+  function openShelf(c, key) {
+    const copies = c.copies, now = heartOf(copies)?.topic || UFShelves.topicOf(copies[0], huntedAs(c.scope));
+    const to = (name) => { name = UFShelves.tidy(name); if (!name) return; closeMore(); setHearts([{ record: copies[0], at: Date.now(), ...heartOf(copies), topic: name }]); toast(`Moved to ${name}.`); };
+    const used = [...new Set(keptList().map((h) => h.topic))], names = [...new Set([...used, ...UFShelves.NAMES])];
+    const input = el("input", { type: "text", "aria-label": "New topic", placeholder: "New topic", autocomplete: "off", maxLength: 40 });
+    // Typing the name of a topic that's there means that one, however it's spelled.
+    pop(c, key, "Move to a topic", [el("form", { onsubmit: (e) => { e.preventDefault(); const t = UFShelves.tidy(input.value); to(names.find((n) => n.toLowerCase() === t.toLowerCase()) || t); } }, input),
+      el("div", { className: "names" }, names.map((n) => el("button", { type: "button", role: "menuitemradio", "aria-checked": String(n === now), onclick: () => to(n) }, el("span", {}, n), n === now ? icon("check") : null)))]);
+    input.focus({ preventScroll: true });
+  }
+
+  // ---- The post's own words -------------------------------------------------------------------
+
+  /** X writes links as t.co addresses. The real ones go back in; what's left over points at the video itself. */
+  function wordsOf(r) {
+    let n = 0;
+    const seen = new Map(), out = [];
+    const text = (r.full || r.text).replace(/&(amp|lt|gt|quot|#39);/g, (_, k) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[k]).trim();
+    const link = (u) => { try { const x = new URL(u); return el("a", { href: x.href, target: "_blank", rel: "noopener noreferrer" }, (x.hostname.replace(/^www\./, "") + (x.pathname.length > 1 ? x.pathname : "")).slice(0, 48)); } catch { return ""; } };
+    for (const part of text.split(/(https?:\/\/\S+)/)) {
+      if (!/^https?:/.test(part)) { out.push(part); continue; }
+      if (!/^https?:\/\/t\.co\//.test(part)) { out.push(link(part)); continue; }
+      if (!seen.has(part)) seen.set(part, r.links[n++] || "");
+      if (seen.get(part)) out.push(link(seen.get(part)));
+    }
+    if (typeof out.at(-1) === "string") out.push(out.pop().trimEnd());
+    return out.filter(Boolean);
+  }
+  function openWords(c) { c.words = !c.words; draw(); }
+  function wordsBox(r) {
+    const words = wordsOf(r);
+    return [
+      el("p", { className: "by" }, el("b", {}, r.name || "@" + r.handle), r.at ? el("time", { dateTime: new Date(r.at).toISOString() }, new Date(r.at).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })) : null),
+      el("p", { className: words.length ? "" : "dim" }, words.length ? words : `This ${siteFor(r).post} has no words, only the video.`)];
   }
   const copy = (text, said) => navigator.clipboard.writeText(text).then(() => toast(said), () => toast("Your browser blocked the copy."));
   const copyLink = (r) => copy(new URL(postUrl(r), siteFor(r).origin).href, "Link copied.");
@@ -448,25 +521,32 @@
     if (got?.downloadId) toast("GIF saved to Downloads › Ultrafeed.", "Show in folder", () => show(got));
     else toast(got?.error === "none" ? "That video is too big or couldn't be read." : "That GIF didn't save. Try once more.");
   }
-  function openMore(c, key, scope) {
-    if (closeMore()?.c === c) return;
-    const r = c.copies[0], site = siteFor(r);
-    const line = (pic, words, fn, why = "") => el("button", { type: "button", role: "menuitem", disabled: !!why, title: why, onclick: () => { closeMore(); fn(); } }, icon(pic), words);
-    const off = r.locked ? "The creator turned downloads off" : savable(r) ? "" : `${site.name} has no file for this one, only a stream`;
-    const node = el("div", { className: "more", role: "menu", "aria-label": "More options" },
-      el("div", { className: "gifs" }, icon("gif"), el("span", {}, "Make into a GIF"), [3, 6, 10].map((n) => el("button", { type: "button", role: "menuitem", disabled: !!off, title: off || `${n} seconds, from where the video is now`, "aria-label": `Make a ${n} second GIF`, onclick: () => { closeMore(); makeGif(c, n); } }, n + "s"))),
-      line("picture", "Copy this frame", () => copyPicture(ask("still", { record: r, at: timeOf(c) }).then((got) => got?.png || "")).then((ok) => toast(ok ? "Frame copied. Paste it anywhere." : "That frame couldn't be copied."))),
-      line("grow", "Open in Watch", () => setMode("watch", r, timeOf(c))),
-      line("out", `Open the ${site.post}`, () => open(postUrl(r), "_blank", "noopener")),
-      r.handle && site === T ? line("find", `More from @${r.handle}`, () => hunt("@" + r.handle), paused() ? `${T.name} asked for a pause` : "") : null,
-      scope === "saved" ? null : [el("hr"), line("hide", "Hide this video", () => hide(r, "videos")), r.handle ? line("hide", `Hide @${r.handle}`, () => hide(r, "people")) : null]);
+  /** Opens a small menu at a button: above it when there's room, otherwise below, and always on the screen. */
+  function pop(c, key, name, kids) {
+    closeMore();
+    const node = el("div", { className: "more", role: "menu", "aria-label": name }, kids);
     app.append(node);
-    // Above its button when there's room, otherwise below, and always on the screen.
     const b = key.getBoundingClientRect(), w = node.offsetWidth, h = node.offsetHeight;
     node.style.left = Math.max(8, Math.min(b.right - w, innerWidth - w - 8)) + "px";
     node.style.top = Math.max(8, b.top - h - 6 >= 8 ? b.top - h - 6 : Math.min(b.bottom + 6, innerHeight - h - 8)) + "px";
     rack = { c, node, key };
     key.setAttribute("aria-expanded", "true");
+    return node;
+  }
+  function openMore(c, key, scope) {
+    if (closeMore()?.c === c) return;
+    const r = c.copies[0], site = siteFor(r);
+    const line = (pic, words, fn, why = "") => el("button", { type: "button", role: "menuitem", disabled: !!why, title: why, onclick: () => { closeMore(); fn(); } }, icon(pic), words);
+    const off = noFile(r), s = savedOf(c.copies), file = toSave(c.copies);
+    const node = pop(c, key, "More options", [
+      s?.state === "done" ? line("folder", "Show the MP4 in its folder", () => show(s)) : line("save", s ? "Saving the MP4" : "Save MP4", () => save(file), s ? "Saving" : noFile(file)),
+      el("div", { className: "gifs" }, icon("gif"), el("span", {}, "Make into a GIF"), [3, 6, 10].map((n) => el("button", { type: "button", role: "menuitem", disabled: !!off, title: off || `${n} seconds, from where the video is now`, "aria-label": `Make a ${n} second GIF`, onclick: () => { closeMore(); makeGif(c, n); } }, n + "s"))),
+      line("picture", "Copy this frame", () => copyPicture(ask("still", { record: r, at: timeOf(c) }).then((got) => got?.png || "")).then((ok) => toast(ok ? "Frame copied. Paste it anywhere." : "That frame couldn't be copied."))),
+      line("grow", "Open in Watch", () => setMode("watch", r, timeOf(c))),
+      line("out", `Open the ${site.post}`, () => open(postUrl(r), "_blank", "noopener")),
+      r.handle && site === T ? line("find", `More from @${r.handle}`, () => hunt("@" + r.handle), paused() ? `${T.name} asked for a pause` : "") : null,
+      heartOf(c.copies) || scope === "saved" ? line("shelf", "Move to another topic", () => openShelf(c, key)) : null,
+      ...(scope === "saved" ? [] : [el("hr"), line("hide", "Hide this video", () => hide(r, "videos")), r.handle ? line("hide", `Hide @${r.handle}`, () => hide(r, "people")) : null])]);
     node.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
   }
   async function show(s) {
@@ -624,7 +704,7 @@
     ui.grid = el("div", { className: "grid" });
     ui.end = el("div", { className: "end" });
     app.append(
-      el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Your feed", onclick: () => setMode("feed") }, "Ultrafeed"),
+      el("div", { className: "bar" }, el("button", { type: "button", className: "name", title: "Ultrafeed: your feed", "aria-label": "Ultrafeed, your feed", onclick: () => setMode("feed") }, emoji("logo")),
         el("nav", { className: "sites", "aria-label": "Site" }, Object.values(SITES).map((x) => el("button", { type: "button", "aria-pressed": String(x === T), onclick: () => x !== T && ask("open", { site: x.id }) }, x.name)), el("button", { type: "button", title: "Messenger and Instagram messages", onclick: () => ask("inbox") }, "Messages")), ui.form, ui.seg, ui.sort, el("span", { className: "grow" }), ui.again, ui.auto, ui.all, ui.sound, ui.view, el("button", { type: "button", className: "key quiet", title: "Alt+U", onclick: () => setPlain(true) }, `Plain ${T.name}`)),
       ui.sub, ui.note, ui.body,
       el("nav", { className: "chats", "aria-label": "Chats" }, [["messenger", "Messenger"], ["instagram", "Instagram messages"]].map(([id, name]) => el("button", { type: "button", className: "key", title: name, "aria-label": name, onclick: () => ask("chat", { id }) }, icon(id)))),
@@ -632,7 +712,7 @@
     for (const t of ["wheel", "pointerdown", "touchmove"]) app.addEventListener(t, byHand, { passive: true, capture: true });
     ui.body.addEventListener("scroll", () => { if (ui.body.scrollTop > 150) steadyFor.add(here().id); }, { passive: true });
     app.addEventListener("pointerdown", (e) => { const p = e.composedPath(); if (ui.panel && !p.includes(ui.panel) && !p.includes(ui.view)) panel(null); if (rack && !p.includes(rack.node) && !p.includes(rack.key)) closeMore(); });
-    app.addEventListener("scroll", closeMore, { passive: true, capture: true });
+    app.addEventListener("scroll", (e) => { if (!rack?.node.contains(e.target)) closeMore(); }, { passive: true, capture: true });
     let wheeled = 0;
     app.addEventListener("wheel", (e) => {
       if (e.composedPath().some((n) => n instanceof Element && n !== app && n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY))) return;
@@ -650,7 +730,7 @@
     if (mode === "watch") openWatch(r, at);
     else endWatch();
     if (mode === "feed" || mode === "hunt") S.place = mode;
-    S.mode = mode; S.filter = "";
+    S.mode = mode; S.filter = ""; S.shelf = "";
     store.set({ mode });
     ui.input.value = mode !== "saved" && S.place === "hunt" && S.topic ? S.topic.text : "";
     if (mode === "hunt" && !S.topic) ui.input.focus();
@@ -673,7 +753,7 @@
     if (!kind) return;
     const pick = (label, list, now, fn) => el("div", { className: "field" }, el("span", {}, label), el("div", { className: "picks", role: "group", "aria-label": label }, list.map(([id, name]) => el("button", { type: "button", className: "key small", "aria-pressed": String(id === now), onclick: () => { fn(id); panel("view"); } }, name))));
     const people = Object.keys(S.hidden.people), videos = Object.keys(S.hidden.videos).length;
-    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["S", "Save the MP4"], ["C", "Copy the link"], ["N", "Send to Claude, with a note"], ["G", "Make a 6 second GIF"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
+    const rows = kind === "keys" ? [el("h2", {}, "Shortcuts"), el("dl", {}, [["1 to 6", "Switch mode"], ["/", "Type a topic"], ["R", "Refresh"], ["A", "Autoplay"], ["E", "Play all at once, or one"], ["M", "Sound"], ["Space", "Play or pause"], ["← →", "Back or forward 5 seconds"], ["↑ ↓", "Previous or next video in Watch"], [", .", "Slower or faster"], ["F", "Full screen"], ["P", "Keep on top"], ["L", "Heart: save here, by topic"], ["S", "Save the MP4"], ["T", "Read the post"], ["C", "Copy the link"], ["N", "Send to Claude, with a note"], ["G", "Make a 6 second GIF"], ["H", "Hide this video"], ["Esc", "Back"], ["Alt U", `Plain ${T.name}, or Ultrafeed from any tab`]].flatMap(([k, t]) => [el("dt", {}, k), el("dd", {}, t)]))]
       : [
         pick("Player look", UFPlayer.LOOKS, S.player.look, (look) => setPlayer({ look, picked: true })),
         pick("Length", LENGTHS, S.length, (v) => choose("length", v)),
@@ -719,30 +799,33 @@
       if (r.ms) screen.append(el("span", { className: "tag" }, clock(r.ms)));
       const key = (name, label, fn) => el("button", { type: "button", className: "key round small", title: label, "aria-label": label, onclick: fn }, icon(name));
       screen.append(el("div", { className: "who" }, el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : `Open ${siteFor(r).post}`)));
-      const node = el("article", { className: "clip" }, screen, el("div", { className: "foot" }), el("ul", { className: "others", hidden: true }));
+      const node = el("article", { className: "clip" }, screen, el("div", { className: "foot" }), el("div", { className: "words", hidden: true }), el("ul", { className: "others", hidden: true }));
       // Beside the big Play button, on hover, before anything plays.
       const near = el("div", { className: "nears" }, el("span", { className: "slot" }), key("grow", "Open in Watch", () => setMode("watch", c.copies[0], 0)));
       start.after(near);
-      c = { node, near: near.firstChild, open: false, sig: "" };
+      c = { node, scope, near: near.firstChild, open: false, words: false, sig: "" };
       clips.set(id, c);
       clipOf.set(screen, c);
       eye.observe(screen);
     }
     c.copies = copies;
     const seen = scope !== "saved" && S.showSeen && copies.some(old);
-    const sig = JSON.stringify([copies.map((x) => [x.key, S.saved[x.mediaId]?.state]), c.open, seen, !!c.making]);
+    const sig = JSON.stringify([copies.map((x) => [x.key, S.saved[x.mediaId]?.state, !!S.hearts[x.mediaId]]), c.open, c.words, seen, !!c.making]);
     if (sig !== c.sig) {
       c.sig = sig;
-      const [, foot, others] = c.node.children;
+      const [, foot, words, others] = c.node.children;
       foot.replaceChildren(
-        r.handle ? el("button", { type: "button", className: "link at", title: `Copy @${r.handle}`, "aria-label": `Copy @${r.handle}`, onclick: () => copy("@" + r.handle, `@${r.handle} copied.`) }, "@" + r.handle) : el("span", { className: "grow" }),
+        el("div", { className: "whose" }, r.handle ? el("button", { type: "button", className: "link at", title: `Copy @${r.handle}`, "aria-label": `Copy @${r.handle}`, onclick: () => copy("@" + r.handle, `@${r.handle} copied.`) }, "@" + r.handle) : null,
+        el("button", { type: "button", className: "key small open", title: `Read the ${siteFor(r).post} (T)`, "aria-label": `Read ${r.handle ? "@" + r.handle + "'s" : "this"} ${siteFor(r).post}`, "aria-expanded": String(c.words), onclick: () => openWords(c) }, emoji("open"))),
         ...(seen ? [el("span", { className: "dim" }, "Seen")] : []),
-        el("button", { type: "button", className: "key small copy", title: `Copy the ${siteFor(r).post}'s link`, "aria-label": `Copy link${r.handle ? " to @" + r.handle + "'s video" : ""}`, onclick: () => copyLink(r) }, icon("link"), el("span", {}, "Link")),
+        el("button", { type: "button", className: "key small copy", title: `Copy the ${siteFor(r).post}'s link`, "aria-label": `Copy link${r.handle ? " to @" + r.handle + "'s video" : ""}`, onclick: () => copyLink(r) }, emoji("link")),
         el("button", { type: "button", className: "key small to-claude", title: "Send to Claude (N)", "aria-label": `Send${r.handle ? " @" + r.handle + "'s" : " this"} video to Claude`, "aria-expanded": String(note?.c === c), onclick: () => openNote(c) }, icon("claude")),
-        saveKey(copies),
-        el("button", { type: "button", className: "key small dots", title: c.making ? "Making the GIF" : "More options", "aria-label": `More options${r.handle ? " for @" + r.handle + "'s video" : ""}`, "aria-haspopup": "menu", "aria-expanded": String(rack?.c === c), onclick: (e) => openMore(c, e.currentTarget, scope) }, c.making ? el("span", { className: "spin" }) : icon("dots")),
+        heartKey(copies, scope, "key small"),
+        el("button", { type: "button", className: "key small dots", title: c.making ? "Making the GIF" : "More options", "aria-label": `More options${r.handle ? " for @" + r.handle + "'s video" : ""}`, "aria-haspopup": "menu", "aria-expanded": String(rack?.c === c), onclick: (e) => openMore(c, e.currentTarget, scope) }, c.making ? el("span", { className: "spin" }) : emoji("dots")),
         ...(copies.length > 1 ? [el("button", { className: "link copies", type: "button", "aria-expanded": String(c.open), onclick: () => { c.open = !c.open; draw(); } }, `${copies.length} copies · best one shown`)] : []),
       );
+      words.hidden = !c.words;
+      words.replaceChildren(...(c.words ? wordsBox(r) : []));
       c.near.replaceChildren(saveKey(copies, ROUND));
       c.slot?.replaceChildren(saveKey(copies, PK));
       others.hidden = !c.open;
@@ -776,7 +859,7 @@
     for (const b of ui.seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode));
     const on = ui.seg.querySelector(`[data-mode=${S.mode}]`);
     ui.slide.style.cssText = `width:${on.offsetWidth}px;transform:translateX(${on.offsetLeft}px)`;
-    ui.input.placeholder = S.mode === "saved" ? "Search saved videos" : T.sorts ? "Topic or @name" : "Topic";
+    ui.input.placeholder = S.mode === "saved" ? "Search saved" : T.sorts ? "Topic or @name" : "Topic";
     ui.sort.textContent = S.sort === "top" ? "Top first" : "Newest first";
     ui.sort.hidden = S.mode !== "hunt" || !T.sorts;
     ui.again.disabled = S.mode === "news" ? S.newsBusy : paused() || leaving || S.mode === "saved";
@@ -806,7 +889,7 @@
     ui.note.replaceChildren(...(kids || []));
   }
   function paintSub(t, list) {
-    const kids = S.mode === "news" ? newsPicks() : [];
+    const kids = S.mode === "news" ? newsPicks() : S.mode === "saved" ? shelfPicks() : [];
     if (list && t.items.length) {
       if (list.count) kids.push(el("span", { className: "label" }, plural(list.count, "video")));
       if (list.seen) kids.push(el("button", { type: "button", className: "key small", "aria-pressed": String(S.showSeen), onclick: () => { S.showSeen = !S.showSeen; draw(); soon(); } }, S.showSeen ? `Hide ${list.seen} seen` : `Show ${list.seen} seen`));
@@ -817,7 +900,7 @@
       }
       if (S.comparing) kids.push(el("span", { className: "label" }, "Comparing clips"));
     }
-    const sig = kids.map((k) => k.textContent + k.disabled).join("|") + S.mode + (S.mode === "news" ? S.newsTopic : "");
+    const sig = kids.map((k) => k.textContent + k.disabled).join("|") + S.mode + (S.mode === "news" ? S.newsTopic : S.mode === "saved" ? S.shelf : "");
     if (ui.sub.dataset.sig === sig) return;
     ui.sub.dataset.sig = sig;
     ui.sub.hidden = !kids.length;
@@ -899,7 +982,7 @@
   function openWatch(r, at = 0) {
     const from = S.mode === "watch" ? S.watchFrom : S.mode === "saved" ? "saved" : "list";
     S.watchFrom = from;
-    S.watchList = (from === "saved" ? Object.values(S.saved).filter((s) => s.state !== "failed").sort((a, b) => b.at - a.at).map((s) => s.record) : flat(here()).map((c) => c[0])).filter((x) => plays(x));
+    S.watchList = (from === "saved" ? shelves().on.flatMap(([, list]) => list) : flat(here()).map((c) => c[0])).filter((x) => plays(x));
     if (r && !S.watchList.some((x) => x.key === r.key)) S.watchList.unshift(r);
     S.watchAt = r ? S.watchList.findIndex((x) => x.key === r.key) : 0;
     S.watchTime = at;
@@ -952,20 +1035,33 @@
       ui.ahead = next ? el("video", { preload: "auto", muted: true, src: playing(next).sources[0].url }) : null;
       if (!full) p.wake();
     }
-    const sig = `${S.watchAt}/${S.watchList.length}/${S.saved[r.mediaId]?.state}`;
+    const sig = `${S.watchAt}/${S.watchList.length}/${S.saved[r.mediaId]?.state}/${!!S.hearts[r.mediaId]}`;
     if (ui.watchSig === sig) return;
     ui.watchSig = sig;
-    ui.watchSave.replaceChildren(saveKey([r], PK));
+    ui.watchSave.replaceChildren(heartKey([r], "", "pk"), saveKey([r], PK));
     ui.watchInfo.replaceChildren(el("span", {}, `${S.watchAt + 1} of ${S.watchList.length}`), el("a", { href: postUrl(r), target: "_blank", rel: "noopener" }, r.handle ? "@" + r.handle : `Open ${siteFor(r).post}`));
   }
 
+  function shelfPicks() {
+    const { all } = shelves();
+    if (all.length < 2) return [];
+    const n = all.reduce((sum, [, list]) => sum + list.length, 0);
+    return [["", "All", n], ...all.map(([name, list]) => [name, name, list.length])].map(([id, name, count]) => el("button", { type: "button", className: "key small", "aria-pressed": String(S.shelf === id), onclick: () => { S.shelf = id; ui.body.scrollTop = 0; draw(); soon(); } }, name, el("small", {}, String(count))));
+  }
+  const racks = new Map();
   function paintSaved() {
-    const f = S.filter.toLowerCase();
-    const list = Object.values(S.saved).filter((s) => s.state !== "failed").sort((a, b) => b.at - a.at).filter((s) => !f || (s.record.text + " @" + s.record.handle + " " + s.record.tags.join(" ")).toLowerCase().includes(f));
-    if (!list.length) return arrange(ui.body, [f ? empty("Nothing saved matches that", "Search looks at the post's words and its @name.") : empty("Nothing saved yet", "Press Save on any video. It lands in Downloads › Ultrafeed and shows up here.")]);
-    ui.savedGrid ||= el("div", { className: "grid" });
-    arrange(ui.savedGrid, list.map((s) => clip([s.record], "saved")));
-    arrange(ui.body, [ui.savedGrid]);
+    const { on } = shelves();
+    if (!on.length) return arrange(ui.body, [S.filter ? empty("Nothing saved matches that", "Search looks at the topic, the post's words and its @name.") : empty("Nothing saved yet", "Press the heart under any video. It's kept here, sorted by topic, and only you can see it.")]);
+    arrange(ui.body, on.map(([name, list]) => {
+      let s = racks.get(name);
+      if (!s) {
+        const n = el("span", { className: "dim" }), grid = el("div", { className: "grid" });
+        racks.set(name, (s = { n, grid, node: el("section", { className: "shelf", "aria-label": name }, el("header", {}, el("h2", {}, name), n), grid) }));
+      }
+      s.n.textContent = plural(list.length, "video");
+      arrange(s.grid, list.map((r) => clip([r], "saved")));
+      return s.node;
+    }));
   }
 
   // ---- News -----------------------------------------------------------------------------------
@@ -1093,7 +1189,7 @@
   }
 
   async function start() {
-    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "seen", "hidden", "length", "size", "auto", "player", "news", "newsRead"]);
+    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "hearts", "seen", "hidden", "length", "size", "auto", "player", "news", "newsRead"]);
     for (const k of OWN) if (own(k) !== k && own(k) in got) { got[k] = got[own(k)]; delete got[own(k)]; }
     for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player, look: got.player.picked ? got.player.look : S.player.look } : got[k];
     build();
@@ -1119,6 +1215,7 @@
     if (c.news) S.news = c.news.newValue || null;
     if (c.newsRead) S.newsRead = c.newsRead.newValue || null;
     if (c.saved) { S.saved = c.saved.newValue || {}; landed(); }
+    if (c.hearts) S.hearts = c.hearts.newValue || {};
     if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};
     if (c.hidden) S.hidden = c.hidden.newValue || { videos: {}, people: {} };
     if (c[own("pauseUntil")]) S.pauseUntil = c[own("pauseUntil")].newValue || 0;

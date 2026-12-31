@@ -22,7 +22,7 @@ await step("a Pin that comes only as a stream still plays and saves", async () =
   // Autoplay may have reached it already.
   if (!(await c.locator("video").count())) await c.getByRole("button", { name: /Play video/ }).click();
   await until(async () => { const v = await video(".clip"); return /^blob:/.test(v?.src) && v.t > 0.1; }, "plays the MP4 beside it");
-  await c.getByRole("button", { name: /Save MP4/ }).click();
+  await c.locator(".dots").click(); await page.getByRole("menuitem", { name: "Save MP4" }).click();
   await until(async () => Object.values((await get("saved")).saved || {})[0]?.state === "done", "saved");
   assert.match(Object.values((await get("saved")).saved)[0].file.replaceAll("\\", "/"), /Ultrafeed\/kilnfan_2026-12-15_900004\.mp4$/);
 });

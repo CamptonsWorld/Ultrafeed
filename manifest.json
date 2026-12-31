@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ultrafeed",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "X and Pinterest with only the videos, Facebook with only the people and groups you pick, and your Messenger and Instagram messages.",
   "minimum_chrome_version": "116",
   "icons": {
@@ -193,6 +193,7 @@
         "src/lib/topics.js",
         "src/lib/news.js",
         "src/lib/claude.js",
+        "src/lib/shelves.js",
         "src/app/style.js",
         "src/app/ui.js",
         "src/app/player.js",

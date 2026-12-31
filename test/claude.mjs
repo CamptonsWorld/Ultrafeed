@@ -50,7 +50,7 @@ await step("N opens it for the playing video, one at a time, and Escape closes i
   assert.equal(await page.locator(".note-box").count(), 1);
   // New videos and saves redraw the tiles. What's typed stays.
   await page.keyboard.type("half a thought");
-  await page.getByRole("button", { name: /Save MP4 from @gardenfan/ }).click();
+  await clip("@gardenfan").locator(".dots").click(); await page.getByRole("menuitem", { name: "Save MP4" }).click();
   await page.getByText("Saved to Downloads › Ultrafeed.").waitFor();
   assert.equal(await page.locator(".note-box input").inputValue(), "half a thought");
 });

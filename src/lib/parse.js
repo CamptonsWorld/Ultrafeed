@@ -71,12 +71,14 @@
     const user = u.user || u;
     const handle = String(user.core?.screen_name || user.legacy?.screen_name || user.screen_name || "");
     const tags = t.details?.hashtag_entities || old.entities?.hashtags || [];
-    const links = t.url_entities || old.entities?.urls || [];
+    // A long post is cut short in the usual place. Its whole text, and the links in it, sit in a note.
+    const long = t.note_tweet?.note_tweet_results?.result;
+    const links = long?.entity_set?.urls || t.url_entities || old.entities?.urls || [];
     const post = {
       id,
       handle: /^[A-Za-z0-9_]{1,15}$/.test(handle) ? handle : "",
       name: String(user.core?.name || user.legacy?.name || user.name || "").slice(0, 80),
-      text: String(t.note_tweet?.note_tweet_results?.result?.text || t.details?.full_text || old.full_text || old.text || "").slice(0, 1200),
+      text: String(long?.text || t.details?.full_text || old.full_text || old.text || "").slice(0, 6000),
       tags: (Array.isArray(tags) ? tags : []).map((h) => String(h?.text || "").toLowerCase()).filter(Boolean).slice(0, 12),
       links: (Array.isArray(links) ? links : []).map((l) => String(l?.expanded_url || "")).filter((l) => /^https?:/.test(l)).slice(0, 6),
     };
