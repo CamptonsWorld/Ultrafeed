@@ -1,333 +1,322 @@
 {
- "date": "2026-12-30",
- "made": "2026-12-31T00:46:16Z",
+ "date": "2026-12-31",
+ "made": "2026-12-31T12:51:37Z",
  "stories": [
   {
    "topic": "world",
-   "title": "Trump met his security team about restarting major strikes on Iran",
-   "what": "Trump gathered Pentagon chief Pete Hegseth, top general Dan Caine and others at Mar-a-Lago on Wednesday, two US officials told USA Today. An official told Axios he hasn't decided. Shipping is still under fire: an unidentified projectile hit a tanker at Saudi Arabia's Jazan refinery, and the crew is safe. Yemen's Houthis, who are fighting Saudi Arabia, told ships to avoid seven Saudi ports.",
-   "why": "New strikes could widen a war that already disrupts oil shipping. For now oil is falling. Brent, the world price, closed at $87.03 on Wednesday after US stockpiles jumped.",
+   "title": "Iran says it is ready for war as Trump weighs new strikes",
+   "what": "Trump met his national security team on Wednesday about restarting major strikes on Iran. A US official told Axios he hasn't decided. On Thursday, Iran's foreign minister said its forces are \"locked and loaded\" and that \"the whole region should be careful.\" Israel's military is on high alert. Iranian state TV, citing the navy, says seven tankers caught fire overnight after hitting mines. Reuters couldn't verify that.",
+   "why": "Major combat has been in a lull for months. Oil jumped on the news, with Brent, the world price, reaching about $89 on Thursday. Treasury chief Scott Bessent has warned that Iran's response could push energy prices up again.",
    "views": [
     {
-     "side": "Pressure is working",
-     "who": "Donald Trump, in Il Sole 24 Ore",
-     "say": "Trump says Iran is \"desperate to reach a deal\" and is only holding out because Democrats and Republicans are divided. He says a sign of unity would end the war at once.",
-     "url": "https://en.ilsole24ore.com/art/middle-east-war-latest-news-29-december-iran-three-oil-tankers-strike-mines-in-the-strait-of-hormuz-AJ6qOczC"
+     "side": "Iran has to give in",
+     "who": "Donald Trump, in HNGN",
+     "say": "Trump said last week that he would choose his next step in the new year if Iran doesn't \"virtually surrender.\" He was thinking about new combat, \"but nothing urgent.\"",
+     "url": "https://www.hngn.com/articles/274284/20261231/trump-weighs-new-iran-strikes-tehran-says-it-ready-war.htm"
     },
     {
-     "side": "Lift the pressure first",
-     "who": "Esmaeil Baghaei, Iran's Foreign Ministry, in Gulf News",
-     "say": "Iran won't negotiate until the US lifts sanctions, ends the naval blockade and stops hostilities on all fronts.",
-     "url": "https://gulfnews.com/uae/middle-east-war-trump-claims-total-control-of-strait-of-hormuz-as-two-tankers-hit-off-oman-1.500798954"
+     "side": "Strikes would wreck the talks",
+     "who": "Abbas Araghchi, Iran's foreign minister, in BBC News",
+     "say": "Araghchi says \"spoilers\" want to destroy any chance of dialogue in the region. \"Do not threaten us. We are ready for war, more ready than any time before.\"",
+     "url": "https://www.yahoo.com/news/world/articles/iran-locked-loaded-fm-warns-123322035.html"
     }
    ],
-   "next": "Watch for Trump's decision. The US official told Axios that new strikes would aim to bring Iran back to negotiations. Israel's security cabinet was due to meet on Thursday.",
-   "hunt": "Trump Iran strikes",
+   "next": "Watch for Trump's decision. Officials say strikes could start within days if he gives the order. Israel's security cabinet was due to meet on Thursday.",
+   "hunt": "Iran locked and loaded",
    "sources": [
     {
-     "name": "USA Today, on Yahoo",
-     "url": "https://www.yahoo.com/news/politics/articles/trump-holds-cabinet-level-meeting-220919681.html"
+     "name": "BBC, on Yahoo",
+     "url": "https://www.yahoo.com/news/world/articles/iran-locked-loaded-fm-warns-123322035.html"
     },
     {
-     "name": "Axios",
-     "url": "https://www.axios.com/2026/12/30/trump-iran-meeting-national-security-team"
+     "name": "Reuters, on Arab News",
+     "url": "https://www.arabnews.com/middle-east/iran-says-new-us-attack-would-threaten-the-whole-region-3018387"
     },
     {
-     "name": "Times of Israel",
-     "url": "https://www.timesofisrael.com/liveblog-december-31-2026/"
+     "name": "HNGN",
+     "url": "https://www.hngn.com/articles/274284/20261231/trump-weighs-new-iran-strikes-tehran-says-it-ready-war.htm"
     },
+    {
+     "name": "FXStreet, on the tankers",
+     "url": "https://www.fxstreet.com/analysis/iran-claims-seven-tankers-struck-mines-as-trump-weighs-fresh-attacks-202612311103"
+    },
+    {
+     "name": "Euronews",
+     "url": "https://www.euronews.com/2026/12/31/trump-reportedly-considering-fresh-wave-of-military-strikes-on-iran-us-media-say"
+    }
+   ]
+  },
+  {
+   "topic": "world",
+   "title": "US intelligence doesn't back Trump's claim about Cuban missiles, sources tell Reuters",
+   "what": "Trump said Monday's strike on a Havana naval shipyard destroyed a secret program building drones and missiles. Three people familiar with the findings told Reuters that US intelligence has not determined that Cuba has a missile program. The White House didn't respond to Reuters. In a fact sheet, it says Cuban missiles and drones threaten US bases, Florida power plants and shipping.",
+   "why": "The threat was the reason given for the strike. If the evidence is weak, the fight in Congress over who can order such attacks gets sharper.",
+   "views": [
+    {
+     "side": "The threat was real",
+     "who": "Donald Trump, in Reuters",
+     "say": "Trump said it was \"completely intolerable\" for drones and missiles to be placed \"within immediate striking distance of American soil.\"",
+     "url": "https://srnnews.com/us-intelligence-has-not-found-that-cuba-is-developing-missiles-cited-by-trump-sources-say/"
+    },
+    {
+     "side": "The evidence isn't there",
+     "who": "Jeffrey Lewis, Stanford University, in Reuters",
+     "say": "Lewis says Cuba's weapons are mostly obsolete Soviet-made missiles for use against tanks and aircraft, and that it \"isn't developing offensive missiles that can hit the US.\"",
+     "url": "https://srnnews.com/us-intelligence-has-not-found-that-cuba-is-developing-missiles-cited-by-trump-sources-say/"
+    }
+   ],
+   "next": "Sen. Mark Warner says two intelligence chiefs will face a classified session in the week of January 4. Trump says talks with Havana are \"extremely good.\" Cuba says there is contact but no negotiation.",
+   "hunt": "Cuba missile claim",
+   "sources": [
     {
      "name": "Reuters, on SRN News",
-     "url": "https://srnnews.com/saudi-civil-defence-lifts-danger-warning-in-jazan-after-houthi-threats/"
+     "url": "https://srnnews.com/us-intelligence-has-not-found-that-cuba-is-developing-missiles-cited-by-trump-sources-say/"
     },
     {
-     "name": "The Circuitry, on oil",
-     "url": "https://thecircuitry.to/article/brent-settles-at-8703-and-wti-at-7636-as-a-us-stock-build-hits-oil-myanhmu1"
+     "name": "Antigua News",
+     "url": "https://antigua.news/2026/12/31/us-intelligence-cuba-missile-programme-trump-reuters"
+    },
+    {
+     "name": "Antigua News, live updates",
+     "url": "https://antigua.news/on-live/us-strikes-cuba-havana-live-updates"
+    },
+    {
+     "name": "AFP, on Malay Mail",
+     "url": "https://www.malaymail.com/news/world/2026/12/31/cuba-will-never-kneel-before-us-diaz-canel-vows-after-airstrike/249022"
     }
    ]
   },
   {
    "topic": "world",
-   "title": "Trump sends Congress formal notice of the Cuba strikes, and Cuba again denies talks",
-   "what": "The notice says Monday's strikes on a Havana naval shipyard were \"limited\" and answered a threat from Cuba's drones. It doesn't say more strikes are needed. Cuba denies being a threat. Trump says Secretary of State Marco Rubio is having \"extremely good talks\" with Havana. Cuba's deputy foreign minister says there is contact but \"no negotiation.\" Cuba says one person was injured.",
-   "why": "It opens a new conflict 90 miles from Florida, and tests whether a president can start one without asking Congress.",
+   "title": "The New Year truce in Ukraine is largely holding, and 1,400 prisoners are home",
+   "what": "The two-day truce looked largely intact on Thursday, AFP reports, and its reporters in Kyiv heard no air alerts. Russia accused Ukraine of 420 violations but also said there was less fire along the whole front. Ukraine hadn't responded to the claim. Each side freed 350 more prisoners on Thursday, which makes 1,400 in two days.",
+   "why": "It is a rare pause in the war, and the truces and prisoner swaps are the only clear results of US-led talks so far. The two sides remain far apart on a lasting peace.",
    "views": [
     {
-     "side": "The strikes were justified",
-     "who": "John Yoo and Charles Stimson, in Fox News",
-     "say": "Both say a president has wide power to act alone against a threat to the country. Yoo says Cuba was building weapons that could harm the US homeland.",
-     "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
+     "side": "This can become a lasting peace",
+     "who": "Jared Kushner, White House envoy, in The Moscow Times",
+     "say": "Kushner hoped that millions of families in both countries would greet the new year in peace. \"Our goal is to make that peace permanent.\"",
+     "url": "https://www.themoscowtimes.com/2026/12/31/russian-army-accuses-ukraine-of-violating-new-years-ceasefire-as-prisoner-swap-a812647"
     },
     {
-     "side": "Congress should have decided",
-     "who": "Rep. Brian Fitzpatrick (R) and Democratic leaders, in Congress.net",
-     "say": "Fitzpatrick says the War Powers Act \"has been violated at the outset.\" Democrats want to ban more strikes on Cuba unless Congress approves them.",
-     "url": "https://congress.net/a-lone-republican-joins-democrats-as-cuba-strike-fallout-triggers-war-powers-showdown/"
+     "side": "Don't count on it",
+     "who": "Mykhailo Drapaty, Ukraine's army commander, in AFP",
+     "say": "Drapaty wishes for a \"complete, not temporary, end to the war,\" but says \"we enter 2027 without illusions\" and that Russia has chosen winter as its \"window of opportunity.\"",
+     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
     }
    ],
-   "poll": {
-    "text": "58% oppose the strikes, 27% support them and 15% aren't sure, in a Washington Post text poll of 1,019 adults on Monday. Most Republicans back them.",
-    "url": "https://www.yahoo.com/news/politics/articles/poll-finds-americans-oppose-cuba-170326861.html"
-   },
-   "next": "Democrats take control of Congress on January 3 and plan a House vote on January 5 to limit the president. On Wednesday, the US and 13 countries in the region signed a statement on Cuba's reported drones and missiles.",
-   "hunt": "Havana strike",
+   "next": "Another truce is planned from January 6 to 8, for Orthodox Christmas, with a swap of 500 prisoners each around January 7. The Kremlin says talks could resume in January. A US official says nothing is confirmed.",
+   "hunt": "Ukraine prisoners freed",
    "sources": [
+    {
+     "name": "AFP, on Yahoo",
+     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
+    },
+    {
+     "name": "Reuters, on Yahoo",
+     "url": "https://uk.news.yahoo.com/russia-accuses-ukraine-violating-truce-103438210.html"
+    },
+    {
+     "name": "The Moscow Times",
+     "url": "https://www.themoscowtimes.com/2026/12/31/russian-army-accuses-ukraine-of-violating-new-years-ceasefire-as-prisoner-swap-a812647"
+    }
+   ]
+  },
+  {
+   "topic": "america",
+   "title": "Los Angeles faces a rare high risk of deadly floods on New Year's Day",
+   "what": "The National Weather Service gave parts of Southern California its top flood risk level for Friday. Pasadena could get 5 to 9 inches of rain through Friday, and some hillside neighborhoods burned in recent fires were told to leave or get ready to. Northern California has already flooded, and Yosemite is closed. The Rose Parade won't run on Friday, its first weather delay ever. Organizers hope for Saturday.",
+   "why": "Forecasters issue this level on only about 4% of days, but about a third of US flood deaths happen on them. Burned hillsides can turn into fast mudslides.",
+   "views": [
+    {
+     "side": "Expect weeks more of this",
+     "who": "Daniel Swain, University of California climate scientist, in American Bazaar",
+     "say": "\"A classic strong El Niño pattern has now developed and is expected to persist for weeks or longer.\" El Niño is a warming of the Pacific that can steer storms to California.",
+     "url": "https://americanbazaaronline.com/2026/12/29/california-braces-for-new-year-storms-as-el-nino-brings-heavy-rain-flooding-and-100-inches-of-snow-495632/"
+    },
+    {
+     "side": "Strong, but likely not a record",
+     "who": "NOAA, the US weather and ocean agency, in Yahoo News",
+     "say": "On December 10, NOAA cut the odds of this El Niño reaching historic strength from about 60% to 25%. It still expects it to stay strong until March.",
+     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+    }
+   ],
+   "next": "The heaviest rain in the south is due from Thursday night into Friday. The Rose Bowl game is still set for Friday. Parade organizers promised an update on Thursday.",
+   "hunt": "California storm flooding",
+   "sources": [
+    {
+     "name": "Yahoo News, live updates",
+     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+    },
+    {
+     "name": "NBC Los Angeles",
+     "url": "https://www.nbclosangeles.com/weather-news/high-risk-excessive-rainfall-la-storm-rain/3987459/"
+    },
     {
      "name": "ABC News",
-     "url": "https://abcnews.com/Politics/white-house-sends-war-powers-notification-cuba-congress/story?id=139264663"
+     "url": "https://abcnews.com/US/yosemite-close-storm-expected-drench-california/story?id=139254888"
     },
     {
-     "name": "Fox News, live updates",
-     "url": "https://www.foxnews.com/live-news/trump-rubio-cuba-us-strikes-december-30"
-    },
-    {
-     "name": "White House, joint statement",
-     "url": "https://www.whitehouse.gov/presidential-actions/2026/12/joint-declaration-by-the-shield-of-the-americas-on-cuba/"
-    },
-    {
-     "name": "Political.org",
-     "url": "https://political.org/2026/12/30/cuba-strike-phase-1-revives-push-for-congress-to-vote-on-any-next-phase/"
-    },
-    {
-     "name": "The Hill, on Yahoo",
-     "url": "https://www.yahoo.com/news/politics/articles/poll-finds-americans-oppose-cuba-170326861.html"
-    }
-   ]
-  },
-  {
-   "topic": "world",
-   "title": "A New Year truce begins in Ukraine after a prisoner swap and heavy strikes",
-   "what": "A two-day truce took effect at midnight Moscow time, early Thursday. Reuters had no immediate reports of violations. Hours earlier, each side freed 350 prisoners, with more due on Thursday. Before the truce, Ukraine says, Russia fired about 350 drones and 55 missiles, cutting power to more than 420,000 homes. The governor of Russia's Kursk region says a Ukrainian drone attack killed 18. Reuters couldn't verify reports from the ground.",
-   "why": "Thousands of families get someone back. The main dispute, who keeps which land, is still open.",
-   "views": [
-    {
-     "side": "Diplomacy is working",
-     "who": "Donald Trump, in AP",
-     "say": "The swaps are \"a powerful reminder of what can be achieved through Diplomacy.\" He says he expects both sides to keep the promises they made.",
-     "url": "https://www.news4jax.com/business/2026/12/29/russia-and-ukraine-set-to-swap-700-pows-as-kyiv-braces-for-a-major-missile-strike/"
-    },
-    {
-     "side": "Russia isn't ready to stop",
-     "who": "Volodymyr Zelenskyy, in AP",
-     "say": "Zelenskyy says that as the attack takes away electricity, heat and water, \"it also deprives the results of diplomacy of any real meaning.\" He compares it to the attack before the last truce.",
-     "url": "https://www.cp24.com/news/world/2026/12/30/russia-knocks-out-power-and-water-supply-in-parts-of-ukraine-ahead-of-pow-swap-and-brief-truce/"
-    }
-   ],
-   "next": "Another two-day truce is planned around Orthodox Christmas on January 7, and a swap of 500 prisoners each in early January. The Kremlin says new talks could be held in Abu Dhabi in January.",
-   "hunt": "Ukraine New Year truce",
-   "sources": [
-    {
-     "name": "Reuters, on GMA News",
-     "url": "https://www.gmanetwork.com/news/topstories/world/1014188/new-year-truce-goes-into-effect-after-kyiv-moscow-swap-pows/story/"
-    },
-    {
-     "name": "AP, on PBS",
-     "url": "https://www.pbs.org/newshour/world/russia-and-ukraine-begin-prisoner-swap-before-brief-holiday-ceasefire-begins"
-    },
-    {
-     "name": "AP, on CP24",
-     "url": "https://www.cp24.com/news/world/2026/12/30/russia-knocks-out-power-and-water-supply-in-parts-of-ukraine-ahead-of-pow-swap-and-brief-truce/"
+     "name": "AP, on MPR News",
+     "url": "https://www.mprnews.org/story/2026/12/31/californias-rose-parade-postponed-due-to-powerful-storm"
     }
    ]
   },
   {
    "topic": "ai",
-   "title": "A strict AI chip export law is about to take effect without Trump's support",
-   "what": "Congress passed new limits on selling advanced AI chips and chipmaking tools to China. The House vote was 331 to 0. The law makes sellers verify where top chips are and raises the penalties for smuggling. Trump said on Sunday that he won't sign it but will let it \"move forward,\" which means it can become law without him.",
-   "why": "It decides who gets the hardware behind the strongest AI, and could restart a trade fight that affects prices and stocks.",
+   "title": "China may start small in answering the new US chip law, its advisers say",
+   "what": "The law bans sales of Nvidia's Blackwell AI chips to China and makes sellers verify where exported chips are. The House passed it 331 to 0. Trump won't sign it, so it takes effect without him, on January 1 according to AP or January 2 according to Bloomberg. Advisers to Beijing told Bloomberg to expect an early warning first, with bigger steps held back.",
+   "why": "China controls materials that chipmakers need. Reuters sources say it is weighing wide limits on rare earth exports, which could hit prices and supply far beyond AI.",
    "views": [
     {
-     "side": "Keep the best chips from China",
-     "who": "Rep. Brian Mast (R), in Roll Call",
-     "say": "The controls make sure China \"can't buy the best chips,\" can't smuggle them because their location is known, and can't use them remotely. That protects the US lead in AI.",
-     "url": "https://www.rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+     "side": "It protects the country",
+     "who": "Sen. Elizabeth Warren (D), in Al Jazeera",
+     "say": "Warren calls the bill a \"step forward to ensure AI technology is not used against us.\" It passed with votes from both parties.",
+     "url": "https://www.aljazeera.com/news/2026/12/29/trump-snubs-ai-chip-curbs-calls-taiwan-part-of-china-whats-behind-it"
     },
     {
-     "side": "It will backfire",
-     "who": "Donald Trump, and China, in TechCrunch",
-     "say": "Trump warns that it makes an attack on Taiwan \"inevitable\" and could end in a world war. China says it will answer with \"resolute countermeasures.\"",
-     "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/"
+     "side": "It picks a needless fight",
+     "who": "Donald Trump, in Al Jazeera",
+     "say": "Trump says the act \"does serious damage to our relationship with China.\" China's government also objects and promises \"resolute countermeasures.\"",
+     "url": "https://www.aljazeera.com/news/2026/12/29/trump-snubs-ai-chip-curbs-calls-taiwan-part-of-china-whats-behind-it"
     }
    ],
-   "next": "CBS News reports it becomes law on Friday, January 1. After that, watch how China responds.",
-   "hunt": "AI chip export law",
+   "next": "Watch for China's first move, and for January 10, when its pause on strict rare earth rules runs out. US officials get 150 days to seek a deal with allies on chipmaking tools.",
+   "hunt": "China chip law response",
    "sources": [
     {
-     "name": "CBS News",
-     "url": "https://www.cbsnews.com/news/export-controls-modernization-act-ai-chips-china/"
+     "name": "The Next Web",
+     "url": "https://thenextweb.com/news/china-retaliation-us-chip-law-early-warning-taiwan"
     },
     {
-     "name": "Roll Call",
-     "url": "https://www.rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+     "name": "Storm Media",
+     "url": "https://world.storm.mg/articles/1196227"
     },
     {
      "name": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/28/trump-refuses-to-sign-us-congresss-effort-to-restrict-chip-sales-to-china"
+     "url": "https://www.aljazeera.com/news/2026/12/29/trump-snubs-ai-chip-curbs-calls-taiwan-part-of-china-whats-behind-it"
     },
     {
-     "name": "TechCrunch",
-     "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/"
+     "name": "Chip Dispatch",
+     "url": "https://chipdispatch.com/articles/penalties-jump-to-1-2-million-as-ai-chip-export-law-takes-effect-without-trump-s"
     }
    ]
   },
   {
    "topic": "ai",
-   "title": "The FBI is reportedly investigating the theft of Google's Gemini code",
-   "what": "Google says someone used an employee's credential to get into a testing environment on Christmas Eve and Christmas Day, and copied code for Gemini 4 Hydrogen and Gemini 4 Carbon. It found no sign that customer data was reached. It hasn't said whether the trained models themselves, called weights, were taken. The attacker is unknown. Parent company Alphabet reported the breach to US regulators.",
-   "why": "With the weights, someone could run a powerful model with its safety limits removed. Outside experts say code alone matters less.",
+   "title": "Anthropic says it fought off hackers around the time Google's AI code was stolen",
+   "what": "Anthropic's chief, Dario Amodei, wrote on X that the company avoided being compromised \"by this week's attacks.\" A source told Reuters nothing was taken. Reuters couldn't tell if the same attacker hit Google, where someone copied code for two Gemini 4 models on December 24 and 25. The Financial Times reports that the FBI is investigating the Google theft.",
+   "why": "It suggests that more than one top AI company was a target. Google still hasn't said whether the trained models themselves, called weights, were taken. With those, someone could run the AI without its safety limits.",
    "views": [
     {
-     "side": "This is very serious",
-     "who": "Toby Walsh and Rebecca Johnson, in ABC Australia",
-     "say": "Google has been vague about what was lost. Walsh thinks the weights were probably taken too, and says \"an unguarded model is a dangerous beast.\"",
-     "url": "https://www.abc.net.au/news/2026-12-30/stolen-google-gemini-ai-hydrogen-carbon-codes-warning/107545856"
-    },
-    {
-     "side": "The code alone isn't a disaster",
-     "who": "Bill Howe, University of Washington, in Al Jazeera",
-     "say": "The code \"is probably not all that special.\" He would worry more if the weights were stolen, and wants more detail before trusting any company's account.",
-     "url": "https://www.aljazeera.com/economy/2026/12/30/google-says-hackers-stole-code-from-gemini-ai-models"
-    }
-   ],
-   "next": "The Financial Times reports the FBI is on the case. The FBI wouldn't confirm or deny it, and Google says only that it is working with law enforcement. The open question is still the weights.",
-   "hunt": "Gemini code stolen",
-   "sources": [
-    {
-     "name": "The Next Web, on the FBI",
+     "side": "A bad sign for every AI company",
+     "who": "Helen Toner, former OpenAI board member, in The Next Web",
+     "say": "Toner says that if this has happened to Google, \"that's very bad news.\"",
      "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
     },
     {
-     "name": "AP, on BNN Bloomberg",
-     "url": "https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/12/30/hacker-stole-gemini-4-ai-code-in-christmas-intrusion-google-says/"
+     "side": "It depends on what was taken",
+     "who": "Bill Howe, University of Washington, in The Next Web",
+     "say": "Howe says the code itself \"is probably not all that special.\" He is more worried about the weights and wants Google to say what was taken.",
+     "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
+    }
+   ],
+   "next": "Watch for Google to say whether the weights were taken. Amodei wants all AI companies to spend more on security, and broadly supports laws that tie computing power for AI research to security standards.",
+   "note": "Claude, which wrote this briefing, is made by Anthropic.",
+   "hunt": "Gemini code theft",
+   "sources": [
+    {
+     "name": "Reuters, on Jerusalem Post",
+     "url": "https://www.jpost.com/business-and-innovation/article-919888"
     },
     {
-     "name": "Al Jazeera",
-     "url": "https://www.aljazeera.com/economy/2026/12/30/google-says-hackers-stole-code-from-gemini-ai-models"
+     "name": "Reuters, on Global Banking & Finance",
+     "url": "https://www.globalbankingandfinance.com/exclusive-anthropic-saw-unsuccessful-hacking-attempts-around/"
     },
     {
-     "name": "ABC Australia",
-     "url": "https://www.abc.net.au/news/2026-12-30/stolen-google-gemini-ai-hydrogen-carbon-codes-warning/107545856"
-    },
-    {
-     "name": "Fortune",
-     "url": "https://fortune.com/2026/12/30/code-for-powerful-google-gemini-ai-models-stolen-in-christmas-cyberattack/"
+     "name": "The Next Web",
+     "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
     }
    ]
   },
   {
    "topic": "ai",
-   "title": "AI researchers told a court that OpenAI and Anthropic loosened safety rules",
-   "what": "Seven current and former researchers from OpenAI, Anthropic and Meta gave statements in a lawsuit by Rhode Island, Kentucky, New Hampshire and New Mexico. Some say safety checks were rushed or weakened so that models could be released. The states want a judge to pause more advanced models until an independent safety process exists.",
-   "why": "It is a rare look inside the companies, under legal process, and could shape who gets to decide when a model is safe.",
+   "title": "SpaceX secretly used Anthropic's AI to train Grok, the New York Times reports",
+   "what": "The Times spoke to more than a dozen current and former employees. It says SpaceX engineers used answers from Anthropic's Claude to train Grok for over a year. One project wanted 1 million coding examples and stopped at about 100,000. After Anthropic complained in November, SpaceX and Tesla staff lost access. Some got it back within days. Musk disputes the report.",
+   "why": "Training one AI on another's answers, called distillation, is common, but most AI companies ban it. The two are also partners: Anthropic may pay SpaceX up to $120.5 billion for computing power through 2029.",
    "views": [
     {
-     "side": "Safety lost to speed",
-     "who": "Mrinank Sharma, Jasmine Wang and others, in Reuters",
-     "say": "Sharma says Anthropic watered down a policy that a release would have broken. Wang says OpenAI rushed its safety case for groups of AI agents instead of studying the risks.",
-     "url": "https://ca.finance.yahoo.com/news/former-openai-anthropic-researchers-detail-170731927.html"
+     "side": "It hardly mattered",
+     "who": "Elon Musk on X, in The Next Web",
+     "say": "Musk says \"they did not cut us off, I cut them off,\" over \"tainted data.\" He says Grok trains on about 130 trillion tokens, or pieces of text, so a \"microscopic number\" of examples is irrelevant.",
+     "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation"
     },
     {
-     "side": "The claims are wrong",
-     "who": "OpenAI and Anthropic, in Reuters",
-     "say": "OpenAI calls one account a \"complete mischaracterization.\" Anthropic denies rushing and says it disagrees with the lawsuit, though it agrees AI needs strong government oversight.",
-     "url": "https://ca.finance.yahoo.com/news/former-openai-anthropic-researchers-detail-170731927.html"
+     "side": "It broke the rules",
+     "who": "Anthropic's terms and leaders, in Daily Pioneer",
+     "say": "The terms ban using Claude to train competing models without approval. The Times says Anthropic's leaders complained to SpaceX. The company declined to comment.",
+     "url": "https://dailypioneer.com/technology/spacex-used-anthropics-claude-to-train-grok-for-over-a-year-nyt-reports"
     }
    ],
-   "next": "Reuters couldn't verify the claims. The heads of OpenAI, Anthropic, Google and Meta, plus Elon Musk, have agreed to face a House hearing on AI safety on February 9.",
+   "next": "The Times says staff who train Grok stay cut off and, citing one person, that Anthropic can now check how SpaceX uses its AI. Musk says Tesla signed a long-term deal with Anthropic last week.",
    "note": "Claude, which wrote this briefing, is made by Anthropic.",
-   "hunt": "AI safety lawsuit",
+   "hunt": "Grok trained on Claude",
    "sources": [
     {
      "name": "Reuters, on Yahoo",
-     "url": "https://ca.finance.yahoo.com/news/former-openai-anthropic-researchers-detail-170731927.html"
+     "url": "https://finance.yahoo.com/technology/ai/articles/spacex-covertly-used-anthropic-ai-165400431.html"
     },
     {
      "name": "The Next Web",
-     "url": "https://thenextweb.com/news/openai-anthropic-researchers-safety-declarations"
+     "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation"
     },
     {
-     "name": "PYMNTS",
-     "url": "https://www.pymnts.com/news/artificial-intelligence/2026/court-filings-expose-internal-clashes-over-ai-safety-at-openai-and-anthropic/"
+     "name": "IBTimes",
+     "url": "https://www.ibtimes.com/spacex-used-anthropic-claude-train-grok-3811442"
     },
     {
-     "name": "The Next Web, on the hearing",
-     "url": "https://thenextweb.com/news/ai-ceos-testify-congress-february-9-musk-altman-zuckerberg"
+     "name": "Daily Pioneer",
+     "url": "https://dailypioneer.com/technology/spacex-used-anthropics-claude-to-train-grok-for-over-a-year-nyt-reports"
     }
    ]
   },
   {
    "topic": "america",
-   "title": "A US startup's shipping-container reactor started its first chain reaction",
-   "what": "Radiant's Kaleidos reactor reached criticality, a steady nuclear chain reaction, at Idaho National Laboratory on December 16. It is built to make about 1 megawatt of electricity and to be moved like a shipping container. The Energy Department says it is the sixth advanced reactor to get this far under its program. It isn't making power yet.",
-   "why": "Small reactors could power bases, remote towns and data centers without diesel, if they work and the price comes down.",
+   "title": "Trump puts a 15% tariff on refined copper, starting on January 1",
+   "what": "Trump signed the order on Wednesday. The tax on imported refined copper rises to 30% in 2028. Copper ore and scrap are left out. London copper jumped as much as 9% before easing, and shares of US miner Freeport-McMoRan rose about 13% in early trading on Thursday.",
+   "why": "Copper goes into wiring, homes, cars, power lines and data centers. Imports met about 57% of US demand in 2025, by US Geological Survey estimates, and the country has only two main copper smelters.",
    "views": [
     {
-     "side": "A real step for US energy",
-     "who": "Ted Garrish, US Energy Department, in Neutron Bytes",
-     "say": "Garrish says it shows \"tremendous progress.\" Buyers are already lined up: Equinix pre-ordered 20 units, and an Army contract is worth up to $750 million.",
-     "url": "https://neutronbytes.com/2026/12/19/radiant-achieves-first-criticality-at-inls-dome/"
+     "side": "America needs to refine its own",
+     "who": "Donald Trump and Howard Lutnick, in StockAnalysis",
+     "say": "In the order, Trump says his commerce secretary, Lutnick, told him that US refinery production \"needs to increase more quickly.\" The aim is to meet demand and rely less on imports.",
+     "url": "https://stockanalysis.com/news/us-tariff-refined-copper-imports/"
     },
     {
-     "side": "Too costly, and less protected",
-     "who": "Edwin Lyman, Union of Concerned Scientists, in Gizmodo in March",
-     "say": "Speaking about microreactors in general, Lyman calls them \"wildly uneconomic\" and says they lack the backup cooling and containment buildings of large plants.",
-     "url": "https://gizmodo.com/should-we-be-hyped-or-freaked-out-about-nuclear-microreactors-2000738041"
+     "side": "It could raise costs at home",
+     "who": "NEMA, which represents electrical manufacturers, in July",
+     "say": "NEMA wants more US copper too, but warned before this order that \"broad or premature\" tariffs on refined copper could raise manufacturers' costs and lengthen waits for equipment.",
+     "url": "https://www.makeitelectric.org/newsroom/blog/copper-tariffs-could-cost-america-a-pretty-penny/"
     }
    ],
-   "next": "Radiant has to reach full power, then run for 150 hours without anyone stepping in. Customer deliveries are planned from 2028.",
-   "hunt": "Radiant Kaleidos reactor",
+   "next": "No country is exempt yet, but the order allows talks. An analyst at the research firm CRU expects countries such as Chile to ask for exemptions.",
+   "hunt": "copper tariff",
    "sources": [
     {
-     "name": "World Nuclear News",
-     "url": "https://world-nuclear-news.org/articles/first-criticality-for-kaleidos-microreactor"
+     "name": "Reuters, on Yahoo",
+     "url": "https://finance.yahoo.com/markets/commodities/articles/copper-miners-rise-trump-announces-103355577.html"
     },
     {
-     "name": "US Energy Department",
-     "url": "https://www.energy.gov/ne/articles/department-energys-office-nuclear-energy-celebrates-radiant-microreactor-achieving"
+     "name": "StockAnalysis",
+     "url": "https://stockanalysis.com/news/us-tariff-refined-copper-imports/"
     },
     {
-     "name": "Neutron Bytes",
-     "url": "https://neutronbytes.com/2026/12/19/radiant-achieves-first-criticality-at-inls-dome/"
-    }
-   ]
-  },
-  {
-   "topic": "america",
-   "title": "Almost all Fed officials expect to keep raising rates, meeting notes show",
-   "what": "The Federal Reserve raised its main rate to between 4% and 4.25% on December 9. Notes from that meeting, released Wednesday, say almost all officials expect more rises. Most said progress on bringing inflation down to 2% \"had stalled.\" A couple were open to bigger steps if that doesn't change. The economy grew at a 4.3% yearly pace last quarter, but payrolls fell by 6,000 in November.",
-   "why": "Higher rates make mortgages, car loans and credit cards cost more. The aim is to slow price rises.",
-   "views": [
-    {
-     "side": "Keep raising",
-     "who": "Christopher Waller and Alberto Musalem, Fed officials, in Motley Fool",
-     "say": "Waller wanted a rise twice as big in December, and Musalem recommended several by spring 2027. Both want inflation down faster.",
-     "url": "https://finance.yahoo.com/markets/stocks/articles/wednesday-fed-minutes-could-set-012002951.html"
+     "name": "Reuters, on NewsBreak",
+     "url": "https://www.newsbreak.com/reuters-555486/5100245192131-reaction-to-us-imposing-import-tariffs-on-refined-copper"
     },
     {
-     "side": "Be careful",
-     "who": "Adam Levy, Motley Fool columnist",
-     "say": "The Fed must also protect jobs. If hiring or the AI boom weakens, that could be a reason to hold back. One of the 18 officials' forecasts shows two cuts instead.",
-     "url": "https://finance.yahoo.com/markets/stocks/articles/wednesday-fed-minutes-could-set-012002951.html"
-    }
-   ],
-   "next": "The next meeting is January 26 and 27. Reuters says investors expect another rise then, and one more in March or April.",
-   "hunt": "Fed rate hike",
-   "sources": [
-    {
-     "name": "Reuters, on Korea Times",
-     "url": "https://www.koreatimes.co.kr/world/20261231/fed-minutes-signal-more-rate-hikes-heightened-inflation-concerns"
-    },
-    {
-     "name": "JBizNews",
-     "url": "https://jbiznews.com/fed-minutes-more-rate-hikes-december-meeting/"
-    },
-    {
-     "name": "Charles Schwab",
-     "url": "https://www.schwab.com/learn/story/fomc-meeting"
-    },
-    {
-     "name": "Motley Fool, on Yahoo",
-     "url": "https://finance.yahoo.com/markets/stocks/articles/wednesday-fed-minutes-could-set-012002951.html"
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/markets/commodities/26/12/64523458/trump-imposes-15-tariff-on-refined-copper-imports-rate-set-to-double-in-2028-freeport-mcmoran-southern-copper-rally-overnight"
     }
    ]
   }
