@@ -79,13 +79,23 @@ const load=n=>{const x=new XMLHttpRequest();x.open('GET','/resource/${search ? "
 ${search ? "load(1);" : ""}let more=0;addEventListener('scroll',()=>{if(!more&&innerHeight+scrollY>=document.documentElement.scrollHeight-50){more=1;load(2)}});
 </script></body></html>`);
 }
+/** A stand-in for claude.ai: a rich text box that takes pastes, or one that takes only typing and its file button. */
+const claude = (state, u) => `<!doctype html><title>${{ "/chat/aaaaaaaa-1111": "Tornado research - Claude", "/project/bbbbbbbb-2222": "Storm film | Claude" }[u.pathname] || "Claude"}</title>
+<nav><a href="/new">New chat</a><a href="/chat/aaaaaaaa-1111">Tornado research</a><a href="/chat/cccccccc-3333">Kiln plans</a><a href="/settings/profile">Settings</a></nav>
+${u.searchParams.has("thread") ? '<div contenteditable="true" id="main" style="position:fixed;left:200px;bottom:0;width:300px;height:40px"></div>' : ""}
+<form style="position:fixed;right:20px;bottom:40px;width:400px"><input type="file" hidden><div id="pics"></div><div id="box" contenteditable="true" style="min-height:40px;white-space:pre-wrap"></div></form><script>
+const box=document.querySelector("#box"),pics=document.querySelector("#pics"),show=(f)=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt=f.name+" "+f.size;pics.append(i)};
+document.querySelector("input").onchange=(e)=>[...e.target.files].forEach(show);window.sends=0;document.querySelector("form").onsubmit=()=>{sends++};addEventListener("keydown",(e)=>{if(e.key==="Enter")sends++});
+if(!${!!state.stubborn})box.addEventListener("paste",(e)=>{const f=[...e.clipboardData.files];if(f.length){e.preventDefault();return f.forEach(show)}const t=e.clipboardData.getData("text/plain");if(t){e.preventDefault();box.append(t)}});
+setTimeout(()=>{const q=new URLSearchParams(location.search).get("q");if(q)box.textContent=q},400);
+</script>`;
 export function serve(state) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uf-cert-"));
   execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 2 -subj /CN=x.com`, { stdio: "ignore" });
   const s = https.createServer({ key: fs.readFileSync(dir + "/k.pem"), cert: fs.readFileSync(dir + "/c.pem") }, (q, a) => {
     const h = q.headers.host.split(":")[0], u = new URL(q.url, "https://" + h);
     state.hits.push(h + u.pathname + u.search);
-    if (h === "claude.ai") { a.writeHead(200, { "content-type": "text/html" }); return a.end("<!doctype html><title>Claude</title><textarea></textarea>"); }
+    if (h === "claude.ai") { a.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return a.end(claude(state, u)); }
     if (h === "raw.githubusercontent.com") {
       a.writeHead(state.noNews ? 503 : 200, { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" });
       return a.end(state.noNews ? "" : fs.readFileSync(state.news || new URL("./fixtures/news.json", import.meta.url)));

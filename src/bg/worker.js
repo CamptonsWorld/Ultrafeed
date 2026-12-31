@@ -121,6 +121,55 @@ async function save(r) {
   if (now && now.state !== "in_progress") await settle(downloadId, now.state === "complete" ? "done" : "failed", now.filename);
   return { downloadId };
 }
+// ---- Claude -------------------------------------------------------------------------------------
+
+/** Opens a new chat, or one the person picked, and leaves the message for page.js to put in its box. Nothing is sent. */
+let handing = Promise.resolve();
+function toClaude({ text, png, to }, tab) {
+  text = String(text).slice(0, 4000);
+  const url = UFClaude.place(to || ""), what = { text, png: String(png || ""), to: url, at: Date.now() };
+  const job = handing.then(async () => {
+    // The tab that has that chat open already, when there is one.
+    if (url) for (const t of await chrome.tabs.query({ url: "https://claude.ai/*" })) {
+      if (UFClaude.place(t.url) !== url) continue;
+      const got = await chrome.tabs.sendMessage(t.id, { draft: what }).catch(() => null);
+      if (!got?.ok) continue;
+      await chrome.tabs.update(t.id, { active: true });
+      await chrome.windows.update(t.windowId, { focused: true });
+      return {};
+    }
+    const made = await go(tab, url || UFClaude.url(text));
+    await chrome.storage.session.set({ ["draft:" + made.id]: what });
+    return {};
+  });
+  handing = job.catch(() => {});
+  return job;
+}
+/** What was meant for this tab, once. */
+async function draft({ at }, tab) {
+  await handing;
+  const key = "draft:" + tab.id, d = (await chrome.storage.session.get(key))[key];
+  if (!d) return {};
+  if (Date.now() - d.at > 10 * 60000) { await chrome.storage.session.remove(key); return {}; }
+  // Signing in, or a page on the way, comes first.
+  if (d.to ? UFClaude.place(at) !== d.to : !/^https:\/\/claude\.ai\/new\b/.test(at)) return { wait: true };
+  await chrome.storage.session.remove(key);
+  return { draft: d };
+}
+/** Remembers the names and addresses of chats, newest first. "here" is the one that's open; "listed" are in Claude's own sidebar. */
+const places = ({ here, listed = [] }) => change("places", [], (all) => {
+  const put = (p, at, opened) => {
+    const url = UFClaude.place(p?.url || ""), name = String(p?.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!url) return;
+    const had = all.find((x) => x.url === url);
+    if (had) { if (name && !had.named) had.name = name; if (p.named) { had.name = name || had.name; had.named = true; } if (opened) had.at = at; }
+    else if (name) all.push({ url, name, at, ...(p.named ? { named: true } : {}) });
+  };
+  listed.slice(0, 40).forEach((p, i) => put(p, Date.now() - 864e5 - i * 1000));
+  if (here) put(here, Date.now(), true);
+  all.sort((a, b) => b.at - a.at).splice(80);
+});
+
 /** Hearts, or un-hearts, videos. Each keeps its record, its topic, and when. */
 const keep = ({ items, off }) => change("hearts", {}, (all) => {
   for (const id of off || []) delete all[id];
@@ -164,7 +213,9 @@ const jobs = {
   sheet: (m) => picture("sheet", m.record),
   still: (m) => picture("still", m.record, m.at),
   gif,
-  claude: async (m, tab) => { await go(tab, UFClaude.url(String(m.text).slice(0, 4000))); },
+  claude: toClaude,
+  draft,
+  places: (m) => places(m),
   news,
   seen: (m) => seen(m.items),
   forget: () => change("seen", {}, (all) => { for (const k of Object.keys(all)) delete all[k]; }),

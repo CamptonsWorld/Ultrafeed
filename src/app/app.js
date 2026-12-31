@@ -19,7 +19,7 @@
   const S = {
     mode: "feed", place: "feed", plain: false, sort: "top", closer: true, pauseUntil: 0,
     topics: [], feed: { id: FEED, text: "From your feed", items: [], at: 0 },
-    prints: {}, saved: {}, hearts: {}, shelf: "", topic: null,
+    prints: {}, saved: {}, hearts: {}, shelf: "", places: [], claudeTo: null, topic: null,
     seen: {}, hidden: { videos: {}, people: {} }, showSeen: false, length: "any", size: "m", auto: "feed",
     player: { muted: true, volume: 0.8, speed: 1, look: "line", all: true, autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches },
     heard: 0, answers: 0, answered: false, filter: "", watchAt: 0, watchList: [], loading: false, unread: false,
@@ -468,10 +468,10 @@
   // ---- Sending to Claude ----------------------------------------------------------------------
 
   /** Puts a picture on the clipboard, once it's drawn. Says whether it got there. */
-  function copyPicture(drawing) {
+  function copyPicture(drawing, text) {
     const png = drawing.then((b64) => { if (!b64) throw new Error("none"); return new Blob([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], { type: "image/png" }); });
     png.catch(() => {});
-    return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(() => true, () => false);
+    return navigator.clipboard.write([new ClipboardItem({ "image/png": png, ...(text ? { "text/plain": new Blob([text], { type: "text/plain" }) } : {}) })]).then(() => true, () => false);
   }
   // One note is open at a time. Its frames are drawn while it's being typed, so sending doesn't wait.
   let note = null;
@@ -482,24 +482,52 @@
     const r = c.copies[0], picture = ask("sheet", { record: r }).then((got) => got?.png || "");
     const input = el("input", { type: "text", "aria-label": "Note for Claude", placeholder: "Add a note, or just press Enter", autocomplete: "off", maxLength: 1000 });
     const go = el("button", { type: "submit", className: "key", title: "Send to Claude (Enter)", "aria-label": "Send" }, icon("claude"));
-    const box = el("form", { className: "note-box", onsubmit: (e) => { e.preventDefault(); send(); } }, input, go, el("p", {}, "In Claude, Ctrl+V adds the frames, Enter sends."));
+    const to = el("button", { type: "button", className: "to", title: "Choose the chat, project or thread", "aria-haspopup": "menu", onclick: () => openPlaces(c, to, () => { name(); input.focus(); }) });
+    const name = () => { to.replaceChildren(el("span", {}, "To"), el("b", {}, S.claudeTo?.name || "New chat"), icon("down")); };
+    const box = el("form", { className: "note-box", onsubmit: (e) => { e.preventDefault(); send(); } }, input, go, el("div", { className: "dest" }, to, el("p", {}, "You press send in Claude.")));
     let sent = false;
+    name();
     async function send() {
       if (sent) return;
       sent = true;
       go.replaceChildren(el("span", { className: "spin" }));
       // The page has to be in front to copy, so the picture goes first and Claude opens second.
       const late = new Promise((ok) => setTimeout(ok, 6000, ""));
-      const copied = await copyPicture(Promise.race([picture, late]));
-      const got = await ask("claude", { text: UFClaude.message(r, siteFor(r), input.value, copied) });
+      const png = await Promise.race([picture, late]), dest = S.claudeTo, text = UFClaude.message(r, siteFor(r), input.value, !!png);
+      // On the clipboard too, in case Claude's page won't take it by itself.
+      await (png ? copyPicture(Promise.resolve(png), dest ? text : "") : dest ? navigator.clipboard.writeText(text).catch(() => {}) : null);
+      const got = await ask("claude", { text, png, to: dest?.url });
       if (got?.error) { sent = false; go.replaceChildren(icon("claude")); return toast("Claude didn't open. Try once more."); }
       if (note?.box === box) closeNote();
-      toast(copied ? "Opened in Claude. Ctrl+V there adds the frames." : "Opened in Claude, without a picture.");
+      toast(`Opened in ${dest ? dest.name : "a new chat"}${png ? "" : ", without a picture"}. Press send there.`);
     }
     note = { c, box };
     c.node.append(box);
     c.node.querySelector(".to-claude")?.setAttribute("aria-expanded", "true");
     input.focus();
+  }
+
+  /** Where the next video goes: a new chat, one that was open lately, or a link. The choice stays until it's changed. */
+  function openPlaces(c, key, done) {
+    if (rack?.key === key) return void closeMore();
+    const pick = (p) => { S.claudeTo = p; store.set({ claudeTo: p }); closeMore(); done(); };
+    const list = el("div", { className: "names" }), input = el("input", { type: "text", "aria-label": "Find a chat, or paste its link", placeholder: "Find a chat, or paste its link", autocomplete: "off", spellcheck: false, maxLength: 400 });
+    const add = (t) => { const p = { url: t.url, name: t.name || S.places.find((x) => x.url === t.url)?.name || UFClaude.kind(t.url) + " " + t.url.slice(-6) }; ask("places", { here: { ...p, named: !!t.name } }); pick(p); };
+    const line = (p, small) => el("button", { type: "button", role: "menuitemradio", "aria-checked": String((p?.url || "") === (S.claudeTo?.url || "")), onclick: () => pick(p) }, el("span", {}, p ? p.name : "New chat"), small ? el("small", {}, small) : null, (p?.url || "") === (S.claudeTo?.url || "") ? icon("check") : null);
+    let first = null;
+    function fill() {
+      const link = UFClaude.typed(input.value), f = input.value.trim().toLowerCase();
+      if (link) { first = () => add(link); return list.replaceChildren(el("button", { type: "button", role: "menuitem", onclick: first }, el("span", {}, `Use this ${UFClaude.kind(link.url).toLowerCase()}${link.name ? ": " + link.name : ""}`))); }
+      const got = S.places.filter((p) => !f || p.name.toLowerCase().includes(f)).map(({ url, name }) => ({ url, name }));
+      if (S.claudeTo && !f && !got.some((p) => p.url === S.claudeTo.url)) got.unshift(S.claudeTo);
+      first = f && got.length ? () => pick(got[0]) : null;
+      list.replaceChildren(...(f ? [] : [line(null)]), ...got.map((p) => line(p, UFClaude.kind(p.url))),
+        ...(got.length ? [] : [el("p", {}, f ? "No chat by that name. Its link works too." : "Chats you open on claude.ai show up here. You can also paste a link above.")]));
+    }
+    fill();
+    pop(c, key, "Send to", [el("form", { onsubmit: (e) => { e.preventDefault(); first?.(); } }, input), list]);
+    input.addEventListener("input", fill);
+    input.focus({ preventScroll: true });
   }
 
   // ---- More options ---------------------------------------------------------------------------
@@ -1189,7 +1217,7 @@
   }
 
   async function start() {
-    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "hearts", "seen", "hidden", "length", "size", "auto", "player", "news", "newsRead"]);
+    const got = await store.get([...OWN.map(own), "mode", "sort", "closer", "prints", "saved", "hearts", "places", "claudeTo", "seen", "hidden", "length", "size", "auto", "player", "news", "newsRead"]);
     for (const k of OWN) if (own(k) !== k && own(k) in got) { got[k] = got[own(k)]; delete got[own(k)]; }
     for (const k of Object.keys(got)) S[k] = k === "player" ? { ...S.player, ...got.player, look: got.player.picked ? got.player.look : S.player.look } : got[k];
     build();
@@ -1215,6 +1243,8 @@
     if (c.news) S.news = c.news.newValue || null;
     if (c.newsRead) S.newsRead = c.newsRead.newValue || null;
     if (c.saved) { S.saved = c.saved.newValue || {}; landed(); }
+    if (c.places) S.places = c.places.newValue || [];
+    if (c.claudeTo) S.claudeTo = c.claudeTo.newValue || null;
     if (c.hearts) S.hearts = c.hearts.newValue || {};
     if (c.seen) S.seen = c.seen.newValue ? { ...S.seen, ...c.seen.newValue } : {};
     if (c.hidden) S.hidden = c.hidden.newValue || { videos: {}, people: {} };

@@ -163,3 +163,13 @@ test("a kept video goes under the topic its words point to", () => {
   assert.equal(at("My cat reacts to the siren"), "Animals");
   assert.equal(at("look", "from:nasa rocket launch"), "Science and space");
 });
+
+test("only chats, projects and threads on claude.ai can be sent to", () => {
+  const { place, typed } = require("../src/lib/claude.js");
+  assert.equal(place("https://claude.ai/chat/1b2c3d4e-0000?x=1#y"), "https://claude.ai/chat/1b2c3d4e-0000");
+  assert.equal(place("https://claude.ai/code/project/chan_1?thread=cmsg_2&a=b"), "https://claude.ai/code/project/chan_1?thread=cmsg_2");
+  assert.equal(place("https://claude.ai/code/session_01abc"), "https://claude.ai/code/session_01abc");
+  for (const bad of ["https://claude.ai/new", "https://claude.ai/settings/profile", "https://claude.ai.evil.com/chat/12345678", "https://evil.com/chat/12345678", "http://claude.ai/chat/12345678", "javascript:alert(1)", ""]) assert.equal(place(bad), "", bad);
+  assert.deepEqual(typed("My film claude.ai/project/12345678"), { url: "https://claude.ai/project/12345678", name: "My film" });
+  assert.equal(typed("kiln"), null);
+});
