@@ -1,11 +1,11 @@
 {
  "date": "2026-12-31",
- "made": "2026-12-31T12:51:37Z",
+ "made": "2026-12-31T18:46:10Z",
  "stories": [
   {
    "topic": "world",
-   "title": "Iran says it is ready for war as Trump weighs new strikes",
-   "what": "Trump met his national security team on Wednesday about restarting major strikes on Iran. A US official told Axios he hasn't decided. On Thursday, Iran's foreign minister said its forces are \"locked and loaded\" and that \"the whole region should be careful.\" Israel's military is on high alert. Iranian state TV, citing the navy, says seven tankers caught fire overnight after hitting mines. Reuters couldn't verify that.",
+   "title": "Trump says he hasn't decided on new Iran strikes as attacks in Hormuz grow",
+   "what": "\"No decisions yet,\" Trump told Axios on Thursday, a day after meeting his security team. Sources told the Jerusalem Post he will decide within days. A US official told the paper that Iran has stepped up missile and drone attacks in the Strait of Hormuz, a key oil route. Iran's foreign minister said its forces are \"locked and loaded.\" Iranian state TV says seven tankers caught fire overnight after hitting mines. Reuters couldn't verify that.",
    "why": "Major combat has been in a lull for months. Oil jumped on the news, with Brent, the world price, reaching about $89 on Thursday. Treasury chief Scott Bessent has warned that Iran's response could push energy prices up again.",
    "views": [
     {
@@ -19,11 +19,25 @@
      "who": "Abbas Araghchi, Iran's foreign minister, in BBC News",
      "say": "Araghchi says \"spoilers\" want to destroy any chance of dialogue in the region. \"Do not threaten us. We are ready for war, more ready than any time before.\"",
      "url": "https://www.yahoo.com/news/world/articles/iran-locked-loaded-fm-warns-123322035.html"
+    },
+    {
+     "side": "Congress should end the war",
+     "who": "Rep. Hakeem Jeffries (D), incoming House speaker, in Axios",
+     "say": "Jeffries calls the war \"a complete disaster\" and says House Democrats \"will do everything in our power to end it.\" Trump says Democrats' opposition hurts his leverage in talks with Iran.",
+     "url": "https://axios.com/2026/12/31/trump-iran-war-major-combat-decision"
     }
    ],
-   "next": "Watch for Trump's decision. Officials say strikes could start within days if he gives the order. Israel's security cabinet was due to meet on Thursday.",
+   "next": "Watch for Trump's decision, and whether Iran strikes first, which US officials discussed. Several Democrats say they will pass limits on new combat once the new Congress is sworn in.",
    "hunt": "Iran locked and loaded",
    "sources": [
+    {
+     "name": "Axios",
+     "url": "https://axios.com/2026/12/31/trump-iran-war-major-combat-decision"
+    },
+    {
+     "name": "Jerusalem Post",
+     "url": "https://jpost.com/middle-east/iran-news/article-920000"
+    },
     {
      "name": "BBC, on Yahoo",
      "url": "https://www.yahoo.com/news/world/articles/iran-locked-loaded-fm-warns-123322035.html"
@@ -37,12 +51,136 @@
      "url": "https://www.hngn.com/articles/274284/20261231/trump-weighs-new-iran-strikes-tehran-says-it-ready-war.htm"
     },
     {
-     "name": "FXStreet, on the tankers",
-     "url": "https://www.fxstreet.com/analysis/iran-claims-seven-tankers-struck-mines-as-trump-weighs-fresh-attacks-202612311103"
+     "name": "Anadolu, on oil and the tankers",
+     "url": "https://www.aa.com.tr/en/economy/oil-prices-extend-gains-to-over-5-as-iran-reports-7-tanker-fires-in-strait-of-hormuz/4176887"
+    }
+   ]
+  },
+  {
+   "topic": "world",
+   "title": "A child is killed in Kharkiv as Ukraine and Russia trade blame over the New Year truce",
+   "what": "Kharkiv's mayor says a Russian drone hit a car on Thursday, killing a child and injuring the father and another child. Ukraine's military counts 674 Russian violations of the two-day truce, mostly drones. Russia counts 420 by Ukraine but also says there is less fire along the whole front. Ukraine's air force reported no large-scale strikes since the truce began. Each side freed 350 more prisoners on Thursday, which makes 1,400 in two days.",
+   "why": "It is a rare pause in the war, and the truces and prisoner swaps are the only clear results of US-led talks so far. The two sides remain far apart on a lasting peace.",
+   "views": [
+    {
+     "side": "This can become a lasting peace",
+     "who": "Jared Kushner, White House envoy, in The Moscow Times",
+     "say": "Kushner hoped that millions of families in both countries would greet the new year in peace. \"Our goal is to make that peace permanent.\"",
+     "url": "https://www.themoscowtimes.com/2026/12/31/russian-army-accuses-ukraine-of-violating-new-years-ceasefire-as-prisoner-swap-a812647"
     },
     {
-     "name": "Euronews",
-     "url": "https://www.euronews.com/2026/12/31/trump-reportedly-considering-fresh-wave-of-military-strikes-on-iran-us-media-say"
+     "side": "Don't count on it",
+     "who": "Mykhailo Drapaty, Ukraine's army commander, in AFP",
+     "say": "Drapaty wishes for a \"complete, not temporary, end to the war,\" but says \"we enter 2027 without illusions\" and that Russia has chosen winter as its \"window of opportunity.\"",
+     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
+    }
+   ],
+   "next": "The truce ends late on Friday. Another is planned from January 6 to 8, for Orthodox Christmas, with a swap of 500 prisoners each around January 7. The Kremlin says talks could resume in January.",
+   "hunt": "Kharkiv truce drone",
+   "sources": [
+    {
+     "name": "Kyiv Independent",
+     "url": "https://kyivindependent.com/child-killed-2-other-people-injured-in-kharkiv-as-russia-violates-new-years-ceasefire/"
+    },
+    {
+     "name": "EFE, on Unitel (in Spanish)",
+     "url": "https://unitel.bo/noticias/agencias/un-dron-ruso-mata-a-un-nino-en-jarkov-y-ucrania-denuncia-674-violaciones-de-la-tregua-HL25846634"
+    },
+    {
+     "name": "The Moscow Times",
+     "url": "https://www.themoscowtimes.com/2026/12/31/russia-and-ukraine-accuse-each-other-of-violating-new-years-ceasefire-as-a812647"
+    },
+    {
+     "name": "AFP, on Yahoo",
+     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
+    }
+   ]
+  },
+  {
+   "topic": "america",
+   "title": "Los Angeles faces a rare high risk of deadly floods on New Year's Day",
+   "what": "The National Weather Service gave parts of Southern California its top flood risk level for Friday. More than 400 Los Angeles-area properties are under evacuation orders, many near land burned in recent fires. Low areas could get 3 to 8 inches of rain and the mountains up to 16. Northern California has already flooded, and Yosemite is closed. The Rose Parade won't run on Friday, its first weather delay ever. Pasadena's mayor says it will run on Saturday.",
+   "why": "Forecasters issue this level on only about 4% of days, but about a third of US flood deaths happen on them. Burned hillsides can turn into fast mudslides.",
+   "views": [
+    {
+     "side": "Expect weeks more of this",
+     "who": "Daniel Swain, University of California climate scientist, in American Bazaar",
+     "say": "\"A classic strong El Niño pattern has now developed and is expected to persist for weeks or longer.\" El Niño is a warming of the Pacific that can steer storms to California.",
+     "url": "https://americanbazaaronline.com/2026/12/29/california-braces-for-new-year-storms-as-el-nino-brings-heavy-rain-flooding-and-100-inches-of-snow-495632/"
+    },
+    {
+     "side": "Strong, but likely not a record",
+     "who": "NOAA, the US weather and ocean agency, in Yahoo News",
+     "say": "On December 10, NOAA cut the odds of this El Niño reaching historic strength from about 60% to 25%. It still expects it to stay strong until March.",
+     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+    }
+   ],
+   "next": "The heaviest rain in Los Angeles is due on Friday, from about 8 a.m. to 3 p.m. The Rose Bowl game is still set for Friday evening. Parade organizers had yet to confirm Saturday themselves.",
+   "hunt": "California storm flooding",
+   "sources": [
+    {
+     "name": "Yahoo News, live updates",
+     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+    },
+    {
+     "name": "ABC News",
+     "url": "https://abcnews.com/US/yosemite-close-storm-expected-drench-california/story?id=139254888"
+    },
+    {
+     "name": "AP, on MPR News",
+     "url": "https://www.mprnews.org/story/2026/12/31/californias-rose-parade-postponed-due-to-powerful-storm"
+    },
+    {
+     "name": "The Weather Company",
+     "url": "https://weather.com/2026/12/31/forecast/regional/california-storm-new-years-flood-danger"
+    },
+    {
+     "name": "ABC News, on ABC13",
+     "url": "https://abc13.com/story/southern-california-braces-new-years-storm-potentially-life-threatening-flooding/20212732/"
+    }
+   ]
+  },
+  {
+   "topic": "world",
+   "title": "An avalanche buries a village in Indian Kashmir, and a minister says over 65 are dead",
+   "what": "The avalanche hit a remote village in the Gurez valley. Indian minister Jitendra Singh says more than 65 people died and many are missing. The Asian Age later put the toll at 31 or more, with 25 missing. Word got out only after survivors walked to a place with phone signal, days after it likely hit. Bad weather has grounded rescue flights.",
+   "why": "It could be one of India's deadliest avalanches in years, Singh says. It follows the region's worst snowfall in decades, which killed at least 25 others in recent days.",
+   "views": [
+    {
+     "side": "The local government was too slow",
+     "who": "Sunil Sharma, BJP (India's ruling party), in Free Press Journal",
+     "say": "\"Timely evacuation was possible,\" Sharma says, but the region's leaders \"remained busy making reels.\" He asks why word came only on Wednesday evening.",
+     "url": "https://www.freepressjournal.in/india/gurez-avalanche-bjp-targets-omar-abdullah-over-delayed-response-nc-hits-back-as-political-blame-game-erupts"
+    },
+    {
+     "side": "Nobody could prepare for this much snow",
+     "who": "Omar Abdullah, the region's chief minister, in Al Jazeera",
+     "say": "Speaking about the snowfall earlier in the week, before news of the village: \"Tell me, what kind of preparations can be made for 13 feet of snow?\" He says nobody had warned of that much.",
+     "url": "https://www.aljazeera.com/news/2026/12/31/heaviest-snowfall-in-decades-kills-at-least-25-people-in-kashmir"
+    }
+   ],
+   "next": "Police say the search will go on until everyone missing is accounted for. India's weather office expects more snow between January 2 and 4.",
+   "hunt": "Gurez avalanche",
+   "sources": [
+    {
+     "name": "Reuters, on Dawn",
+     "url": "https://www.dawn.com/news/2054992"
+    },
+    {
+     "name": "CBS News",
+     "url": "https://www.cbsnews.com/news/india-avalanche-himalayas-kashmir-gurez-deaths-rescue-operation/"
+    },
+    {
+     "name": "The Asian Age",
+     "url": "https://www.asianage.com/nation/kashmir-cancels-new-year-celebrations-as-death-toll-from-snow-havoc-mounts-2018992"
+    },
+    {
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/31/heaviest-snowfall-in-decades-kills-at-least-25-people-in-kashmir"
+    },
+    {
+     "name": "Free Press Journal",
+     "url": "https://www.freepressjournal.in/india/gurez-avalanche-bjp-targets-omar-abdullah-over-delayed-response-nc-hits-back-as-political-blame-game-erupts"
     }
    ]
   },
@@ -84,83 +222,11 @@
      "name": "AFP, on Malay Mail",
      "url": "https://www.malaymail.com/news/world/2026/12/31/cuba-will-never-kneel-before-us-diaz-canel-vows-after-airstrike/249022"
     }
-   ]
-  },
-  {
-   "topic": "world",
-   "title": "The New Year truce in Ukraine is largely holding, and 1,400 prisoners are home",
-   "what": "The two-day truce looked largely intact on Thursday, AFP reports, and its reporters in Kyiv heard no air alerts. Russia accused Ukraine of 420 violations but also said there was less fire along the whole front. Ukraine hadn't responded to the claim. Each side freed 350 more prisoners on Thursday, which makes 1,400 in two days.",
-   "why": "It is a rare pause in the war, and the truces and prisoner swaps are the only clear results of US-led talks so far. The two sides remain far apart on a lasting peace.",
-   "views": [
-    {
-     "side": "This can become a lasting peace",
-     "who": "Jared Kushner, White House envoy, in The Moscow Times",
-     "say": "Kushner hoped that millions of families in both countries would greet the new year in peace. \"Our goal is to make that peace permanent.\"",
-     "url": "https://www.themoscowtimes.com/2026/12/31/russian-army-accuses-ukraine-of-violating-new-years-ceasefire-as-prisoner-swap-a812647"
-    },
-    {
-     "side": "Don't count on it",
-     "who": "Mykhailo Drapaty, Ukraine's army commander, in AFP",
-     "say": "Drapaty wishes for a \"complete, not temporary, end to the war,\" but says \"we enter 2027 without illusions\" and that Russia has chosen winter as its \"window of opportunity.\"",
-     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
-    }
    ],
-   "next": "Another truce is planned from January 6 to 8, for Orthodox Christmas, with a swap of 500 prisoners each around January 7. The Kremlin says talks could resume in January. A US official says nothing is confirmed.",
-   "hunt": "Ukraine prisoners freed",
-   "sources": [
-    {
-     "name": "AFP, on Yahoo",
-     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
-    },
-    {
-     "name": "Reuters, on Yahoo",
-     "url": "https://uk.news.yahoo.com/russia-accuses-ukraine-violating-truce-103438210.html"
-    },
-    {
-     "name": "The Moscow Times",
-     "url": "https://www.themoscowtimes.com/2026/12/31/russian-army-accuses-ukraine-of-violating-new-years-ceasefire-as-prisoner-swap-a812647"
-    }
-   ]
-  },
-  {
-   "topic": "america",
-   "title": "Los Angeles faces a rare high risk of deadly floods on New Year's Day",
-   "what": "The National Weather Service gave parts of Southern California its top flood risk level for Friday. Pasadena could get 5 to 9 inches of rain through Friday, and some hillside neighborhoods burned in recent fires were told to leave or get ready to. Northern California has already flooded, and Yosemite is closed. The Rose Parade won't run on Friday, its first weather delay ever. Organizers hope for Saturday.",
-   "why": "Forecasters issue this level on only about 4% of days, but about a third of US flood deaths happen on them. Burned hillsides can turn into fast mudslides.",
-   "views": [
-    {
-     "side": "Expect weeks more of this",
-     "who": "Daniel Swain, University of California climate scientist, in American Bazaar",
-     "say": "\"A classic strong El Niño pattern has now developed and is expected to persist for weeks or longer.\" El Niño is a warming of the Pacific that can steer storms to California.",
-     "url": "https://americanbazaaronline.com/2026/12/29/california-braces-for-new-year-storms-as-el-nino-brings-heavy-rain-flooding-and-100-inches-of-snow-495632/"
-    },
-    {
-     "side": "Strong, but likely not a record",
-     "who": "NOAA, the US weather and ocean agency, in Yahoo News",
-     "say": "On December 10, NOAA cut the odds of this El Niño reaching historic strength from about 60% to 25%. It still expects it to stay strong until March.",
-     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
-    }
-   ],
-   "next": "The heaviest rain in the south is due from Thursday night into Friday. The Rose Bowl game is still set for Friday. Parade organizers promised an update on Thursday.",
-   "hunt": "California storm flooding",
-   "sources": [
-    {
-     "name": "Yahoo News, live updates",
-     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
-    },
-    {
-     "name": "NBC Los Angeles",
-     "url": "https://www.nbclosangeles.com/weather-news/high-risk-excessive-rainfall-la-storm-rain/3987459/"
-    },
-    {
-     "name": "ABC News",
-     "url": "https://abcnews.com/US/yosemite-close-storm-expected-drench-california/story?id=139254888"
-    },
-    {
-     "name": "AP, on MPR News",
-     "url": "https://www.mprnews.org/story/2026/12/31/californias-rose-parade-postponed-due-to-powerful-storm"
-    }
-   ]
+   "poll": {
+    "text": "YouGov asked 2,339 US adults on December 28 if the US should launch more attacks on Cuba. 58% said no, 15% said yes and 27% weren't sure. Among Republicans, 35% said yes and 27% said no.",
+    "url": "https://www.breitbart.com/politics/2026/12/30/poll-most-americans-say-u-s-should-not-launch-more-attacks-against-cuba/"
+   }
   },
   {
    "topic": "ai",
@@ -236,47 +302,6 @@
     {
      "name": "The Next Web",
      "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
-    }
-   ]
-  },
-  {
-   "topic": "ai",
-   "title": "SpaceX secretly used Anthropic's AI to train Grok, the New York Times reports",
-   "what": "The Times spoke to more than a dozen current and former employees. It says SpaceX engineers used answers from Anthropic's Claude to train Grok for over a year. One project wanted 1 million coding examples and stopped at about 100,000. After Anthropic complained in November, SpaceX and Tesla staff lost access. Some got it back within days. Musk disputes the report.",
-   "why": "Training one AI on another's answers, called distillation, is common, but most AI companies ban it. The two are also partners: Anthropic may pay SpaceX up to $120.5 billion for computing power through 2029.",
-   "views": [
-    {
-     "side": "It hardly mattered",
-     "who": "Elon Musk on X, in The Next Web",
-     "say": "Musk says \"they did not cut us off, I cut them off,\" over \"tainted data.\" He says Grok trains on about 130 trillion tokens, or pieces of text, so a \"microscopic number\" of examples is irrelevant.",
-     "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation"
-    },
-    {
-     "side": "It broke the rules",
-     "who": "Anthropic's terms and leaders, in Daily Pioneer",
-     "say": "The terms ban using Claude to train competing models without approval. The Times says Anthropic's leaders complained to SpaceX. The company declined to comment.",
-     "url": "https://dailypioneer.com/technology/spacex-used-anthropics-claude-to-train-grok-for-over-a-year-nyt-reports"
-    }
-   ],
-   "next": "The Times says staff who train Grok stay cut off and, citing one person, that Anthropic can now check how SpaceX uses its AI. Musk says Tesla signed a long-term deal with Anthropic last week.",
-   "note": "Claude, which wrote this briefing, is made by Anthropic.",
-   "hunt": "Grok trained on Claude",
-   "sources": [
-    {
-     "name": "Reuters, on Yahoo",
-     "url": "https://finance.yahoo.com/technology/ai/articles/spacex-covertly-used-anthropic-ai-165400431.html"
-    },
-    {
-     "name": "The Next Web",
-     "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation"
-    },
-    {
-     "name": "IBTimes",
-     "url": "https://www.ibtimes.com/spacex-used-anthropic-claude-train-grok-3811442"
-    },
-    {
-     "name": "Daily Pioneer",
-     "url": "https://dailypioneer.com/technology/spacex-used-anthropics-claude-to-train-grok-for-over-a-year-nyt-reports"
     }
    ]
   },
