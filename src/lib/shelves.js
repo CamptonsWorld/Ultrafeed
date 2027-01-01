@@ -70,7 +70,12 @@
     if (own) return own;
     return words && !/^[@#]/.test(words) ? words[0].toUpperCase() + words.slice(1) : OTHER;
   }
-  const api = { topicOf, tidy, OTHER, NAMES: [...TOPICS.map((t) => t.name), OTHER] };
+  /** A list to paste: [[topic, [{ who, text, url }]]]. One line of words each, so it stays short. */
+  function asText(groups) {
+    const words = (s) => { const t = [...String(s || "").replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim()]; return t.length > 140 ? t.slice(0, 139).join("").trimEnd() + "…" : t.join(""); };
+    return groups.map(([name, list]) => [name, ...list.map((v, i) => `${i + 1}. ${[v.who, words(v.text)].filter(Boolean).join(": ") || "Video"}\n   ${v.url}`)].join("\n")).join("\n\n");
+  }
+  const api = { asText, topicOf, tidy, OTHER, NAMES: [...TOPICS.map((t) => t.name), OTHER] };
   globalThis.UFShelves = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

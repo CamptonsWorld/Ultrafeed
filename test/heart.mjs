@@ -1,7 +1,7 @@
 // The heart, the Saved area it fills, and reading a post without leaving.
 import assert from "node:assert";
 import fs from "node:fs";
-import { page, dl, get, worker, until, step, shot, finish } from "./setup.mjs";
+import { ctx, page, dl, get, worker, until, step, shot, finish } from "./setup.mjs";
 await page.goto("https://x.com/search?q=tornado%20filter%3Anative_video");
 await page.getByText("4 copies · best one shown").waitFor({ timeout: 12000 });
 const clip = (who) => page.locator(".clip", { hasText: who }), heart = (who) => clip(who).locator(".foot .heart");
@@ -58,6 +58,16 @@ await step("a video moves to another topic, or a new one", async () => {
   await page.waitForTimeout(200); assert.ok((await shelves()).some(([n, k]) => n === "Cat reactions" && k === 1));
   await shot("saved");
   await clip("@gardenfan").locator(".dots").click(); await item("Move to another topic").click(); await page.keyboard.press("Escape"); assert.equal(await page.locator(".more").count(), 0);
+});
+await step("Copy list copies every video shown, by topic, with its link", async () => {
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: "https://x.com" });
+  const copied = async () => { await page.getByRole("button", { name: "Copy list" }).click(); await page.getByText("copied. Paste the list anywhere.").first().waitFor(); return page.evaluate(() => navigator.clipboard.readText()); };
+  const all = await copied();
+  assert.equal(all.match(/https:\/\/x\.com\/\w+\/status\/\d+/g)?.length, 3, all);
+  assert.ok(/^Cat reactions\n1\. @gardenfan: /m.test(all) && all.includes("Weather and nature\n1. @"), all);
+  await page.getByLabel("Topic", { exact: true }).fill("gardenfan"); await until(async () => (await shelves()).length === 1, "searched");
+  const one = await copied(); assert.ok(one.startsWith("Cat reactions\n1. @gardenfan") && !one.includes("2."), one);
+  await page.getByLabel("Topic", { exact: true }).fill(""); await until(async () => (await shelves()).length > 1, "all again"); await shot("copy-list");
 });
 await step("one topic at a time, and Watch plays only that one", async () => {
   await page.getByRole("button", { name: /^Weather and nature/ }).click();
