@@ -1,12 +1,12 @@
 {
  "date": "2026-12-31",
- "made": "2026-12-31T18:46:10Z",
+ "made": "2027-01-01T00:48:16Z",
  "stories": [
   {
    "topic": "world",
    "title": "Trump says he hasn't decided on new Iran strikes as attacks in Hormuz grow",
    "what": "\"No decisions yet,\" Trump told Axios on Thursday, a day after meeting his security team. Sources told the Jerusalem Post he will decide within days. A US official told the paper that Iran has stepped up missile and drone attacks in the Strait of Hormuz, a key oil route. Iran's foreign minister said its forces are \"locked and loaded.\" Iranian state TV says seven tankers caught fire overnight after hitting mines. Reuters couldn't verify that.",
-   "why": "Major combat has been in a lull for months. Oil jumped on the news, with Brent, the world price, reaching about $89 on Thursday. Treasury chief Scott Bessent has warned that Iran's response could push energy prices up again.",
+   "why": "Major combat has been in a lull for months. Oil jumped on the news, with Brent, the world price, passing $90 on Thursday afternoon. Treasury chief Scott Bessent has warned that Iran's response could push energy prices up again.",
    "views": [
     {
      "side": "Iran has to give in",
@@ -53,13 +53,17 @@
     {
      "name": "Anadolu, on oil and the tankers",
      "url": "https://www.aa.com.tr/en/economy/oil-prices-extend-gains-to-over-5-as-iran-reports-7-tanker-fires-in-strait-of-hormuz/4176887"
+    },
+    {
+     "name": "Forbes, on oil",
+     "url": "https://www.forbes.com/sites/zacharyfolk/2026/12/31/oil-prices-jump-as-trump-says-he-hasnt-made-decision-on-further-strikes-in-iran/"
     }
    ]
   },
   {
    "topic": "world",
    "title": "A child is killed in Kharkiv as Ukraine and Russia trade blame over the New Year truce",
-   "what": "Kharkiv's mayor says a Russian drone hit a car on Thursday, killing a child and injuring the father and another child. Ukraine's military counts 674 Russian violations of the two-day truce, mostly drones. Russia counts 420 by Ukraine but also says there is less fire along the whole front. Ukraine's air force reported no large-scale strikes since the truce began. Each side freed 350 more prisoners on Thursday, which makes 1,400 in two days.",
+   "what": "Kharkiv's mayor says a Russian drone hit a car on Thursday, killing a child and injuring the father and another child. Ukraine's army says Russian violations of the two-day truce have killed three civilians and wounded 11. Russia counts 420 violations by Ukraine but also says there is less fire along the whole front. Each side freed 350 more prisoners on Thursday, or 1,400 in two days. In New Year speeches, Putin said \"together we will be victorious\" and Zelensky said peace needs an \"even stronger\" Ukraine.",
    "why": "It is a rare pause in the war, and the truces and prisoner swaps are the only clear results of US-led talks so far. The two sides remain far apart on a lasting peace.",
    "views": [
     {
@@ -93,13 +97,21 @@
     {
      "name": "AFP, on Yahoo",
      "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
+    },
+    {
+     "name": "AFP, on Free Malaysia Today",
+     "url": "https://www.freemalaysiatoday.com/category/highlight/2027/01/01/russia-ukraine-new-year-truce-appears-to-hold"
+    },
+    {
+     "name": "h.ua, on Zelensky's speech",
+     "url": "https://en.h.ua/2026/12/31/zelenskyy-new-year-address-2027"
     }
    ]
   },
   {
    "topic": "america",
-   "title": "Los Angeles faces a rare high risk of deadly floods on New Year's Day",
-   "what": "The National Weather Service gave parts of Southern California its top flood risk level for Friday. More than 400 Los Angeles-area properties are under evacuation orders, many near land burned in recent fires. Low areas could get 3 to 8 inches of rain and the mountains up to 16. Northern California has already flooded, and Yosemite is closed. The Rose Parade won't run on Friday, its first weather delay ever. Pasadena's mayor says it will run on Saturday.",
+   "title": "A likely tornado hits near Los Angeles, and the worst flood risk is still to come on Friday",
+   "what": "Winds damaged a trailer in Altadena on Thursday. A National Weather Service meteorologist told NBC Los Angeles that a tornado was the likely cause. The service gave parts of Southern California its top flood risk level for Friday. The city of Los Angeles has ordered people out of 227 properties, many near land burned in recent fires. Low areas could get 3 to 8 inches of rain and the mountains up to 16. The Rose Parade, delayed by weather for the first time, is now confirmed for Saturday at 8 a.m.",
    "why": "Forecasters issue this level on only about 4% of days, but about a third of US flood deaths happen on them. Burned hillsides can turn into fast mudslides.",
    "views": [
     {
@@ -115,72 +127,40 @@
      "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
     }
    ],
-   "next": "The heaviest rain in Los Angeles is due on Friday, from about 8 a.m. to 3 p.m. The Rose Bowl game is still set for Friday evening. Parade organizers had yet to confirm Saturday themselves.",
+   "next": "The heaviest rain in Los Angeles is due on Friday, from about 8 a.m. to 3 p.m. The Rose Bowl game is still set for Friday at 5 p.m. Pacific time.",
    "hunt": "California storm flooding",
    "sources": [
     {
-     "name": "Yahoo News, live updates",
-     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+     "name": "KSBW, on the tornado",
+     "url": "https://www.ksbw.com/article/nws-possible-tornado-damage-southern-california/74825133"
     },
     {
-     "name": "ABC News",
-     "url": "https://abcnews.com/US/yosemite-close-storm-expected-drench-california/story?id=139254888"
+     "name": "FOX 11 Los Angeles",
+     "url": "https://www.foxla.com/news/altadena-tornado-new-years-eve-2026"
     },
     {
-     "name": "AP, on MPR News",
-     "url": "https://www.mprnews.org/story/2026/12/31/californias-rose-parade-postponed-due-to-powerful-storm"
+     "name": "MyNewsLA, on evacuations",
+     "url": "https://mynewsla.com/crime/2026/12/31/la-raises-emergency-operations-to-level-2-as-heaviest-rain-approaches-2/"
+    },
+    {
+     "name": "CBS Los Angeles, on the parade",
+     "url": "https://www.cbsnews.com/losangeles/news/postponed-rose-parade-saturday-jan-2-tournament-of-roses/"
+    },
+    {
+     "name": "Patch, on rain forecasts",
+     "url": "https://patch.com/california/san-diego/worst-socal-storm-hits-tonight-county-county-guide-flooding-evacs-closures"
+    },
+    {
+     "name": "ABC News, on ABC13",
+     "url": "https://abc13.com/story/southern-california-braces-new-years-storm-potentially-life-threatening-flooding/20212732/"
     },
     {
      "name": "The Weather Company",
      "url": "https://weather.com/2026/12/31/forecast/regional/california-storm-new-years-flood-danger"
     },
     {
-     "name": "ABC News, on ABC13",
-     "url": "https://abc13.com/story/southern-california-braces-new-years-storm-potentially-life-threatening-flooding/20212732/"
-    }
-   ]
-  },
-  {
-   "topic": "world",
-   "title": "An avalanche buries a village in Indian Kashmir, and a minister says over 65 are dead",
-   "what": "The avalanche hit a remote village in the Gurez valley. Indian minister Jitendra Singh says more than 65 people died and many are missing. The Asian Age later put the toll at 31 or more, with 25 missing. Word got out only after survivors walked to a place with phone signal, days after it likely hit. Bad weather has grounded rescue flights.",
-   "why": "It could be one of India's deadliest avalanches in years, Singh says. It follows the region's worst snowfall in decades, which killed at least 25 others in recent days.",
-   "views": [
-    {
-     "side": "The local government was too slow",
-     "who": "Sunil Sharma, BJP (India's ruling party), in Free Press Journal",
-     "say": "\"Timely evacuation was possible,\" Sharma says, but the region's leaders \"remained busy making reels.\" He asks why word came only on Wednesday evening.",
-     "url": "https://www.freepressjournal.in/india/gurez-avalanche-bjp-targets-omar-abdullah-over-delayed-response-nc-hits-back-as-political-blame-game-erupts"
-    },
-    {
-     "side": "Nobody could prepare for this much snow",
-     "who": "Omar Abdullah, the region's chief minister, in Al Jazeera",
-     "say": "Speaking about the snowfall earlier in the week, before news of the village: \"Tell me, what kind of preparations can be made for 13 feet of snow?\" He says nobody had warned of that much.",
-     "url": "https://www.aljazeera.com/news/2026/12/31/heaviest-snowfall-in-decades-kills-at-least-25-people-in-kashmir"
-    }
-   ],
-   "next": "Police say the search will go on until everyone missing is accounted for. India's weather office expects more snow between January 2 and 4.",
-   "hunt": "Gurez avalanche",
-   "sources": [
-    {
-     "name": "Reuters, on Dawn",
-     "url": "https://www.dawn.com/news/2054992"
-    },
-    {
-     "name": "CBS News",
-     "url": "https://www.cbsnews.com/news/india-avalanche-himalayas-kashmir-gurez-deaths-rescue-operation/"
-    },
-    {
-     "name": "The Asian Age",
-     "url": "https://www.asianage.com/nation/kashmir-cancels-new-year-celebrations-as-death-toll-from-snow-havoc-mounts-2018992"
-    },
-    {
-     "name": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/31/heaviest-snowfall-in-decades-kills-at-least-25-people-in-kashmir"
-    },
-    {
-     "name": "Free Press Journal",
-     "url": "https://www.freepressjournal.in/india/gurez-avalanche-bjp-targets-omar-abdullah-over-delayed-response-nc-hits-back-as-political-blame-game-erupts"
+     "name": "Yahoo News, live updates",
+     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
     }
    ]
   },
@@ -227,6 +207,52 @@
     "text": "YouGov asked 2,339 US adults on December 28 if the US should launch more attacks on Cuba. 58% said no, 15% said yes and 27% weren't sure. Among Republicans, 35% said yes and 27% said no.",
     "url": "https://www.breitbart.com/politics/2026/12/30/poll-most-americans-say-u-s-should-not-launch-more-attacks-against-cuba/"
    }
+  },
+  {
+   "topic": "america",
+   "title": "Trump signs a law banning Chinese cars from the US for at least 15 years",
+   "what": "Trump signed it on Wednesday. It bans importing, making or selling vehicles linked to China, Russia, Iran or North Korea, along with some car software and parts. It starts to take effect on January 1. The House passed the final version 405 to 7. The government can extend the ban five years at a time for national security.",
+   "why": "Rules from 2025 and tariffs above 100% on Chinese electric cars already kept most of them out. A law is harder to trade away in talks with China. It shields US carmakers, but it also keeps out cheaper rivals.",
+   "views": [
+    {
+     "side": "It saves American carmaking",
+     "who": "Sen. Elissa Slotkin (D), a sponsor, in AP",
+     "say": "Slotkin says letting Chinese cars in would be an \"extinction level event\" for the US auto industry. Ford, General Motors, Honda, Toyota and the United Auto Workers union also back the law.",
+     "url": "https://www.courthousenews.com/trump-signs-bill-banning-chinese-autos-from-us-for-at-least-15-years-handing-a-win-to-american-automakers/"
+    },
+    {
+     "side": "It takes away choice and costs buyers",
+     "who": "Peter Schiff, investor, in Benzinga",
+     "say": "Before the signing, Schiff said the bill \"limits individual liberty because it takes away my choice to buy a Chinese automobile.\" He says Americans will overpay for cars.",
+     "url": "https://www.benzinga.com/markets/tech/26/12/64192744/peter-schiff-slams-chinese-vehicle-ban-bill-as-bad-piece-of-legislation-says-it-forces-americans-to-overpay-for-cars"
+    },
+    {
+     "side": "It is protectionism",
+     "who": "Mao Ning, China's foreign ministry, in AP",
+     "say": "Mao says China \"firmly opposes\" the law and that \"such practices of protectionism harm the interests of U.S. consumers.\"",
+     "url": "https://www.courthousenews.com/trump-signs-bill-banning-chinese-autos-from-us-for-at-least-15-years-handing-a-win-to-american-automakers/"
+    }
+   ],
+   "next": "Watch for China's response, as it also weighs its answer to the new US chip law. For vehicles over 10,000 pounds, such as buses, limits on making and selling them wait until the end of 2032.",
+   "hunt": "Chinese car ban",
+   "sources": [
+    {
+     "name": "AP, on ABC News",
+     "url": "https://abcnews.com/Business/wireStory/trump-signs-bill-banning-chinese-autos-us-15-139280257"
+    },
+    {
+     "name": "AP, on Courthouse News",
+     "url": "https://www.courthousenews.com/trump-signs-bill-banning-chinese-autos-from-us-for-at-least-15-years-handing-a-win-to-american-automakers/"
+    },
+    {
+     "name": "TipRanks, on Yahoo Finance",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/trump-signs-15-u-ban-190649589.html"
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/markets/tech/26/12/64192744/peter-schiff-slams-chinese-vehicle-ban-bill-as-bad-piece-of-legislation-says-it-forces-americans-to-overpay-for-cars"
+    }
+   ]
   },
   {
    "topic": "ai",
@@ -307,41 +333,41 @@
   },
   {
    "topic": "america",
-   "title": "Trump puts a 15% tariff on refined copper, starting on January 1",
-   "what": "Trump signed the order on Wednesday. The tax on imported refined copper rises to 30% in 2028. Copper ore and scrap are left out. London copper jumped as much as 9% before easing, and shares of US miner Freeport-McMoRan rose about 13% in early trading on Thursday.",
-   "why": "Copper goes into wiring, homes, cars, power lines and data centers. Imports met about 57% of US demand in 2025, by US Geological Survey estimates, and the country has only two main copper smelters.",
+   "title": "A new law tells NASA to start building a moon base by the end of 2030",
+   "what": "Trump signed the NASA bill on Wednesday. It tells NASA to give priority to putting the first pieces of a moon outpost in place by December 31, 2030. It also keeps the International Space Station running two years longer, to September 2032, if it stays safe. The House passed it 413 to 10 and no senator objected.",
+   "why": "It turns a moon base from a plan into US law, with votes from both parties. But the law only recommends about $26 billion for NASA this budget year. Congress has to provide the money separately.",
    "views": [
     {
-     "side": "America needs to refine its own",
-     "who": "Donald Trump and Howard Lutnick, in StockAnalysis",
-     "say": "In the order, Trump says his commerce secretary, Lutnick, told him that US refinery production \"needs to increase more quickly.\" The aim is to meet demand and rely less on imports.",
-     "url": "https://stockanalysis.com/news/us-tariff-refined-copper-imports/"
+     "side": "America should lead in space",
+     "who": "Sen. Ted Cruz (R), Senate Commerce Committee chair, in The Ace of Space",
+     "say": "\"Ensuring the United States, not China, dominates the final frontier is a national security and economic imperative.\" The committee's top Democrat, Maria Cantwell, backs the law too.",
+     "url": "https://theaceofspace.substack.com/p/congress-sends-nasa-moon-base-bill"
     },
     {
-     "side": "It could raise costs at home",
-     "who": "NEMA, which represents electrical manufacturers, in July",
-     "say": "NEMA wants more US copper too, but warned before this order that \"broad or premature\" tariffs on refined copper could raise manufacturers' costs and lengthen waits for equipment.",
-     "url": "https://www.makeitelectric.org/newsroom/blog/copper-tariffs-could-cost-america-a-pretty-penny/"
+     "side": "The money isn't there yet",
+     "who": "Robert W. Burns III, The Space Coast Rocket",
+     "say": "Burns warned before the House vote that \"the $26 billion is not guaranteed funding.\" The spending bills in Congress were lower, at about $24.4 billion in the House and $24.9 billion in the Senate.",
+     "url": "https://thespacecoastrocket.com/nasa-authorization-act-house-vote-moon-base/"
     }
    ],
-   "next": "No country is exempt yet, but the order allows talks. An analyst at the research firm CRU expects countries such as Chile to ask for exemptions.",
-   "hunt": "copper tariff",
+   "next": "NASA has 120 days to pick a region and a design for the base, and 180 days to give a first cost and schedule. Its current short-term funding runs until March 19.",
+   "hunt": "NASA moon base",
    "sources": [
     {
-     "name": "Reuters, on Yahoo",
-     "url": "https://finance.yahoo.com/markets/commodities/articles/copper-miners-rise-trump-announces-103355577.html"
+     "name": "SpacePolicyOnline",
+     "url": "https://spacepolicyonline.com/news/trump-signs-2026-nasa-authorization-into-law/"
     },
     {
-     "name": "StockAnalysis",
-     "url": "https://stockanalysis.com/news/us-tariff-refined-copper-imports/"
+     "name": "Cosmic Herald",
+     "url": "https://cosmicherald.com/article/nasa-authorization-act-signed-moon-outpost-deadlines-december-2026"
     },
     {
-     "name": "Reuters, on NewsBreak",
-     "url": "https://www.newsbreak.com/reuters-555486/5100245192131-reaction-to-us-imposing-import-tariffs-on-refined-copper"
+     "name": "The Ace of Space",
+     "url": "https://theaceofspace.substack.com/p/congress-sends-nasa-moon-base-bill"
     },
     {
-     "name": "Benzinga",
-     "url": "https://www.benzinga.com/markets/commodities/26/12/64523458/trump-imposes-15-tariff-on-refined-copper-imports-rate-set-to-double-in-2028-freeport-mcmoran-southern-copper-rally-overnight"
+     "name": "The Space Coast Rocket",
+     "url": "https://thespacecoastrocket.com/nasa-authorization-act-house-vote-moon-base/"
     }
    ]
   }
