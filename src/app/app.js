@@ -428,6 +428,11 @@
     if (S.shelf && !by.has(S.shelf)) S.shelf = "";
     return { all, on: S.shelf ? all.filter(([name]) => name === S.shelf) : all };
   }
+  /** The list Saved is showing, as plain words to paste anywhere: topic, then @name, what the post says, and its link. */
+  function copyList() {
+    const { on } = shelves(), n = on.reduce((sum, [, list]) => sum + list.length, 0);
+    return copy(UFShelves.asText(on.map(([name, list]) => [name, list.map((r) => ({ who: r.handle ? "@" + r.handle : r.name, text: r.text, url: linkOf(r) }))])), `${plural(n, "video")} copied. Paste the list anywhere.`);
+  }
   function openShelf(c, key) {
     const copies = c.copies, now = heartOf(copies)?.topic || UFShelves.topicOf(copies[0], huntedAs(c.scope));
     const to = (name) => { name = UFShelves.tidy(name); if (!name) return; closeMore(); setHearts([{ record: copies[0], at: Date.now(), ...heartOf(copies), topic: name }]); toast(`Moved to ${name}.`); };
@@ -1103,10 +1108,11 @@
   }
 
   function shelfPicks() {
-    const { all } = shelves();
-    if (all.length < 2) return [];
+    const { all, on } = shelves();
+    if (!all.length) return [];
     const n = all.reduce((sum, [, list]) => sum + list.length, 0);
-    return [["", "All", n], ...all.map(([name, list]) => [name, name, list.length])].map(([id, name, count]) => el("button", { type: "button", className: "key small", "aria-pressed": String(S.shelf === id), onclick: () => { S.shelf = id; ui.body.scrollTop = 0; draw(); soon(); } }, name, el("small", {}, String(count))));
+    const picks = all.length < 2 ? [] : [["", "All", n], ...all.map(([name, list]) => [name, name, list.length])].map(([id, name, count]) => el("button", { type: "button", className: "key small", "aria-pressed": String(S.shelf === id), onclick: () => { S.shelf = id; ui.body.scrollTop = 0; draw(); soon(); } }, name, el("small", {}, String(count))));
+    return [el("button", { type: "button", className: "key small", title: "Copy these videos as a list: name, words and link", onclick: copyList }, icon("copy"), "Copy list"), ...picks];
   }
   const racks = new Map();
   function paintSaved() {

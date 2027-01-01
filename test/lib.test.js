@@ -164,6 +164,14 @@ test("a kept video goes under the topic its words point to", () => {
   assert.equal(at("look", "from:nasa rocket launch"), "Science and space");
 });
 
+test("the copied list has each topic, and one line of words above each link", () => {
+  const { asText } = require("../src/lib/shelves.js"), url = "https://x.com/a/status/1";
+  assert.equal(asText([["AI", [{ who: "@a", text: "One\n\ntwo https://t.co/x", url }, { who: "@b", text: "", url }]], ["Games", [{ who: "", text: "", url }]]]),
+    `AI\n1. @a: One two\n   ${url}\n2. @b\n   ${url}\n\nGames\n1. Video\n   ${url}`);
+  const long = asText([["AI", [{ who: "@a", text: "🌪".repeat(200), url }]]]);
+  assert.ok(long.includes("🌪".repeat(139) + "…\n") && long.isWellFormed());
+});
+
 test("a friend's chat is an address on Messenger or Instagram, and every app gets the link whole", () => {
   const { APPS, place } = require("../src/lib/friends.js");
   assert.deepEqual(place("https://www.facebook.com/messages/t/123?x=1#y"), { app: "messenger", url: "https://www.facebook.com/messages/t/123/" });
