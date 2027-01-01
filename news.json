@@ -1,11 +1,11 @@
 {
  "date": "2027-01-01",
- "made": "2027-01-01T12:51:23Z",
+ "made": "2027-01-01T18:48:03Z",
  "stories": [
   {
    "topic": "world",
-   "title": "Trump says new Iran strikes are not imminent, as Tehran seeks regional talks",
-   "what": "\"Nothing imminent, but Iran is misbehaving,\" Trump told reporters in Florida on Thursday night. He also said he wouldn't tell them if he were planning a strike. Axios reports that the foreign ministers of Qatar, Turkey, Saudi Arabia, Egypt and Pakistan plan to visit Tehran on Sunday. Iran's military says nine tankers caught fire after hitting mines in the Strait of Hormuz. Reuters couldn't verify that.",
+   "title": "Iran says five foreign ministers will meet in Tehran, as the US denies new strikes",
+   "what": "Iran says the foreign ministers of Saudi Arabia, Qatar, Egypt, Pakistan and Turkey will meet in Tehran on Sunday. Blasts were heard early Friday in the port of Bandar Abbas and on Qeshm Island. US military officials told the Jerusalem Post there were \"no American strikes.\" Iranian officials also denied an attack, and the cause isn't known. Trump said on Thursday that \"nothing\" is \"imminent.\" Iranian counts of tankers hit by mines near the Strait of Hormuz range from two to nine. Reuters couldn't verify the nine.",
    "why": "The war is about ten months old and stuck. Hormuz carries about a fifth of the world's commercial oil. Oil rose more than 5% on Thursday.",
    "views": [
     {
@@ -21,24 +21,28 @@
      "url": "https://www.aljazeera.com/news/2027/1/1/iranian-foreign-minister-says-tehran-ready-for-war-as-us-mulls-next-steps"
     }
    ],
-   "next": "Watch whether the ministers meet in Tehran on Sunday. Iran's foreign ministry has said only that a regional meeting will come soon.",
-   "hunt": "Iran nothing imminent",
+   "next": "Watch whether all five ministers arrive on Sunday. As of Friday, one report said their attendance wasn't officially confirmed.",
+   "hunt": "Iran Bandar Abbas explosions",
    "sources": [
     {
-     "name": "Reuters, on GMA News",
-     "url": "https://www.gmanetwork.com/news/topstories/world/1014282/trump-nothing-imminent-on-iran-strikes-as-tehran-seeks-regional-talks/story/"
+     "name": "Al Jazeera, live updates",
+     "url": "https://www.aljazeera.com/news/liveblog/2027/1/1/iran-war-live-tehran-warns-of-immediate-response-as-trump-mulls-strikes"
     },
     {
-     "name": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2027/1/1/iranian-foreign-minister-says-tehran-ready-for-war-as-us-mulls-next-steps"
+     "name": "The Link, on the blasts",
+     "url": "https://thelinkpaper.ca/no-american-strikes-in-iran-tonight-us-military-after-blasts-reported-in-bandar-abbas-qeshm/"
+    },
+    {
+     "name": "Reuters, on Cyprus Mail",
+     "url": "https://cyprus-mail.com/2027/01/01/trump-says-nothing-imminent-on-iran-strikes-as-tehran-seeks-regional-talks"
+    },
+    {
+     "name": "Around Prague, daily roundup",
+     "url": "https://aroundprague.cz/en/news/world/iran-news-today-january-1-2027-tehran-and-u-s-deny-new-strikes-iran-calls"
     },
     {
      "name": "Times of Israel",
      "url": "https://www.timesofisrael.com/trump-says-iran-misbehaving-but-nothing-imminent-planned-against-it/"
-    },
-    {
-     "name": "The National",
-     "url": "https://www.thenationalnews.com/news/mena/2027/01/01/nothing-imminent-trump-coy-about-renewed-strikes-on-misbehaving-iran/"
     }
    ]
   },
@@ -83,6 +87,42 @@
     {
      "name": "The New Voice of Ukraine",
      "url": "https://english.nv.ua/nation/new-year-ceasefire-zelenskyy-says-putin-uses-truce-as-trick-for-u-s-50672497.html"
+    }
+   ]
+  },
+  {
+   "topic": "world",
+   "title": "Israeli strikes kill at least 18 in Gaza, the deadliest day there under Israel's new leader",
+   "what": "Health officials in Gaza say Israeli strikes on Friday killed at least 18 people, including seven members of one family, among them a 4-year-old boy. Israel's military says it targeted militants, and that the son of a mayor who was killed was one. Euronews says it gave no evidence for that. Of the fire that hit Gaza City, the military said reports of harm to civilians \"are being examined.\"",
+   "why": "A US-backed ceasefire began in October 2025, but people are still being killed. Gaza's Health Ministry, part of the Hamas-run government, counts at least 1,856 deaths since then. It doesn't separate civilians from fighters.",
+   "views": [
+    {
+     "side": "Hamas must be disarmed",
+     "who": "Gadi Eisenkot, Israel's prime minister, in AP",
+     "say": "Eisenkot, in office since December 10, says he will follow the US-backed ceasefire plan. He says \"targeted operations\" against Hamas will go on until the group is fully disarmed.",
+     "url": "https://www.ksl.com/article/51655947/a-stark-new-year-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-18"
+    },
+    {
+     "side": "Israel is breaking the law",
+     "who": "Hamas, in The New Arab",
+     "say": "Hamas said the strikes \"represent a dangerous escalation in aggression.\" It called them violations of international humanitarian law and said the new government is continuing the policies of the last one.",
+     "url": "https://www.newarab.com/news/israel-kills-least-18-palestinians-gaza-new-years-day"
+    }
+   ],
+   "next": "Israel's defense minister, Avigdor Liberman, says Israel will act with \"all the means at its disposal\" if Hamas isn't disarmed in 90 days.",
+   "hunt": "Gaza strikes New Year",
+   "sources": [
+    {
+     "name": "AP, on KSL",
+     "url": "https://www.ksl.com/article/51655947/a-stark-new-year-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-18"
+    },
+    {
+     "name": "Euronews",
+     "url": "https://www.euronews.com/2027/01/01/israeli-strikes-across-gaza-kill-18-palestinians-including-child-as-attacks-continue-on-ne"
+    },
+    {
+     "name": "The New Arab",
+     "url": "https://www.newarab.com/news/israel-kills-least-18-palestinians-gaza-new-years-day"
     }
    ]
   },
@@ -134,53 +174,44 @@
   },
   {
    "topic": "ai",
-   "title": "US names the encryption most at risk after AI labs find new ways to attack it",
-   "what": "On Wednesday five US agencies, including the NSA, listed older kinds of encryption that organizations should replace right away. Encryption is the math that keeps data private and proves who sent it. SecurityWeek says OpenAI and Anthropic had privately reported findings. Both say there is no immediate threat to the public. A second group to replace includes a type used in Bitcoin and across the internet. The agencies want everyone to move to newer standards built to resist quantum computers.",
-   "why": "This math protects websites and some cryptocurrencies, and AI may be cutting the time there is to replace it. Big vendors like Apple and Google will likely cope. Old business software and connected devices are the harder part.",
+   "title": "European banks limit online services as officials blame AI for a surge in attacks",
+   "what": "At least 18 banks in six European countries limited online services over two weeks, some after break-ins and others as a precaution. In Italy, CSE, which runs systems for more than 200 banks, turned off online banking from Thursday evening until Monday, January 4. TechJuice says about five million people are locked out, though cards should still work. CSE says a Christmas attack \"via AI\" stole no data or money. It hasn't released technical details.",
+   "why": "Italy counted 1,422 cyber incidents from October 1 to December 28, up from 137 a year earlier. In the Netherlands, some people couldn't get welfare payments on time.",
    "views": [
     {
-     "side": "Treat this as urgent",
-     "who": "Matthew Green, Johns Hopkins University, in Axios, cited by Quartz",
-     "say": "\"This is as close as the NSA gets to yelling.\" He also says experts know of no public attack on one of the listed types at its usual strength.",
-     "url": "https://qz.com/us-agencies-encryption-bitcoin-ai-weaknesses-123126"
+     "side": "AI is driving the attacks",
+     "who": "Italy's government, in The Record",
+     "say": "It says the surge \"is being driven by the use of artificial intelligence,\" mainly \"agentic\" AI, meaning software that can carry out tasks by itself. It says all Western nations are affected.",
+     "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears"
     },
     {
-     "side": "The fear is ahead of the facts",
-     "who": "Bruce Schneier, security expert, in Axios",
-     "say": "\"There's random fears, but no one knows what the hell they're scared about.\" He warned against blindly trusting AI companies while their most worrying findings stay secret.",
-     "url": "https://www.axios.com/2026/12/23/ai-encryption-survival-clock"
+     "side": "The link isn't established",
+     "who": "The Dutch National Cyber Security Centre, in The Record",
+     "say": "It said it was \"not clear\" whether the incidents at Dutch banks were connected. The Record says no authority has linked the disruptions across Europe.",
+     "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears"
     }
    ],
-   "next": "US standards officials plan to rule out the weaker types around the end of 2027. Sources differ on some dates. Chrome, Firefox and Edge plan to stop trusting one common type of website certificate authority by March 15.",
-   "note": "Claude, which wrote this briefing, is made by Anthropic.",
-   "hunt": "AI encryption NSA warning",
+   "next": "CSE plans to bring services back at 7 a.m. Italian time on Monday. The Bank of England will test in 2027 how banks would cope with a disruption involving advanced AI.",
+   "hunt": "banks offline AI cyberattack",
    "sources": [
     {
-     "name": "Cybersecurity Dive",
-     "url": "https://www.cybersecuritydive.com/news/encryption-ai-vulnerable-algorithms-government-warning/886812/"
+     "name": "The Record",
+     "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears"
     },
     {
-     "name": "SecurityWeek",
-     "url": "https://www.securityweek.com/us-government-names-crypto-algorithms-at-risk-from-ai-discoveries/"
+     "name": "Newsweek",
+     "url": "https://www.newsweek.com/italian-banks-face-four-day-online-service-shutdown-amid-cyberattack-fears-12905139"
     },
     {
-     "name": "Quartz",
-     "url": "https://qz.com/us-agencies-encryption-bitcoin-ai-weaknesses-123126"
-    },
-    {
-     "name": "Axios",
-     "url": "https://www.axios.com/2026/12/23/ai-encryption-survival-clock"
-    },
-    {
-     "name": "Tom's Hardware, on browsers",
-     "url": "https://www.tomshardware.com/tech-industry/cyber-security/nsa-cisa-and-nist-confirm-ai-discovered-weaknesses-in-public-key-cryptography-us-government-urges-immediate-mitigation-as-chrome-and-firefox-prepare-to-drop-p-256-certificates-by-march-2027"
+     "name": "TechJuice",
+     "url": "https://www.techjuice.pk/european-banks-shut-online-banking-ai-cyberattacks/"
     }
    ]
   },
   {
    "topic": "world",
    "title": "Cuba says it is open to \"serious\" talks, while Trump won't rule out ground troops",
-   "what": "Three days after US strikes on a Havana shipyard, President Miguel Díaz-Canel said on Thursday that the two countries could settle differences through \"respectful, serious and responsible dialogue.\" Trump says talks are already under way. Cuba said on Wednesday that they were not. Trump declined to rule out sending troops. He also ordered a review of whether a 1954 anti-Communist law can be used against people tied to Cuba's government.",
+   "what": "Three days after US strikes on a Havana shipyard, President Miguel Díaz-Canel said on Thursday that the two countries could settle differences through \"respectful, serious and responsible dialogue.\" Trump says talks are already under way. Cuba said on Wednesday that they were not. Trump declined to rule out sending troops. Two US officials told CBS News that the CIA had judged that Cuban-made drones couldn't reach the US mainland. Trump has called what the US hit \"a direct threat to our homeland.\"",
    "why": "Cuba has cut its remaining diplomatic ties with the US, so a mistake is harder to walk back. The US embassy has told Americans there to consider leaving.",
    "views": [
     {
@@ -208,6 +239,14 @@
      "url": "https://www.turkiyetoday.com/world/cubans-ring-in-new-year-under-shadow-of-us-strikes-3235663"
     },
     {
+     "name": "CBS News, on Yahoo",
+     "url": "https://www.yahoo.com/news/us/articles/cia-assessed-cuban-made-drones-033530453.html"
+    },
+    {
+     "name": "DroneXL, on the CIA finding",
+     "url": "https://dronexl.co/2026/12/31/cia-cuban-made-drones-couldnt-reach-us-officials-say/"
+    },
+    {
      "name": "Al Jazeera, on CitrixNews",
      "url": "https://citrixnews.cz/article/cuba-ready-for-serious-us-talks-after-attack-what-do-havana-trump-want"
     },
@@ -223,8 +262,8 @@
   },
   {
    "topic": "america",
-   "title": "Southern California faces its worst flood day, with a tornado watch for Los Angeles",
-   "what": "More than 20 million people from Santa Barbara to San Diego face an extreme flood threat on Friday. A tornado watch covers Los Angeles until at least noon. Los Angeles County could get 3 to 10 inches of rain and the foothills up to 16. ABC News says a weak tornado flipped an RV in Altadena on Thursday. Crews pulled two people from a car in floodwater that day.",
+   "title": "Southern California storm cuts power and prompts rescues, with a possible tornado in Oxnard",
+   "what": "Friday was forecast to be the worst day of the storm. More than 17,000 customers in Los Angeles County had no power on Friday morning. County firefighters made at least six rescues from fast-moving water in two days. The National Weather Service is investigating a possible tornado in Oxnard, a day after a weak one hit Altadena. Forecasters expected 3 to 10 inches of rain across the county over the whole storm, and up to 16 in the foothills and mountains.",
    "why": "Mayor Nithya Raman warned of \"life-threatening flooding, debris flows and damaging winds.\" Debris flows are fast slides of mud and rock. A body was recovered from a flooded river in San Jose on Wednesday.",
    "views": [
     {
@@ -240,20 +279,24 @@
      "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
     }
    ],
-   "next": "Rain should end by sunrise on Saturday in Southern California. The Rose Bowl is still set for Friday at 5 p.m. Pacific time, and the delayed Rose Parade for Saturday at 8 a.m.",
-   "hunt": "Los Angeles flood storm",
+   "next": "Showers may linger into Saturday, and a weaker storm could come by Sunday afternoon. The Rose Bowl was still set for Friday at 5 p.m. Pacific time, and the delayed Rose Parade for Saturday at 8 a.m.",
+   "hunt": "Oxnard tornado storm",
    "sources": [
     {
-     "name": "ABC News, on Yahoo",
-     "url": "https://www.yahoo.com/news/weather-news/articles/millions-under-extreme-flood-mudslide-115015113.html"
+     "name": "New York Times, on The Columbian",
+     "url": "https://www.columbian.com/news/2027/jan/01/forecasters-warn-of-floods-and-tornadoes-in-southern-california/"
     },
     {
-     "name": "Reuters, on Yahoo",
-     "url": "https://www.yahoo.com/news/weather-news/articles/prolonged-winter-storm-drenches-california-115855965.html"
+     "name": "Fox 11 Los Angeles, on Oxnard",
+     "url": "https://www.foxla.com/news/oxnard-california-possible-tornado"
     },
     {
-     "name": "The Weather Company",
-     "url": "https://weather.com/2027/01/01/forecast/regional/california-storm-new-years-flood-danger"
+     "name": "CBS Los Angeles",
+     "url": "https://www.cbsnews.com/losangeles/news/massive-storm-ramps-up-in-southern-california-jan-1/"
+    },
+    {
+     "name": "MyNewsLA",
+     "url": "https://mynewsla.com/orange-county/2027/01/01/la-steps-up-storm-response-as-forecasters-warn-of-life-threatening-flooding-8/"
     },
     {
      "name": "Yahoo News, live updates",
@@ -266,86 +309,42 @@
    ]
   },
   {
-   "topic": "world",
-   "title": "Congo and rebels pause fighting for a month so aid can reach Ebola areas",
-   "what": "Congo's government and a rebel alliance that includes the M23 group agreed to stop fighting from Thursday night in two eastern provinces. The pause can be renewed. Congo's health ministry counts 14,001 confirmed Ebola cases and 7,066 deaths since May. The deal leaves out Ituri, the province hit hardest by Ebola.",
-   "why": "The pause is meant to let aid into areas hit by the disease. The Red Cross says 82% of hospitals in the two provinces are short of supplies. The UN says more than 665,000 people have fled South Kivu since November.",
+   "topic": "ai",
+   "title": "China publishes its first broad AI law in draft, with power to shut down risky systems",
+   "what": "The draft has 81 articles and was released for public comment around New Year. Companies offering AI in China would have to prevent \"extreme AI risks\" such as losing control of a system. The central government would control \"critical AI,\" meaning systems that many industries rely on. A Brookings Institution expert says the state could order the \"shutdown or destruction of AI\" in extreme cases. The Inference reports fines of up to 10 million yuan, about $1.5 million.",
+   "why": "China is one of the main rivals to the US in AI, so its rules could shape how the technology is built and sold. The draft also says the state will support new AI businesses.",
    "views": [
     {
-     "side": "It brings relief",
-     "who": "Patrick Muyaya, Congo's government spokesman, in Al Jazeera",
-     "say": "\"Finally, some relief for our people,\" Muyaya wrote on X. Qatar, the US, the African Union and the UN helped broker the deal.",
-     "url": "https://www.yahoo.com/news/world/articles/dr-congo-rebel-alliance-announce-234546786.html"
+     "side": "AI needs clear rules",
+     "who": "Ma Huaide, president of Renmin University, in Latin Times",
+     "say": "Before the full text came out, Ma backed the law. He said AI's spread into finance, public services and vital information systems calls for clearer duties for regulators and stronger emergency planning.",
+     "url": "https://www.latintimes.com/china-legislature-reviews-comprehensive-ai-bill-603692"
     },
     {
-     "side": "Aid workers need longer truces",
-     "who": "Tedros Adhanom Ghebreyesus, World Health Organization chief, in The Voice of Africa",
-     "say": "Before this deal, Tedros visited affected communities and called for longer truces and safe access for health workers.",
-     "url": "https://thevoiceofafrica.com/2027/01/01/drc-humanitarian-pause-ebola-response-2027/"
+     "side": "It will be hard to enforce",
+     "who": "Zhan Kai, partner at the law firm Dacheng, in The Inference",
+     "say": "Zhan says that with open-source AI, which anyone can copy and change, it's hard to tell who the original developer is when a model causes harm.",
+     "url": "https://theinference.org/article/china-drafts-its-first-ai-law-with-fines-up-to-1-5-million-and-shutdown-powers"
     }
    ],
-   "next": "Watch whether the guns stay quiet and aid trucks get through. Regional analysts note that earlier pauses failed.",
-   "hunt": "Congo M23 Ebola pause",
+   "next": "Public comments close on January 29. The Inference says a vote is expected at the national legislature's session in March. The text can still change.",
+   "hunt": "China AI law draft",
    "sources": [
     {
-     "name": "Al Jazeera, on Yahoo",
-     "url": "https://www.yahoo.com/news/world/articles/dr-congo-rebel-alliance-announce-234546786.html"
+     "name": "AP, on Yahoo Finance",
+     "url": "https://ca.finance.yahoo.com/news/china-calls-strict-controls-ai-070431935.html"
+    },
+    {
+     "name": "The Inference",
+     "url": "https://theinference.org/article/china-drafts-its-first-ai-law-with-fines-up-to-1-5-million-and-shutdown-powers"
+    },
+    {
+     "name": "Latin Times",
+     "url": "https://www.latintimes.com/china-legislature-reviews-comprehensive-ai-bill-603692"
     },
     {
      "name": "Political.org",
-     "url": "https://political.org/2027/01/01/congo-and-rwanda-backed-rebels-agree-to-one-month-humanitarian-pause-in-eastern-fighting/"
-    },
-    {
-     "name": "AP, on The Hans India",
-     "url": "https://www.thehansindia.com/news/international/congo-and-rebel-groups-agree-to-one-month-fighting-pause-for-delivery-of-humanitarian-aid-1158240"
-    },
-    {
-     "name": "The Voice of Africa",
-     "url": "https://thevoiceofafrica.com/2027/01/01/drc-humanitarian-pause-ebola-response-2027/"
-    }
-   ]
-  },
-  {
-   "topic": "ai",
-   "title": "A US startup gets approval for up to 88,000 AI data centers in space",
-   "what": "The Federal Communications Commission (FCC) approved Starcloud's plan on Thursday. The company, based in Washington state, wants to run AI computers on satellites. It has until the end of 2033 to start and the end of 2040 to finish. It has flown one test satellite so far, in November 2025. SpaceX won approval for up to a million in November.",
-   "why": "Starcloud's chief says finding enough energy is the biggest limit on data centers on the ground. But about 14,500 satellites orbit Earth now, so this would be a giant jump, and removing heat in space is hard.",
-   "views": [
-    {
-     "side": "America should build it",
-     "who": "Brendan Carr, FCC chairman, in Interesting Engineering",
-     "say": "Carr says the decision \"clears the way for another innovator to move compute capacity beyond Earth.\"",
-     "url": "https://interestingengineering.com/space/fcc-starcloud-88000-orbital-data-center-satellites"
-    },
-    {
-     "side": "Study the harm first",
-     "who": "DarkSky International and Environment America, in AI Affairs",
-     "say": "They asked for a wider environmental review first. The FCC refused, saying its rules don't require one for work in space. Astronomers and the satellite company Viasat also raised concerns about crowding and collisions.",
-     "url": "https://www.aiaffairs.com/government/fcc-starcloud-88000-orbital-data-centre-satellites/"
-    }
-   ],
-   "next": "Starcloud's second satellite is due to launch soon, in January according to AI Affairs. Larger ones are planned from 2028 on SpaceX's Starship.",
-   "hunt": "Starcloud space data center",
-   "sources": [
-    {
-     "name": "SiliconANGLE",
-     "url": "https://siliconangle.com/2026/12/31/the-fcc-just-approved-starclouds-plan-to-put-88000-ai-data-center-satellites-into-orbit/"
-    },
-    {
-     "name": "Fox Business",
-     "url": "https://www.foxbusiness.com/fox-news-air-space/fcc-approves-starclouds-88000-satellite-constellation-orbital-data-centers"
-    },
-    {
-     "name": "Engadget",
-     "url": "https://www.engadget.com/2361524/fcc-grants-second-approval-orbital-ai-data-center/"
-    },
-    {
-     "name": "AI Affairs",
-     "url": "https://www.aiaffairs.com/government/fcc-starcloud-88000-orbital-data-centre-satellites/"
-    },
-    {
-     "name": "Interesting Engineering",
-     "url": "https://interestingengineering.com/space/fcc-starcloud-88000-orbital-data-center-satellites"
+     "url": "https://political.org/2026/12/31/china-proposes-sweeping-ai-law-with-fines-and-shutdown-powers-to-curb-extreme-risks/"
     }
    ]
   }
