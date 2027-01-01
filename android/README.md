@@ -11,6 +11,7 @@ Instagram, TikTok and X videos in one feed you swipe, and a news briefing, with 
 - **Save** writes the MP4 to `Movies/Ultrafeed/<group>` (pictures go to `Pictures/Ultrafeed/<group>`), so each group is also an album in your gallery. Hold Save to pick the group.
 - **News:** the briefing Ultrafeed publishes three times a day: what happened, both sides, and the sources. A dot on the tab means a new one.
 - **Any link:** in Instagram, TikTok or X press Share, then "Save MP4 in Ultrafeed". Or paste the link in Saved.
+- **Copy list:** in Saved, copies the posts it is showing as plain text, each with its @name, words and link, to paste anywhere.
 - **Claude:** queue the picture on screen, add your own, write a note, pick a project, send.
 - **Three dots:** the side buttons widen into a square with everything you can do with the post, and all of the Mix settings.
 - **Mix:** which feeds, their order (Learns from you, Even mix, Newest first), topics you want more or none of, length, pictures or only videos.

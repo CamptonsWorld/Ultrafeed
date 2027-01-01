@@ -13,6 +13,12 @@ class LogicTest {
         assertTrue(Item.ours("https://v16-webapp-prime.us.tiktok.com/video/a"))
         for (bad in listOf("http://a.tiktok.com/x", "https://tiktok.com.evil.io/x", "https://eviltiktok.com/x", "https://a@evil.io/tiktok.com", "file:///data/x", "content://x")) assertFalse(bad, Item.ours(bad))
     }
+    @Test fun copiesSavedPostsAsAList() {
+        fun kept(who: String, text: String, group: String) = Saved(Item("tt:1", "tt", "https://www.tiktok.com/@$who/video/1", who, text, "", emptyList(), 0, 0, "", 0), group, emptyList(), 0)
+        assertEquals("AI\n1. @a: One two\n   https://www.tiktok.com/@a/video/1\n2. @c\n   https://www.tiktok.com/@c/video/1\n\nGames\n1. @b: Hi\n   https://www.tiktok.com/@b/video/1",
+            Saved.asText(listOf(kept("a", "One\n\ntwo", "AI"), kept("b", "Hi", "Games"), kept("c", "", "AI"))))
+        assertTrue(Saved.asText(listOf(kept("a", "x".repeat(200), "AI"))).contains("x".repeat(139) + "…\n"))
+    }
     @Test fun readsWhenAnAddressRunsOut() {
         assertEquals(0x69000000L * 1000, Item.until("https://x.cdninstagram.com/a.mp4?oh=1&oe=69000000&x=1", 0))
         assertEquals(0x69000000L * 1000, Item.until("https://v16-webapp-prime.tiktok.com/${"a".repeat(32)}/69000000/video/x/", 0))

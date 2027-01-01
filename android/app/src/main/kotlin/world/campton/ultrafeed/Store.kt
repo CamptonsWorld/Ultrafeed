@@ -13,6 +13,17 @@ import java.util.concurrent.Executors
  */
 class Saved(val item: Item, var group: String, var uris: List<String>, val at: Long, var heart: Boolean = true) {
     val inGallery get() = uris.any { it.startsWith("content") }
+
+    companion object {
+        /** A list to paste: each topic, then who posted, one line of their words, and the link. The desktop's Copy list writes the same. */
+        fun asText(list: List<Saved>) = list.groupBy { it.group }.entries.joinToString("\n\n") { (name, posts) ->
+            name + posts.withIndex().joinToString("") { (i, s) ->
+                val t = s.item.text.replace(Regex("https?://\\S+"), " ").replace(Regex("\\s+"), " ").trim()
+                val words = if (t.codePointCount(0, t.length) > 140) t.substring(0, t.offsetByCodePoints(0, 139)).trimEnd() + "…" else t
+                "\n${i + 1}. @${s.item.who}${if (words == "") "" else ": $words"}\n   ${s.item.link}"
+            }
+        }
+    }
 }
 class Project(val name: String, val link: String)
 

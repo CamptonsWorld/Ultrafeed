@@ -115,6 +115,9 @@ class FeedTest {
         ui { act.go("feed"); act.grab("Look https://www.tiktok.com/@bo/video/7500000000000000077?x=1") }
         until("a pasted link is saved") { app.store.saved.any { it.item.key == "tt:7500000000000000077" } }
         ui { act.go("saved") }; SystemClock.sleep(2500); shot("6-saved")
+        ui { tap(act.window.decorView, "Copy list") }
+        val list = ui { app.getSystemService(android.content.ClipboardManager::class.java).primaryClip!!.getItemAt(0).text.toString() }
+        assertTrue(list, ui { app.store.saved.all { it.item.link in list && it.group in list } })
         assertTrue("never the watermarked copy", fetched.none { "watermarked" in it })
         assertTrue("the page behind stays put", ui { act.sites.all { !it.shown } })
 

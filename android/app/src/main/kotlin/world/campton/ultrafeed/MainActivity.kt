@@ -629,6 +629,7 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
         col.addView(Ui.strip(this, names.map { g -> val n = store.saved.count { g == "" || it.group == g }; Ui.chip(this, (if (g == "") "All" else g) + if (n > 0) "  $n" else "", g == group) { group = g; go("saved") }.apply { if (g != "") setOnLongClickListener { groupMenu(g); true } } }), LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(14); bottomMargin = dp(14) })
         val list = store.saved.filter { group == "" || it.group == group }
         if (list.isEmpty()) col.addView(Ui.text(this, "Press the heart on any post. It's kept here, sorted by topic.", 14.5f, Ui.DIM).apply { setPadding(0, dp(24), 0, 0) })
+        else col.addView(Ui.key(this, "Copy list") { copyList(list) }, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { bottomMargin = dp(8) })
         val w = (resources.displayMetrics.widthPixels - dp(32) - dp(12)) / 3
         list.take(300).chunked(3).forEachIndexed { r, three ->
             val row = LinearLayout(this)
@@ -643,6 +644,11 @@ class MainActivity : ComponentActivity(), Site.Events, Clips.Host {
             col.addView(row, LinearLayout.LayoutParams(Ui.FILL, Ui.WRAP).apply { topMargin = dp(6) })
         }
         screen.addView(ScrollView(this).apply { addView(col) })
+    }
+    /** What Saved is showing, as plain words to paste anywhere. */
+    fun copyList(list: List<Saved>) {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("list", Saved.asText(list)))
+        say("${list.size} copied. Paste the list anywhere")
     }
     /** Small pictures come from the saved files, because the sites' own cover addresses run out. */
     private fun thumb(v: ImageView, s: Saved): Unit = if (s.uris.isEmpty() || (!s.item.video && !s.inGallery)) { v.load(s.uris.firstOrNull()?.let(Uri::parse) ?: app.rewrite(Uri.parse(s.item.cover))); Unit } else app.io.execute {
