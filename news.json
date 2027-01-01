@@ -1,118 +1,231 @@
 {
- "date": "2026-12-31",
- "made": "2027-01-01T00:48:16Z",
+ "date": "2027-01-01",
+ "made": "2027-01-01T12:51:23Z",
  "stories": [
   {
    "topic": "world",
-   "title": "Trump says he hasn't decided on new Iran strikes as attacks in Hormuz grow",
-   "what": "\"No decisions yet,\" Trump told Axios on Thursday, a day after meeting his security team. Sources told the Jerusalem Post he will decide within days. A US official told the paper that Iran has stepped up missile and drone attacks in the Strait of Hormuz, a key oil route. Iran's foreign minister said its forces are \"locked and loaded.\" Iranian state TV says seven tankers caught fire overnight after hitting mines. Reuters couldn't verify that.",
-   "why": "Major combat has been in a lull for months. Oil jumped on the news, with Brent, the world price, passing $90 on Thursday afternoon. Treasury chief Scott Bessent has warned that Iran's response could push energy prices up again.",
+   "title": "Trump says new Iran strikes are not imminent, as Tehran seeks regional talks",
+   "what": "\"Nothing imminent, but Iran is misbehaving,\" Trump told reporters in Florida on Thursday night. He also said he wouldn't tell them if he were planning a strike. Axios reports that the foreign ministers of Qatar, Turkey, Saudi Arabia, Egypt and Pakistan plan to visit Tehran on Sunday. Iran's military says nine tankers caught fire after hitting mines in the Strait of Hormuz. Reuters couldn't verify that.",
+   "why": "The war is about ten months old and stuck. Hormuz carries about a fifth of the world's commercial oil. Oil rose more than 5% on Thursday.",
    "views": [
     {
-     "side": "Iran has to give in",
-     "who": "Donald Trump, in HNGN",
-     "say": "Trump said last week that he would choose his next step in the new year if Iran doesn't \"virtually surrender.\" He was thinking about new combat, \"but nothing urgent.\"",
-     "url": "https://www.hngn.com/articles/274284/20261231/trump-weighs-new-iran-strikes-tehran-says-it-ready-war.htm"
+     "side": "Iran is the problem",
+     "who": "Donald Trump, in Times of Israel",
+     "say": "Trump says Iran is \"misbehaving\" and keeps the option of force open. He told Axios earlier: \"We haven't made a decision.\"",
+     "url": "https://www.timesofisrael.com/trump-says-iran-misbehaving-but-nothing-imminent-planned-against-it/"
     },
     {
-     "side": "Strikes would wreck the talks",
-     "who": "Abbas Araghchi, Iran's foreign minister, in BBC News",
-     "say": "Araghchi says \"spoilers\" want to destroy any chance of dialogue in the region. \"Do not threaten us. We are ready for war, more ready than any time before.\"",
-     "url": "https://www.yahoo.com/news/world/articles/iran-locked-loaded-fm-warns-123322035.html"
-    },
-    {
-     "side": "Congress should end the war",
-     "who": "Rep. Hakeem Jeffries (D), incoming House speaker, in Axios",
-     "say": "Jeffries calls the war \"a complete disaster\" and says House Democrats \"will do everything in our power to end it.\" Trump says Democrats' opposition hurts his leverage in talks with Iran.",
-     "url": "https://axios.com/2026/12/31/trump-iran-war-major-combat-decision"
+     "side": "Threats will spread the war",
+     "who": "Abbas Araghchi, Iran's foreign minister, in Al Jazeera",
+     "say": "\"Do not threaten us. We are ready for war, more ready than any time before.\" He spoke at a girls' school where Al Jazeera says 175 children and teachers were killed, and said \"the whole region should be careful.\"",
+     "url": "https://www.aljazeera.com/news/2027/1/1/iranian-foreign-minister-says-tehran-ready-for-war-as-us-mulls-next-steps"
     }
    ],
-   "next": "Watch for Trump's decision, and whether Iran strikes first, which US officials discussed. Several Democrats say they will pass limits on new combat once the new Congress is sworn in.",
-   "hunt": "Iran locked and loaded",
+   "next": "Watch whether the ministers meet in Tehran on Sunday. Iran's foreign ministry has said only that a regional meeting will come soon.",
+   "hunt": "Iran nothing imminent",
    "sources": [
     {
-     "name": "Axios",
-     "url": "https://axios.com/2026/12/31/trump-iran-war-major-combat-decision"
+     "name": "Reuters, on GMA News",
+     "url": "https://www.gmanetwork.com/news/topstories/world/1014282/trump-nothing-imminent-on-iran-strikes-as-tehran-seeks-regional-talks/story/"
     },
     {
-     "name": "Jerusalem Post",
-     "url": "https://jpost.com/middle-east/iran-news/article-920000"
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2027/1/1/iranian-foreign-minister-says-tehran-ready-for-war-as-us-mulls-next-steps"
     },
     {
-     "name": "BBC, on Yahoo",
-     "url": "https://www.yahoo.com/news/world/articles/iran-locked-loaded-fm-warns-123322035.html"
+     "name": "Times of Israel",
+     "url": "https://www.timesofisrael.com/trump-says-iran-misbehaving-but-nothing-imminent-planned-against-it/"
     },
     {
-     "name": "Reuters, on Arab News",
-     "url": "https://www.arabnews.com/middle-east/iran-says-new-us-attack-would-threaten-the-whole-region-3018387"
-    },
-    {
-     "name": "HNGN",
-     "url": "https://www.hngn.com/articles/274284/20261231/trump-weighs-new-iran-strikes-tehran-says-it-ready-war.htm"
-    },
-    {
-     "name": "Anadolu, on oil and the tankers",
-     "url": "https://www.aa.com.tr/en/economy/oil-prices-extend-gains-to-over-5-as-iran-reports-7-tanker-fires-in-strait-of-hormuz/4176887"
-    },
-    {
-     "name": "Forbes, on oil",
-     "url": "https://www.forbes.com/sites/zacharyfolk/2026/12/31/oil-prices-jump-as-trump-says-he-hasnt-made-decision-on-further-strikes-in-iran/"
+     "name": "The National",
+     "url": "https://www.thenationalnews.com/news/mena/2027/01/01/nothing-imminent-trump-coy-about-renewed-strikes-on-misbehaving-iran/"
     }
    ]
   },
   {
    "topic": "world",
-   "title": "A child is killed in Kharkiv as Ukraine and Russia trade blame over the New Year truce",
-   "what": "Kharkiv's mayor says a Russian drone hit a car on Thursday, killing a child and injuring the father and another child. Ukraine's army says Russian violations of the two-day truce have killed three civilians and wounded 11. Russia counts 420 violations by Ukraine but also says there is less fire along the whole front. Each side freed 350 more prisoners on Thursday, or 1,400 in two days. In New Year speeches, Putin said \"together we will be victorious\" and Zelensky said peace needs an \"even stronger\" Ukraine.",
-   "why": "It is a rare pause in the war, and the truces and prisoner swaps are the only clear results of US-led talks so far. The two sides remain far apart on a lasting peace.",
+   "title": "Ukraine says six civilians died in the New Year truce, as Zelensky calls it a Putin ploy",
+   "what": "Ukraine's army says Russia broke the two-day truce 5,726 times by Friday morning, killing six civilians and wounding 15. Russia counts 4,007 violations by Ukraine. Reuters couldn't verify either number. The US military command in Europe, which is monitoring, said no long-range strikes were reported and that the truce remained in effect. It runs until late Friday.",
+   "why": "The big missile and drone raids on cities paused, but fighting at the front didn't. It shows how far a short truce is from peace.",
    "views": [
     {
-     "side": "This can become a lasting peace",
-     "who": "Jared Kushner, White House envoy, in The Moscow Times",
-     "say": "Kushner hoped that millions of families in both countries would greet the new year in peace. \"Our goal is to make that peace permanent.\"",
-     "url": "https://www.themoscowtimes.com/2026/12/31/russian-army-accuses-ukraine-of-violating-new-years-ceasefire-as-prisoner-swap-a812647"
+     "side": "Putin wants peace",
+     "who": "Donald Trump, on Truth Social, in CNN",
+     "say": "On Thursday Trump wrote: \"I get the strong feeling that President Putin would like to end the War, and see PEACE!\"",
+     "url": "https://www.egyptindependent.com/feel-the-silence-zelensky-urges-ukrainians-as-ceasefire-with-russia-largely-holds/"
     },
     {
-     "side": "Don't count on it",
-     "who": "Mykhailo Drapaty, Ukraine's army commander, in AFP",
-     "say": "Drapaty wishes for a \"complete, not temporary, end to the war,\" but says \"we enter 2027 without illusions\" and that Russia has chosen winter as its \"window of opportunity.\"",
-     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
+     "side": "Putin is playing for Trump's favor",
+     "who": "Volodymyr Zelensky, Ukraine's president, in The New Voice of Ukraine",
+     "say": "Zelensky told The Atlantic that Putin needs holiday truces \"so he doesn't finally lose Trump. And Putin is playing this game.\" Ukraine had asked for a truce of at least two weeks.",
+     "url": "https://english.nv.ua/nation/new-year-ceasefire-zelenskyy-says-putin-uses-truce-as-trick-for-u-s-50672497.html"
     }
    ],
-   "next": "The truce ends late on Friday. Another is planned from January 6 to 8, for Orthodox Christmas, with a swap of 500 prisoners each around January 7. The Kremlin says talks could resume in January.",
-   "hunt": "Kharkiv truce drone",
+   "next": "A third truce is planned around Orthodox Christmas, ending January 7. A Kremlin aide says US envoys are working on new talks, possibly in Abu Dhabi in January.",
+   "hunt": "Ukraine New Year truce",
    "sources": [
     {
-     "name": "Kyiv Independent",
-     "url": "https://kyivindependent.com/child-killed-2-other-people-injured-in-kharkiv-as-russia-violates-new-years-ceasefire/"
+     "name": "Reuters, on Yahoo",
+     "url": "https://www.yahoo.com/news/articles/russia-kills-six-violation-ceasefire-074725675.html"
     },
     {
-     "name": "EFE, on Unitel (in Spanish)",
-     "url": "https://unitel.bo/noticias/agencias/un-dron-ruso-mata-a-un-nino-en-jarkov-y-ucrania-denuncia-674-violaciones-de-la-tregua-HL25846634"
+     "name": "Euromaidan Press",
+     "url": "https://euromaidanpress.com/2027/01/01/new-year-truce-halts-long-range-strikes-on-ukraine-but-not-fighting-at-the-front-and-six-civilians-have-died/"
     },
     {
-     "name": "The Moscow Times",
-     "url": "https://www.themoscowtimes.com/2026/12/31/russia-and-ukraine-accuse-each-other-of-violating-new-years-ceasefire-as-a812647"
+     "name": "Ukrinform, on the US monitors",
+     "url": "https://www.ukrinform.net/rubric-ato/4200868-eucom-assesses-ukrainerussia-new-years-ceasefire.html"
     },
     {
-     "name": "AFP, on Yahoo",
-     "url": "https://sg.news.yahoo.com/russia-ukraine-years-truce-appears-105358265.html"
+     "name": "CNN, on Egypt Independent",
+     "url": "https://www.egyptindependent.com/feel-the-silence-zelensky-urges-ukrainians-as-ceasefire-with-russia-largely-holds/"
     },
     {
-     "name": "AFP, on Free Malaysia Today",
-     "url": "https://www.freemalaysiatoday.com/category/highlight/2027/01/01/russia-ukraine-new-year-truce-appears-to-hold"
-    },
-    {
-     "name": "h.ua, on Zelensky's speech",
-     "url": "https://en.h.ua/2026/12/31/zelenskyy-new-year-address-2027"
+     "name": "The New Voice of Ukraine",
+     "url": "https://english.nv.ua/nation/new-year-ceasefire-zelenskyy-says-putin-uses-truce-as-trick-for-u-s-50672497.html"
     }
    ]
   },
   {
    "topic": "america",
-   "title": "A likely tornado hits near Los Angeles, and the worst flood risk is still to come on Friday",
-   "what": "Winds damaged a trailer in Altadena on Thursday. A National Weather Service meteorologist told NBC Los Angeles that a tornado was the likely cause. The service gave parts of Southern California its top flood risk level for Friday. The city of Los Angeles has ordered people out of 227 properties, many near land burned in recent fires. Low areas could get 3 to 8 inches of rain and the mountains up to 16. The Rose Parade, delayed by weather for the first time, is now confirmed for Saturday at 8 a.m.",
-   "why": "Forecasters issue this level on only about 4% of days, but about a third of US flood deaths happen on them. Burned hillsides can turn into fast mudslides.",
+   "title": "Trump raises the tariff on Canadian cars to 35% and puts a new one on copper",
+   "what": "Trump signed an order on Thursday raising the tariff on Canadian cars and parts from 25% to 35%. It starts within a week of an official notice. Vehicles that meet the North American trade deal's rules pay only on the part not made in the US. A separate 15% tariff on refined copper began on January 1 and doubles to 30% in 2028. US copper prices jumped as much as 19% on Thursday.",
+   "why": "Tariffs are paid by importers and can reach buyers. Copper goes into wiring, cars and power equipment. Building uses 42% of US copper, and wire prices were already up nearly 19% in November from a year before.",
+   "views": [
+    {
+     "side": "It protects US industry",
+     "who": "Donald Trump, in ABC News and Al Jazeera",
+     "say": "\"Canada has been ripping us off for years, but we won't allow it to continue any longer,\" Trump wrote in the car order. His copper order says tariffs will push companies to refine more copper in the US and rely less on imports.",
+     "url": "https://abc7ny.com/story/trump-raises-tariffs-canadian-cars-auto-parts-35/20217220/"
+    },
+    {
+     "side": "It breaks the deal and costs jobs",
+     "who": "Mark Carney, Canada's prime minister, in Yahoo News Canada",
+     "say": "Carney calls the car tariff \"entirely unjustified\" and says it violates the trade deal. Rep. Debbie Dingell (D-Mich.) says it \"will drive up costs, disrupt supply chains, and put good-paying jobs at risk.\"",
+     "url": "https://ca.news.yahoo.com/mark-carney-us-democrats-slam-trumps-new-years-eve-auto-tariff-hike-on-canada-amid-warnings-it-could-put-good-paying-jobs-at-risk-004037306.html"
+    },
+    {
+     "side": "It won't add supply",
+     "who": "Ewa Manthey, ING bank, in Reuters",
+     "say": "\"Ultimately, the tariffs won't create more copper.\" The US has only two working copper smelters, the plants that turn ore into metal.",
+     "url": "https://www.brecorder.com/news/40456278/trump-hits-refined-copper-imports-with-15pc-tariff"
+    }
+   ],
+   "next": "Watch for Canada's answer. Carney says it is reviewing the move, and Ontario's premier wants a matching 35% tariff on US vehicles.",
+   "hunt": "Canada auto tariff 35%",
+   "sources": [
+    {
+     "name": "ABC News",
+     "url": "https://abc7ny.com/story/trump-raises-tariffs-canadian-cars-auto-parts-35/20217220/"
+    },
+    {
+     "name": "Yahoo News Canada",
+     "url": "https://ca.news.yahoo.com/mark-carney-us-democrats-slam-trumps-new-years-eve-auto-tariff-hike-on-canada-amid-warnings-it-could-put-good-paying-jobs-at-risk-004037306.html"
+    },
+    {
+     "name": "Al Jazeera, on copper",
+     "url": "https://www.aljazeera.com/economy/2027/1/1/trump-announces-15-percent-tariff-on-copper-imports-to-us"
+    },
+    {
+     "name": "Reuters, on Business Recorder",
+     "url": "https://www.brecorder.com/news/40456278/trump-hits-refined-copper-imports-with-15pc-tariff"
+    }
+   ]
+  },
+  {
+   "topic": "ai",
+   "title": "US names the encryption most at risk after AI labs find new ways to attack it",
+   "what": "On Wednesday five US agencies, including the NSA, listed older kinds of encryption that organizations should replace right away. Encryption is the math that keeps data private and proves who sent it. SecurityWeek says OpenAI and Anthropic had privately reported findings. Both say there is no immediate threat to the public. A second group to replace includes a type used in Bitcoin and across the internet. The agencies want everyone to move to newer standards built to resist quantum computers.",
+   "why": "This math protects websites and some cryptocurrencies, and AI may be cutting the time there is to replace it. Big vendors like Apple and Google will likely cope. Old business software and connected devices are the harder part.",
+   "views": [
+    {
+     "side": "Treat this as urgent",
+     "who": "Matthew Green, Johns Hopkins University, in Axios, cited by Quartz",
+     "say": "\"This is as close as the NSA gets to yelling.\" He also says experts know of no public attack on one of the listed types at its usual strength.",
+     "url": "https://qz.com/us-agencies-encryption-bitcoin-ai-weaknesses-123126"
+    },
+    {
+     "side": "The fear is ahead of the facts",
+     "who": "Bruce Schneier, security expert, in Axios",
+     "say": "\"There's random fears, but no one knows what the hell they're scared about.\" He warned against blindly trusting AI companies while their most worrying findings stay secret.",
+     "url": "https://www.axios.com/2026/12/23/ai-encryption-survival-clock"
+    }
+   ],
+   "next": "US standards officials plan to rule out the weaker types around the end of 2027. Sources differ on some dates. Chrome, Firefox and Edge plan to stop trusting one common type of website certificate authority by March 15.",
+   "note": "Claude, which wrote this briefing, is made by Anthropic.",
+   "hunt": "AI encryption NSA warning",
+   "sources": [
+    {
+     "name": "Cybersecurity Dive",
+     "url": "https://www.cybersecuritydive.com/news/encryption-ai-vulnerable-algorithms-government-warning/886812/"
+    },
+    {
+     "name": "SecurityWeek",
+     "url": "https://www.securityweek.com/us-government-names-crypto-algorithms-at-risk-from-ai-discoveries/"
+    },
+    {
+     "name": "Quartz",
+     "url": "https://qz.com/us-agencies-encryption-bitcoin-ai-weaknesses-123126"
+    },
+    {
+     "name": "Axios",
+     "url": "https://www.axios.com/2026/12/23/ai-encryption-survival-clock"
+    },
+    {
+     "name": "Tom's Hardware, on browsers",
+     "url": "https://www.tomshardware.com/tech-industry/cyber-security/nsa-cisa-and-nist-confirm-ai-discovered-weaknesses-in-public-key-cryptography-us-government-urges-immediate-mitigation-as-chrome-and-firefox-prepare-to-drop-p-256-certificates-by-march-2027"
+    }
+   ]
+  },
+  {
+   "topic": "world",
+   "title": "Cuba says it is open to \"serious\" talks, while Trump won't rule out ground troops",
+   "what": "Three days after US strikes on a Havana shipyard, President Miguel Díaz-Canel said on Thursday that the two countries could settle differences through \"respectful, serious and responsible dialogue.\" Trump says talks are already under way. Cuba said on Wednesday that they were not. Trump declined to rule out sending troops. He also ordered a review of whether a 1954 anti-Communist law can be used against people tied to Cuba's government.",
+   "why": "Cuba has cut its remaining diplomatic ties with the US, so a mistake is harder to walk back. The US embassy has told Americans there to consider leaving.",
+   "views": [
+    {
+     "side": "Cuba's leaders should go",
+     "who": "Donald Trump, in AFP",
+     "say": "Asked about the Castro family at his New Year's party, Trump said: \"I would think they would be leaving.\" The White House says Cuban drones and missiles put Florida power plants and shipping at risk.",
+     "url": "https://www.turkiyetoday.com/world/cubans-ring-in-new-year-under-shadow-of-us-strikes-3235663"
+    },
+    {
+     "side": "Talk, but respect Cuba",
+     "who": "Carlos Fernández de Cossío, Cuba's deputy foreign minister, in Al Jazeera",
+     "say": "He told AP there is \"the possibility of a structured, serious and responsible dialogue.\" Cuba wants the US oil blockade lifted and no demand that its government step down.",
+     "url": "https://citrixnews.cz/article/cuba-ready-for-serious-us-talks-after-attack-what-do-havana-trump-want"
+    }
+   ],
+   "next": "Sen. Mark Warner says two intelligence chiefs will face a classified session in the week of January 4. Senate Democrats and Rep. Hakeem Jeffries plan votes to stop the fighting.",
+   "hunt": "Cuba Trump talks",
+   "sources": [
+    {
+     "name": "AP, on The Irish Times",
+     "url": "https://www.irishtimes.com/world/americas/2027/01/01/cuba-signals-potential-for-dialogue-with-us-after-brutal-act-of-aggression/"
+    },
+    {
+     "name": "AFP, on Türkiye Today",
+     "url": "https://www.turkiyetoday.com/world/cubans-ring-in-new-year-under-shadow-of-us-strikes-3235663"
+    },
+    {
+     "name": "Al Jazeera, on CitrixNews",
+     "url": "https://citrixnews.cz/article/cuba-ready-for-serious-us-talks-after-attack-what-do-havana-trump-want"
+    },
+    {
+     "name": "Antigua News, live updates",
+     "url": "https://antigua.news/on-live/us-strikes-cuba-havana-live-updates"
+    }
+   ],
+   "poll": {
+    "text": "YouGov asked 2,339 US adults on December 28 if the US should launch more attacks on Cuba. 58% said no, 15% said yes and 27% weren't sure. Among Republicans, 35% said yes and 27% said no.",
+    "url": "https://www.breitbart.com/politics/2026/12/30/poll-most-americans-say-u-s-should-not-launch-more-attacks-against-cuba/"
+   }
+  },
+  {
+   "topic": "america",
+   "title": "Southern California faces its worst flood day, with a tornado watch for Los Angeles",
+   "what": "More than 20 million people from Santa Barbara to San Diego face an extreme flood threat on Friday. A tornado watch covers Los Angeles until at least noon. Los Angeles County could get 3 to 10 inches of rain and the foothills up to 16. ABC News says a weak tornado flipped an RV in Altadena on Thursday. Crews pulled two people from a car in floodwater that day.",
+   "why": "Mayor Nithya Raman warned of \"life-threatening flooding, debris flows and damaging winds.\" Debris flows are fast slides of mud and rock. A body was recovered from a flooded river in San Jose on Wednesday.",
    "views": [
     {
      "side": "Expect weeks more of this",
@@ -127,247 +240,112 @@
      "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
     }
    ],
-   "next": "The heaviest rain in Los Angeles is due on Friday, from about 8 a.m. to 3 p.m. The Rose Bowl game is still set for Friday at 5 p.m. Pacific time.",
-   "hunt": "California storm flooding",
+   "next": "Rain should end by sunrise on Saturday in Southern California. The Rose Bowl is still set for Friday at 5 p.m. Pacific time, and the delayed Rose Parade for Saturday at 8 a.m.",
+   "hunt": "Los Angeles flood storm",
    "sources": [
     {
-     "name": "KSBW, on the tornado",
-     "url": "https://www.ksbw.com/article/nws-possible-tornado-damage-southern-california/74825133"
+     "name": "ABC News, on Yahoo",
+     "url": "https://www.yahoo.com/news/weather-news/articles/millions-under-extreme-flood-mudslide-115015113.html"
     },
     {
-     "name": "FOX 11 Los Angeles",
-     "url": "https://www.foxla.com/news/altadena-tornado-new-years-eve-2026"
-    },
-    {
-     "name": "MyNewsLA, on evacuations",
-     "url": "https://mynewsla.com/crime/2026/12/31/la-raises-emergency-operations-to-level-2-as-heaviest-rain-approaches-2/"
-    },
-    {
-     "name": "CBS Los Angeles, on the parade",
-     "url": "https://www.cbsnews.com/losangeles/news/postponed-rose-parade-saturday-jan-2-tournament-of-roses/"
-    },
-    {
-     "name": "Patch, on rain forecasts",
-     "url": "https://patch.com/california/san-diego/worst-socal-storm-hits-tonight-county-county-guide-flooding-evacs-closures"
-    },
-    {
-     "name": "ABC News, on ABC13",
-     "url": "https://abc13.com/story/southern-california-braces-new-years-storm-potentially-life-threatening-flooding/20212732/"
+     "name": "Reuters, on Yahoo",
+     "url": "https://www.yahoo.com/news/weather-news/articles/prolonged-winter-storm-drenches-california-115855965.html"
     },
     {
      "name": "The Weather Company",
-     "url": "https://weather.com/2026/12/31/forecast/regional/california-storm-new-years-flood-danger"
+     "url": "https://weather.com/2027/01/01/forecast/regional/california-storm-new-years-flood-danger"
     },
     {
      "name": "Yahoo News, live updates",
      "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+    },
+    {
+     "name": "American Bazaar",
+     "url": "https://americanbazaaronline.com/2026/12/29/california-braces-for-new-year-storms-as-el-nino-brings-heavy-rain-flooding-and-100-inches-of-snow-495632/"
     }
    ]
   },
   {
    "topic": "world",
-   "title": "US intelligence doesn't back Trump's claim about Cuban missiles, sources tell Reuters",
-   "what": "Trump said Monday's strike on a Havana naval shipyard destroyed a secret program building drones and missiles. Three people familiar with the findings told Reuters that US intelligence has not determined that Cuba has a missile program. The White House didn't respond to Reuters. In a fact sheet, it says Cuban missiles and drones threaten US bases, Florida power plants and shipping.",
-   "why": "The threat was the reason given for the strike. If the evidence is weak, the fight in Congress over who can order such attacks gets sharper.",
+   "title": "Congo and rebels pause fighting for a month so aid can reach Ebola areas",
+   "what": "Congo's government and a rebel alliance that includes the M23 group agreed to stop fighting from Thursday night in two eastern provinces. The pause can be renewed. Congo's health ministry counts 14,001 confirmed Ebola cases and 7,066 deaths since May. The deal leaves out Ituri, the province hit hardest by Ebola.",
+   "why": "The pause is meant to let aid into areas hit by the disease. The Red Cross says 82% of hospitals in the two provinces are short of supplies. The UN says more than 665,000 people have fled South Kivu since November.",
    "views": [
     {
-     "side": "The threat was real",
-     "who": "Donald Trump, in Reuters",
-     "say": "Trump said it was \"completely intolerable\" for drones and missiles to be placed \"within immediate striking distance of American soil.\"",
-     "url": "https://srnnews.com/us-intelligence-has-not-found-that-cuba-is-developing-missiles-cited-by-trump-sources-say/"
+     "side": "It brings relief",
+     "who": "Patrick Muyaya, Congo's government spokesman, in Al Jazeera",
+     "say": "\"Finally, some relief for our people,\" Muyaya wrote on X. Qatar, the US, the African Union and the UN helped broker the deal.",
+     "url": "https://www.yahoo.com/news/world/articles/dr-congo-rebel-alliance-announce-234546786.html"
     },
     {
-     "side": "The evidence isn't there",
-     "who": "Jeffrey Lewis, Stanford University, in Reuters",
-     "say": "Lewis says Cuba's weapons are mostly obsolete Soviet-made missiles for use against tanks and aircraft, and that it \"isn't developing offensive missiles that can hit the US.\"",
-     "url": "https://srnnews.com/us-intelligence-has-not-found-that-cuba-is-developing-missiles-cited-by-trump-sources-say/"
+     "side": "Aid workers need longer truces",
+     "who": "Tedros Adhanom Ghebreyesus, World Health Organization chief, in The Voice of Africa",
+     "say": "Before this deal, Tedros visited affected communities and called for longer truces and safe access for health workers.",
+     "url": "https://thevoiceofafrica.com/2027/01/01/drc-humanitarian-pause-ebola-response-2027/"
     }
    ],
-   "next": "Sen. Mark Warner says two intelligence chiefs will face a classified session in the week of January 4. Trump says talks with Havana are \"extremely good.\" Cuba says there is contact but no negotiation.",
-   "hunt": "Cuba missile claim",
+   "next": "Watch whether the guns stay quiet and aid trucks get through. Regional analysts note that earlier pauses failed.",
+   "hunt": "Congo M23 Ebola pause",
    "sources": [
     {
-     "name": "Reuters, on SRN News",
-     "url": "https://srnnews.com/us-intelligence-has-not-found-that-cuba-is-developing-missiles-cited-by-trump-sources-say/"
+     "name": "Al Jazeera, on Yahoo",
+     "url": "https://www.yahoo.com/news/world/articles/dr-congo-rebel-alliance-announce-234546786.html"
     },
     {
-     "name": "Antigua News",
-     "url": "https://antigua.news/2026/12/31/us-intelligence-cuba-missile-programme-trump-reuters"
+     "name": "Political.org",
+     "url": "https://political.org/2027/01/01/congo-and-rwanda-backed-rebels-agree-to-one-month-humanitarian-pause-in-eastern-fighting/"
     },
     {
-     "name": "Antigua News, live updates",
-     "url": "https://antigua.news/on-live/us-strikes-cuba-havana-live-updates"
+     "name": "AP, on The Hans India",
+     "url": "https://www.thehansindia.com/news/international/congo-and-rebel-groups-agree-to-one-month-fighting-pause-for-delivery-of-humanitarian-aid-1158240"
     },
     {
-     "name": "AFP, on Malay Mail",
-     "url": "https://www.malaymail.com/news/world/2026/12/31/cuba-will-never-kneel-before-us-diaz-canel-vows-after-airstrike/249022"
-    }
-   ],
-   "poll": {
-    "text": "YouGov asked 2,339 US adults on December 28 if the US should launch more attacks on Cuba. 58% said no, 15% said yes and 27% weren't sure. Among Republicans, 35% said yes and 27% said no.",
-    "url": "https://www.breitbart.com/politics/2026/12/30/poll-most-americans-say-u-s-should-not-launch-more-attacks-against-cuba/"
-   }
-  },
-  {
-   "topic": "america",
-   "title": "Trump signs a law banning Chinese cars from the US for at least 15 years",
-   "what": "Trump signed it on Wednesday. It bans importing, making or selling vehicles linked to China, Russia, Iran or North Korea, along with some car software and parts. It starts to take effect on January 1. The House passed the final version 405 to 7. The government can extend the ban five years at a time for national security.",
-   "why": "Rules from 2025 and tariffs above 100% on Chinese electric cars already kept most of them out. A law is harder to trade away in talks with China. It shields US carmakers, but it also keeps out cheaper rivals.",
-   "views": [
-    {
-     "side": "It saves American carmaking",
-     "who": "Sen. Elissa Slotkin (D), a sponsor, in AP",
-     "say": "Slotkin says letting Chinese cars in would be an \"extinction level event\" for the US auto industry. Ford, General Motors, Honda, Toyota and the United Auto Workers union also back the law.",
-     "url": "https://www.courthousenews.com/trump-signs-bill-banning-chinese-autos-from-us-for-at-least-15-years-handing-a-win-to-american-automakers/"
-    },
-    {
-     "side": "It takes away choice and costs buyers",
-     "who": "Peter Schiff, investor, in Benzinga",
-     "say": "Before the signing, Schiff said the bill \"limits individual liberty because it takes away my choice to buy a Chinese automobile.\" He says Americans will overpay for cars.",
-     "url": "https://www.benzinga.com/markets/tech/26/12/64192744/peter-schiff-slams-chinese-vehicle-ban-bill-as-bad-piece-of-legislation-says-it-forces-americans-to-overpay-for-cars"
-    },
-    {
-     "side": "It is protectionism",
-     "who": "Mao Ning, China's foreign ministry, in AP",
-     "say": "Mao says China \"firmly opposes\" the law and that \"such practices of protectionism harm the interests of U.S. consumers.\"",
-     "url": "https://www.courthousenews.com/trump-signs-bill-banning-chinese-autos-from-us-for-at-least-15-years-handing-a-win-to-american-automakers/"
-    }
-   ],
-   "next": "Watch for China's response, as it also weighs its answer to the new US chip law. For vehicles over 10,000 pounds, such as buses, limits on making and selling them wait until the end of 2032.",
-   "hunt": "Chinese car ban",
-   "sources": [
-    {
-     "name": "AP, on ABC News",
-     "url": "https://abcnews.com/Business/wireStory/trump-signs-bill-banning-chinese-autos-us-15-139280257"
-    },
-    {
-     "name": "AP, on Courthouse News",
-     "url": "https://www.courthousenews.com/trump-signs-bill-banning-chinese-autos-from-us-for-at-least-15-years-handing-a-win-to-american-automakers/"
-    },
-    {
-     "name": "TipRanks, on Yahoo Finance",
-     "url": "https://finance.yahoo.com/markets/stocks/articles/trump-signs-15-u-ban-190649589.html"
-    },
-    {
-     "name": "Benzinga",
-     "url": "https://www.benzinga.com/markets/tech/26/12/64192744/peter-schiff-slams-chinese-vehicle-ban-bill-as-bad-piece-of-legislation-says-it-forces-americans-to-overpay-for-cars"
+     "name": "The Voice of Africa",
+     "url": "https://thevoiceofafrica.com/2027/01/01/drc-humanitarian-pause-ebola-response-2027/"
     }
    ]
   },
   {
    "topic": "ai",
-   "title": "China may start small in answering the new US chip law, its advisers say",
-   "what": "The law bans sales of Nvidia's Blackwell AI chips to China and makes sellers verify where exported chips are. The House passed it 331 to 0. Trump won't sign it, so it takes effect without him, on January 1 according to AP or January 2 according to Bloomberg. Advisers to Beijing told Bloomberg to expect an early warning first, with bigger steps held back.",
-   "why": "China controls materials that chipmakers need. Reuters sources say it is weighing wide limits on rare earth exports, which could hit prices and supply far beyond AI.",
+   "title": "A US startup gets approval for up to 88,000 AI data centers in space",
+   "what": "The Federal Communications Commission (FCC) approved Starcloud's plan on Thursday. The company, based in Washington state, wants to run AI computers on satellites. It has until the end of 2033 to start and the end of 2040 to finish. It has flown one test satellite so far, in November 2025. SpaceX won approval for up to a million in November.",
+   "why": "Starcloud's chief says finding enough energy is the biggest limit on data centers on the ground. But about 14,500 satellites orbit Earth now, so this would be a giant jump, and removing heat in space is hard.",
    "views": [
     {
-     "side": "It protects the country",
-     "who": "Sen. Elizabeth Warren (D), in Al Jazeera",
-     "say": "Warren calls the bill a \"step forward to ensure AI technology is not used against us.\" It passed with votes from both parties.",
-     "url": "https://www.aljazeera.com/news/2026/12/29/trump-snubs-ai-chip-curbs-calls-taiwan-part-of-china-whats-behind-it"
+     "side": "America should build it",
+     "who": "Brendan Carr, FCC chairman, in Interesting Engineering",
+     "say": "Carr says the decision \"clears the way for another innovator to move compute capacity beyond Earth.\"",
+     "url": "https://interestingengineering.com/space/fcc-starcloud-88000-orbital-data-center-satellites"
     },
     {
-     "side": "It picks a needless fight",
-     "who": "Donald Trump, in Al Jazeera",
-     "say": "Trump says the act \"does serious damage to our relationship with China.\" China's government also objects and promises \"resolute countermeasures.\"",
-     "url": "https://www.aljazeera.com/news/2026/12/29/trump-snubs-ai-chip-curbs-calls-taiwan-part-of-china-whats-behind-it"
+     "side": "Study the harm first",
+     "who": "DarkSky International and Environment America, in AI Affairs",
+     "say": "They asked for a wider environmental review first. The FCC refused, saying its rules don't require one for work in space. Astronomers and the satellite company Viasat also raised concerns about crowding and collisions.",
+     "url": "https://www.aiaffairs.com/government/fcc-starcloud-88000-orbital-data-centre-satellites/"
     }
    ],
-   "next": "Watch for China's first move, and for January 10, when its pause on strict rare earth rules runs out. US officials get 150 days to seek a deal with allies on chipmaking tools.",
-   "hunt": "China chip law response",
+   "next": "Starcloud's second satellite is due to launch soon, in January according to AI Affairs. Larger ones are planned from 2028 on SpaceX's Starship.",
+   "hunt": "Starcloud space data center",
    "sources": [
     {
-     "name": "The Next Web",
-     "url": "https://thenextweb.com/news/china-retaliation-us-chip-law-early-warning-taiwan"
+     "name": "SiliconANGLE",
+     "url": "https://siliconangle.com/2026/12/31/the-fcc-just-approved-starclouds-plan-to-put-88000-ai-data-center-satellites-into-orbit/"
     },
     {
-     "name": "Storm Media",
-     "url": "https://world.storm.mg/articles/1196227"
+     "name": "Fox Business",
+     "url": "https://www.foxbusiness.com/fox-news-air-space/fcc-approves-starclouds-88000-satellite-constellation-orbital-data-centers"
     },
     {
-     "name": "Al Jazeera",
-     "url": "https://www.aljazeera.com/news/2026/12/29/trump-snubs-ai-chip-curbs-calls-taiwan-part-of-china-whats-behind-it"
+     "name": "Engadget",
+     "url": "https://www.engadget.com/2361524/fcc-grants-second-approval-orbital-ai-data-center/"
     },
     {
-     "name": "Chip Dispatch",
-     "url": "https://chipdispatch.com/articles/penalties-jump-to-1-2-million-as-ai-chip-export-law-takes-effect-without-trump-s"
-    }
-   ]
-  },
-  {
-   "topic": "ai",
-   "title": "Anthropic says it fought off hackers around the time Google's AI code was stolen",
-   "what": "Anthropic's chief, Dario Amodei, wrote on X that the company avoided being compromised \"by this week's attacks.\" A source told Reuters nothing was taken. Reuters couldn't tell if the same attacker hit Google, where someone copied code for two Gemini 4 models on December 24 and 25. The Financial Times reports that the FBI is investigating the Google theft.",
-   "why": "It suggests that more than one top AI company was a target. Google still hasn't said whether the trained models themselves, called weights, were taken. With those, someone could run the AI without its safety limits.",
-   "views": [
-    {
-     "side": "A bad sign for every AI company",
-     "who": "Helen Toner, former OpenAI board member, in The Next Web",
-     "say": "Toner says that if this has happened to Google, \"that's very bad news.\"",
-     "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
+     "name": "AI Affairs",
+     "url": "https://www.aiaffairs.com/government/fcc-starcloud-88000-orbital-data-centre-satellites/"
     },
     {
-     "side": "It depends on what was taken",
-     "who": "Bill Howe, University of Washington, in The Next Web",
-     "say": "Howe says the code itself \"is probably not all that special.\" He is more worried about the weights and wants Google to say what was taken.",
-     "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
-    }
-   ],
-   "next": "Watch for Google to say whether the weights were taken. Amodei wants all AI companies to spend more on security, and broadly supports laws that tie computing power for AI research to security standards.",
-   "note": "Claude, which wrote this briefing, is made by Anthropic.",
-   "hunt": "Gemini code theft",
-   "sources": [
-    {
-     "name": "Reuters, on Jerusalem Post",
-     "url": "https://www.jpost.com/business-and-innovation/article-919888"
-    },
-    {
-     "name": "Reuters, on Global Banking & Finance",
-     "url": "https://www.globalbankingandfinance.com/exclusive-anthropic-saw-unsuccessful-hacking-attempts-around/"
-    },
-    {
-     "name": "The Next Web",
-     "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft"
-    }
-   ]
-  },
-  {
-   "topic": "america",
-   "title": "A new law tells NASA to start building a moon base by the end of 2030",
-   "what": "Trump signed the NASA bill on Wednesday. It tells NASA to give priority to putting the first pieces of a moon outpost in place by December 31, 2030. It also keeps the International Space Station running two years longer, to September 2032, if it stays safe. The House passed it 413 to 10 and no senator objected.",
-   "why": "It turns a moon base from a plan into US law, with votes from both parties. But the law only recommends about $26 billion for NASA this budget year. Congress has to provide the money separately.",
-   "views": [
-    {
-     "side": "America should lead in space",
-     "who": "Sen. Ted Cruz (R), Senate Commerce Committee chair, in The Ace of Space",
-     "say": "\"Ensuring the United States, not China, dominates the final frontier is a national security and economic imperative.\" The committee's top Democrat, Maria Cantwell, backs the law too.",
-     "url": "https://theaceofspace.substack.com/p/congress-sends-nasa-moon-base-bill"
-    },
-    {
-     "side": "The money isn't there yet",
-     "who": "Robert W. Burns III, The Space Coast Rocket",
-     "say": "Burns warned before the House vote that \"the $26 billion is not guaranteed funding.\" The spending bills in Congress were lower, at about $24.4 billion in the House and $24.9 billion in the Senate.",
-     "url": "https://thespacecoastrocket.com/nasa-authorization-act-house-vote-moon-base/"
-    }
-   ],
-   "next": "NASA has 120 days to pick a region and a design for the base, and 180 days to give a first cost and schedule. Its current short-term funding runs until March 19.",
-   "hunt": "NASA moon base",
-   "sources": [
-    {
-     "name": "SpacePolicyOnline",
-     "url": "https://spacepolicyonline.com/news/trump-signs-2026-nasa-authorization-into-law/"
-    },
-    {
-     "name": "Cosmic Herald",
-     "url": "https://cosmicherald.com/article/nasa-authorization-act-signed-moon-outpost-deadlines-december-2026"
-    },
-    {
-     "name": "The Ace of Space",
-     "url": "https://theaceofspace.substack.com/p/congress-sends-nasa-moon-base-bill"
-    },
-    {
-     "name": "The Space Coast Rocket",
-     "url": "https://thespacecoastrocket.com/nasa-authorization-act-house-vote-moon-base/"
+     "name": "Interesting Engineering",
+     "url": "https://interestingengineering.com/space/fcc-starcloud-88000-orbital-data-center-satellites"
     }
    ]
   }
