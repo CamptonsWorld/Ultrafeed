@@ -1,384 +1,318 @@
 {
- "date": "2027-01-01",
- "made": "2027-01-02T00:48:47Z",
+ "date": "2027-01-02",
+ "made": "2027-01-02T12:52:11Z",
  "stories": [
   {
    "topic": "world",
-   "title": "The US and Israel launch major new strikes on Iran, and Iran fires missiles at Israel",
-   "what": "The attack began Friday evening US time, early Saturday in Iran. Iranian state media reported explosions in at least 13 cities, including Tehran, Mashhad and Isfahan. Israel's military says it is hitting commanders, missile launch sites and air defenses. CNN and Fox News report that Iran's supreme leader, Mojtaba Khamenei, was among the targets. His condition wasn't known in the reports read on Friday evening. Iran fired missiles at Israel. No reliable count of deaths or damage was out yet.",
-   "why": "This ends a lull of several months in a war that is about ten months old. A US official told Fox News it will last \"not hours, but days.\" The Strait of Hormuz, beside Iran, normally carries about a fifth of the world's traded oil and gas.",
+   "title": "Israeli sources say Iran's supreme leader was killed, and Iran hits back at seven Arab countries",
+   "what": "Israel's Channel 12, citing Israeli sources, says Mojtaba Khamenei died in the US and Israeli strikes that began late Friday US time. Israel hasn't confirmed it, and Iran has reportedly denied it. Trump put the odds at \"50-50, maybe 70-30.\" Iran's health ministry says at least 97 people have been killed. Iran fired at Israel and at the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Jordan and Oman. Falling debris killed one person in Dubai.",
+   "why": "The war has spread across the region that supplies much of the world's oil. Brent crude, the global benchmark, was already up about 7% on Thursday at $90.33 a barrel. The US says it will no longer protect commercial ships in the Strait of Hormuz.",
    "views": [
     {
      "side": "Iran had to be stopped",
-     "who": "Donald Trump, on social media, in Euronews and ABC News",
-     "say": "\"Iran will never have a nuclear weapon,\" Trump wrote. He called Iran's conduct \"increasingly brazen\" and said it plotted to kill him and other officials. He cited declassified intelligence but didn't specify it.",
+     "who": "Donald Trump, on social media, in Euronews",
+     "say": "\"Iran will never have a nuclear weapon,\" Trump wrote. He said the US acted because of Iran's \"increasingly brazen\" conduct.",
      "url": "https://www.euronews.com/2027/01/02/us-and-israel-launch-massive-strikes-across-iran-trump-warns-tehran-against-retaliation"
     },
     {
-     "side": "Congress should end this war",
-     "who": "Hakeem Jeffries, incoming Democratic House speaker, in Axios",
-     "say": "\"We will deploy every tool available to stop this endless war that has skyrocketed costs on everyday Americans.\" He plans a binding bill early in the week of January 4.",
-     "url": "https://www.axios.com/2027/01/01/trump-iran-strikes-congress-reaction-war-powers"
+     "side": "This war should end",
+     "who": "Hakeem Jeffries, incoming Democratic House speaker, in Kyiv Post",
+     "say": "Jeffries says House Democrats will introduce a binding bill to end US military operations against Iran. The Times of Israel quotes him calling it a \"war of choice.\"",
+     "url": "https://www.kyivpost.com/post/94369"
     },
     {
-     "side": "Iran will hit back",
-     "who": "Ebrahim Azizi, head of the Iranian parliament's security committee, in Iran International",
-     "say": "\"All US-Israeli tangible and intangible assets are now targets,\" he wrote on X. \"We decide when it ends, not you.\"",
-     "url": "https://www.iranintl.com/en/liveblog/202612267802"
+     "side": "Force won't solve it",
+     "who": "China's foreign ministry, in Al Jazeera, on CitrixNews",
+     "say": "China \"opposes and condemns\" the strikes. \"Experience has repeatedly shown that military means cannot resolve problems,\" a spokesperson said. EU leaders asked all sides for \"maximum restraint.\"",
+     "url": "https://citrixnews.cz/article/world-reacts-to-renewed-us-israeli-attacks-on-iran"
     }
    ],
-   "next": "Trump threatens Iran's infrastructure if it hits energy sites in the region. Democrats take over Congress on Sunday. Five foreign ministers were due in Tehran that day, and it isn't clear if they will go.",
-   "hunt": "Iran strikes Tehran",
+   "next": "Iran said it would ban oil tankers from Gulf terminals from Saturday evening, Tehran time. Oil trading reopens late Sunday. Trump told Fox News the campaign will \"go on a long time.\"",
+   "hunt": "Iran strikes Khamenei",
    "sources": [
     {
-     "name": "ABC News, live updates",
-     "url": "https://abcnews.com/International/live-updates/iran-live-updates-bulk-carrier-hit-projectile-strait/?id=139085063&entryId=139302765"
+     "name": "The Times of Israel, on Khamenei",
+     "url": "https://www.timesofisrael.com/liveblog_entry/khamenei-irgc-chief-killed-in-overnight-airstrike-israeli-sources-say-iran-said-to-deny/"
     },
     {
-     "name": "AP, on Telangana Today",
-     "url": "https://telanganatoday.com/the-us-and-israel-launch-new-joint-strikes-on-iran"
-    },
-    {
-     "name": "Euronews",
-     "url": "https://www.euronews.com/2027/01/02/us-and-israel-launch-massive-strikes-across-iran-trump-warns-tehran-against-retaliation"
-    },
-    {
-     "name": "Iran International, live updates",
-     "url": "https://www.iranintl.com/en/liveblog/202612267802"
-    },
-    {
-     "name": "Axios, on Congress",
-     "url": "https://www.axios.com/2027/01/01/trump-iran-strikes-congress-reaction-war-powers"
-    },
-    {
-     "name": "On Air Today, on the reaction",
-     "url": "https://www.newsefir.net/en/post/democrats-denounce-iran-strikes"
-    },
-    {
-     "name": "Townhall, on Khamenei",
-     "url": "https://townhall.com/news/cameron-arcand/2027/01/01/irans-ayatollah-targeted-in-latest-strikes-by-us-israel-n2689030"
-    }
-   ]
-  },
-  {
-   "topic": "world",
-   "title": "The New Year truce in Ukraine ends, with each side counting thousands of violations",
-   "what": "The two-day truce ended late Friday, at midnight in Moscow. Ukraine's army counted 5,726 Russian violations by Friday morning, with six civilians killed and 15 wounded. Russia counted 4,007 by Ukraine. Neither number could be confirmed independently. Both sides said there were no large long-range attacks while it lasted.",
-   "why": "The big missile and drone raids on cities paused, but fighting at the front didn't. It shows how far a short truce is from peace.",
-   "views": [
-    {
-     "side": "Putin wants peace",
-     "who": "Donald Trump, on Truth Social, in CNN",
-     "say": "On Thursday Trump wrote: \"I get the strong feeling that President Putin would like to end the War, and see PEACE!\"",
-     "url": "https://www.egyptindependent.com/feel-the-silence-zelensky-urges-ukrainians-as-ceasefire-with-russia-largely-holds/"
-    },
-    {
-     "side": "Putin is playing for Trump's favor",
-     "who": "Volodymyr Zelensky, Ukraine's president, in The New Voice of Ukraine",
-     "say": "Zelensky told The Atlantic that Putin needs holiday truces \"so he doesn't finally lose Trump. And Putin is playing this game.\" Ukraine had asked for a truce of at least two weeks.",
-     "url": "https://english.nv.ua/nation/new-year-ceasefire-zelenskyy-says-putin-uses-truce-as-trick-for-u-s-50672497.html"
-    }
-   ],
-   "next": "A third truce is planned for January 6 and 7, around Orthodox Christmas. Watch whether big raids on cities return before then. A Kremlin aide says US envoys are working on new talks, possibly in January.",
-   "hunt": "Ukraine New Year truce",
-   "sources": [
-    {
-     "name": "Cyprus Inform, on the end of the truce",
-     "url": "https://www.kiprinform.com/en/news/new-year-truce-over-russia-and-ukraine-accuse-each-other-of-thousands-of-breaches/"
-    },
-    {
-     "name": "TASS, Russian state news agency",
-     "url": "https://tass.com/defense/2244141"
-    },
-    {
-     "name": "Reuters, on Yahoo",
-     "url": "https://www.yahoo.com/news/articles/russia-kills-six-violation-ceasefire-074725675.html"
-    },
-    {
-     "name": "Euromaidan Press",
-     "url": "https://euromaidanpress.com/2027/01/01/new-year-truce-halts-long-range-strikes-on-ukraine-but-not-fighting-at-the-front-and-six-civilians-have-died/"
-    },
-    {
-     "name": "Ukrinform, on the US monitors",
-     "url": "https://www.ukrinform.net/rubric-ato/4200868-eucom-assesses-ukrainerussia-new-years-ceasefire.html"
-    },
-    {
-     "name": "CNN, on Egypt Independent",
-     "url": "https://www.egyptindependent.com/feel-the-silence-zelensky-urges-ukrainians-as-ceasefire-with-russia-largely-holds/"
-    },
-    {
-     "name": "The New Voice of Ukraine",
-     "url": "https://english.nv.ua/nation/new-year-ceasefire-zelenskyy-says-putin-uses-truce-as-trick-for-u-s-50672497.html"
-    }
-   ]
-  },
-  {
-   "topic": "world",
-   "title": "Israeli strikes kill at least 20 in Gaza, the deadliest day there under Israel's new leader",
-   "what": "Palestinian officials say Israeli strikes on Friday killed at least 20 people, including seven members of one family, among them a 4-year-old boy. Israel's military says it targeted militants, and that the son of a mayor who was killed was one. Euronews says it gave no evidence for that. Of the fire that hit Gaza City, the military said reports of harm to civilians \"are being examined.\"",
-   "why": "A US-backed ceasefire began in October 2025, but people are still being killed. Gaza's Health Ministry, part of the Hamas-run government, counts at least 1,856 deaths since then. It doesn't separate civilians from fighters.",
-   "views": [
-    {
-     "side": "Hamas must be disarmed",
-     "who": "Gadi Eisenkot, Israel's prime minister, in AP",
-     "say": "Eisenkot, in office since December 10, says he will follow the US-backed ceasefire plan. He says \"targeted operations\" against Hamas will go on until the group is fully disarmed.",
-     "url": "https://www.ksl.com/article/51655947/a-stark-new-year-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-18"
-    },
-    {
-     "side": "Israel is breaking the law",
-     "who": "Hamas, in The New Arab",
-     "say": "Hamas said the strikes \"represent a dangerous escalation in aggression.\" It called them violations of international humanitarian law and said the new government is continuing the policies of the last one.",
-     "url": "https://www.newarab.com/news/israel-kills-least-18-palestinians-gaza-new-years-day"
-    }
-   ],
-   "next": "Israel's defense minister, Avigdor Liberman, says Israel will act with \"all the means at its disposal\" if Hamas isn't disarmed in 90 days.",
-   "hunt": "Gaza strikes New Year",
-   "sources": [
-    {
-     "name": "Reuters, on Arab News",
-     "url": "https://www.arabnews.com/middle-east/israeli-strikes-kill-at-least-18-in-gaza-highest-daily-toll-under-eisenkot-3018470"
-    },
-    {
-     "name": "AP, on KSL",
-     "url": "https://www.ksl.com/article/51655947/a-stark-new-year-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-18"
-    },
-    {
-     "name": "Euronews",
-     "url": "https://www.euronews.com/2027/01/01/israeli-strikes-across-gaza-kill-18-palestinians-including-child-as-attacks-continue-on-ne"
-    },
-    {
-     "name": "The New Arab",
-     "url": "https://www.newarab.com/news/israel-kills-least-18-palestinians-gaza-new-years-day"
-    }
-   ]
-  },
-  {
-   "topic": "america",
-   "title": "Trump raises the tariff on Canadian cars to 35% and puts a new one on copper",
-   "what": "Trump signed an order on Thursday raising the tariff on Canadian cars and parts from 25% to 35%. It starts within a week of an official notice. Vehicles that meet the North American trade deal's rules pay only on the part not made in the US. A separate 15% tariff on refined copper began on January 1 and doubles to 30% in 2028. US copper prices jumped as much as 19% on Thursday.",
-   "why": "Tariffs are paid by importers and can reach buyers. Copper goes into wiring, cars and power equipment. Building uses 42% of US copper, and wire prices were already up nearly 19% in November from a year before.",
-   "views": [
-    {
-     "side": "It protects US industry",
-     "who": "Donald Trump, in ABC News and Al Jazeera",
-     "say": "\"Canada has been ripping us off for years, but we won't allow it to continue any longer,\" Trump wrote in the car order. His copper order says tariffs will push companies to refine more copper in the US and rely less on imports.",
-     "url": "https://abc7ny.com/story/trump-raises-tariffs-canadian-cars-auto-parts-35/20217220/"
-    },
-    {
-     "side": "It breaks the deal and costs jobs",
-     "who": "Mark Carney, Canada's prime minister, in Yahoo News Canada",
-     "say": "Carney calls the car tariff \"entirely unjustified\" and says it violates the trade deal. Rep. Debbie Dingell (D-Mich.) says it \"will drive up costs, disrupt supply chains, and put good-paying jobs at risk.\"",
-     "url": "https://ca.news.yahoo.com/mark-carney-us-democrats-slam-trumps-new-years-eve-auto-tariff-hike-on-canada-amid-warnings-it-could-put-good-paying-jobs-at-risk-004037306.html"
-    },
-    {
-     "side": "It won't add supply",
-     "who": "Ewa Manthey, ING bank, in Reuters",
-     "say": "\"Ultimately, the tariffs won't create more copper.\" The US has only two working copper smelters, the plants that turn ore into metal.",
-     "url": "https://www.brecorder.com/news/40456278/trump-hits-refined-copper-imports-with-15pc-tariff"
-    }
-   ],
-   "next": "Watch for Canada's answer. Carney says it is reviewing the move, and Ontario's premier wants a matching 35% tariff on US vehicles. Trump said on New Year's Eve: \"We'll probably make a deal with Canada.\"",
-   "hunt": "Canada auto tariff 35%",
-   "sources": [
-    {
-     "name": "ABC News",
-     "url": "https://abc7ny.com/story/trump-raises-tariffs-canadian-cars-auto-parts-35/20217220/"
-    },
-    {
-     "name": "Yahoo News Canada",
-     "url": "https://ca.news.yahoo.com/mark-carney-us-democrats-slam-trumps-new-years-eve-auto-tariff-hike-on-canada-amid-warnings-it-could-put-good-paying-jobs-at-risk-004037306.html"
-    },
-    {
-     "name": "Al Jazeera, on copper",
-     "url": "https://www.aljazeera.com/economy/2027/1/1/trump-announces-15-percent-tariff-on-copper-imports-to-us"
-    },
-    {
-     "name": "Reuters, on Business Recorder",
-     "url": "https://www.brecorder.com/news/40456278/trump-hits-refined-copper-imports-with-15pc-tariff"
-    },
-    {
-     "name": "Reuters, on Moneywise",
-     "url": "https://moneywise.com/news/economy/trump-tariff-35-percent-canadian-cars-carney-response"
-    }
-   ]
-  },
-  {
-   "topic": "ai",
-   "title": "European banks limit online services as officials blame AI for a surge in attacks",
-   "what": "At least 18 banks in six European countries limited online services over two weeks, some after break-ins and others as a precaution. In Italy, CSE, which runs systems for more than 200 banks, turned off online banking from Thursday evening until Monday, January 4. TechJuice says about five million people are locked out, though cards should still work. CSE says a Christmas attack \"via AI\" stole no data or money. It hasn't released technical details.",
-   "why": "Italy counted 1,422 cyber incidents from October 1 to December 28, up from 137 a year earlier. In the Netherlands, some people couldn't get welfare payments on time.",
-   "views": [
-    {
-     "side": "AI is driving the attacks",
-     "who": "Italy's government, in The Record",
-     "say": "It says the surge \"is being driven by the use of artificial intelligence,\" mainly \"agentic\" AI, meaning software that can carry out tasks by itself. It says all Western nations are affected.",
-     "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears"
-    },
-    {
-     "side": "The link isn't established",
-     "who": "The Dutch National Cyber Security Centre, in The Record",
-     "say": "It said it was \"not clear\" whether the incidents at Dutch banks were connected. The Record says no authority has linked the disruptions across Europe.",
-     "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears"
-    }
-   ],
-   "next": "CSE plans to bring services back at 7 a.m. Italian time on Monday. The Bank of England will test in 2027 how banks would cope with a disruption involving advanced AI.",
-   "hunt": "banks offline AI cyberattack",
-   "sources": [
-    {
-     "name": "The Record",
-     "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears"
-    },
-    {
-     "name": "Newsweek",
-     "url": "https://www.newsweek.com/italian-banks-face-four-day-online-service-shutdown-amid-cyberattack-fears-12905139"
-    },
-    {
-     "name": "TechJuice",
-     "url": "https://www.techjuice.pk/european-banks-shut-online-banking-ai-cyberattacks/"
-    }
-   ]
-  },
-  {
-   "topic": "world",
-   "title": "Cuba says it is open to \"serious\" talks, while Trump won't rule out ground troops",
-   "what": "Three days after US strikes on a Havana shipyard, President Miguel Díaz-Canel said on Thursday that the two countries could settle differences through \"respectful, serious and responsible dialogue.\" Trump says talks are already under way. Cuba said on Wednesday that they were not. Trump declined to rule out sending troops. Two US officials told CBS News that the CIA had judged that Cuban-made drones couldn't reach the US mainland. Trump has called what the US hit \"a direct threat to our homeland.\"",
-   "why": "Cuba has cut its remaining diplomatic ties with the US, so a mistake is harder to walk back. The US embassy has told Americans there to consider leaving.",
-   "views": [
-    {
-     "side": "Cuba's leaders should go",
-     "who": "Donald Trump, in AFP",
-     "say": "Asked about the Castro family at his New Year's party, Trump said: \"I would think they would be leaving.\" The White House says Cuban drones and missiles put Florida power plants and shipping at risk.",
-     "url": "https://www.turkiyetoday.com/world/cubans-ring-in-new-year-under-shadow-of-us-strikes-3235663"
-    },
-    {
-     "side": "Talk, but respect Cuba",
-     "who": "Carlos Fernández de Cossío, Cuba's deputy foreign minister, in Al Jazeera",
-     "say": "He told AP there is \"the possibility of a structured, serious and responsible dialogue.\" Cuba wants the US oil blockade lifted and no demand that its government step down.",
-     "url": "https://citrixnews.cz/article/cuba-ready-for-serious-us-talks-after-attack-what-do-havana-trump-want"
-    }
-   ],
-   "next": "Sen. Mark Warner says two intelligence chiefs will face a classified session in the week of January 4. Senate Democrats and Rep. Hakeem Jeffries plan votes to stop the fighting.",
-   "hunt": "Cuba Trump talks",
-   "sources": [
-    {
-     "name": "AP, on The Irish Times",
-     "url": "https://www.irishtimes.com/world/americas/2027/01/01/cuba-signals-potential-for-dialogue-with-us-after-brutal-act-of-aggression/"
-    },
-    {
-     "name": "AFP, on Türkiye Today",
-     "url": "https://www.turkiyetoday.com/world/cubans-ring-in-new-year-under-shadow-of-us-strikes-3235663"
-    },
-    {
-     "name": "CBS News, on Yahoo",
-     "url": "https://www.yahoo.com/news/us/articles/cia-assessed-cuban-made-drones-033530453.html"
-    },
-    {
-     "name": "DroneXL, on the CIA finding",
-     "url": "https://dronexl.co/2026/12/31/cia-cuban-made-drones-couldnt-reach-us-officials-say/"
+     "name": "Kyiv Post, explainer",
+     "url": "https://www.kyivpost.com/post/94369"
     },
     {
      "name": "Al Jazeera, on CitrixNews",
-     "url": "https://citrixnews.cz/article/cuba-ready-for-serious-us-talks-after-attack-what-do-havana-trump-want"
+     "url": "https://citrixnews.cz/article/world-reacts-to-renewed-us-israeli-attacks-on-iran"
     },
     {
-     "name": "Antigua News, live updates",
-     "url": "https://antigua.news/on-live/us-strikes-cuba-havana-live-updates"
+     "name": "Ynet, on the Gulf attacks",
+     "url": "https://www.ynetnews.com/article/syk1tiuzqg"
+    },
+    {
+     "name": "The National, on the tanker ban",
+     "url": "https://www.thenationalnews.com/business/energy/2027/01/02/iran-says-it-will-ban-oil-tankers-from-docking-at-arabian-gulf-and-gulf-of-oman-terminals/"
+    },
+    {
+     "name": "The Boston Report, live updates",
+     "url": "https://thebostonreport.com/2027/01/01/iran-war-live-updates-us-israel-strikes-january-2027"
     }
-   ],
-   "poll": {
-    "text": "YouGov asked 2,339 US adults on December 28 if the US should launch more attacks on Cuba. 58% said no, 15% said yes and 27% weren't sure. Among Republicans, 35% said yes and 27% said no.",
-    "url": "https://www.breitbart.com/politics/2026/12/30/poll-most-americans-say-u-s-should-not-launch-more-attacks-against-cuba/"
-   }
+   ]
   },
   {
    "topic": "america",
-   "title": "Southern California storm brings a tornado to Oxnard and postpones the Rose Bowl",
-   "what": "The National Weather Service confirmed that a tornado with 70 mph winds hit Oxnard early Friday. It damaged several homes, and no injuries were reported. A weak one hit Altadena on Thursday. More than 27,000 homes and businesses in Los Angeles County had no power on Friday morning. The city ordered people out of at least 227 properties, mostly in the Palisades burn area. The Rose Bowl was moved for the first time in its history.",
-   "why": "Mayor Nithya Raman warned of \"life-threatening flooding, debris flows and damaging winds.\" Debris flows are fast slides of mud and rock. A body was recovered from a river in San Jose on Wednesday, but officials haven't confirmed the storm was the cause.",
+   "title": "Democrats take control of Congress on Sunday, with Iran and Cuba at the top of the list",
+   "what": "The new Congress is sworn in on January 3. Democrats will hold 260 of 435 House seats and a 56-44 majority in the Senate, counting two independents. The House first elects a speaker, and Hakeem Jeffries of New York is expected to win. Early plans include bringing back health insurance tax credits and banning members of Congress from trading stocks.",
+   "why": "Trump will face a Congress run by the other party. He can still veto bills, and overriding a veto takes two-thirds of both chambers. Most Senate bills need 60 votes, so Democrats need at least four Republicans.",
    "views": [
     {
-     "side": "Expect weeks more of this",
-     "who": "Daniel Swain, University of California climate scientist, in American Bazaar",
-     "say": "\"A classic strong El Niño pattern has now developed and is expected to persist for weeks or longer.\" El Niño is a warming of the Pacific that can steer storms to California.",
-     "url": "https://americanbazaaronline.com/2026/12/29/california-braces-for-new-year-storms-as-el-nino-brings-heavy-rain-flooding-and-100-inches-of-snow-495632/"
+     "side": "Pass popular bills fast",
+     "who": "Chuck Schumer, incoming Senate majority leader, in AP, on PBS",
+     "say": "\"We'll open the Congress with simple, impactful bills that can pass both chambers quickly,\" Schumer said in December. \"These are bills that have overwhelming support from the American people.\"",
+     "url": "https://www.pbs.org/newshour/politics/house-democratic-leader-jeffries-unveils-agenda-for-first-100-hours-of-the-new-congress"
     },
     {
-     "side": "Strong, but likely not a record",
-     "who": "NOAA, the US weather and ocean agency, in Yahoo News",
-     "say": "On December 10, NOAA cut the odds of this El Niño reaching historic strength from about 60% to 25%. It still expects it to stay strong until March.",
-     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+     "side": "Defend Trump and push back",
+     "who": "Jim Jordan, House Republican leader, in The New York Times, on The Columbian",
+     "say": "\"When they get aggressive and do the weaponized oversight, we're going to focus on presenting the facts and the truth,\" Jordan told Fox.",
+     "url": "https://www.columbian.com/news/2027/jan/01/analysis-a-new-dilemma-for-republicans-in-congress-cooperate-or-capitulate/"
+    },
+    {
+     "side": "Cooperate where possible",
+     "who": "John Thune, Senate Republican leader, in The New York Times, on The Columbian",
+     "say": "\"It'll be challenging for sure,\" Thune told Fox News. He added: \"Now, there may be some areas where we can work with Democrats, and we'll look for those.\"",
+     "url": "https://www.columbian.com/news/2027/jan/01/analysis-a-new-dilemma-for-republicans-in-congress-cooperate-or-capitulate/"
     }
    ],
-   "next": "Rain was forecast to end around sunrise on Saturday, and a weaker storm could come by Sunday afternoon. The Rose Parade is now set for Saturday at 8 a.m. Pacific time and the Rose Bowl for 1 p.m.",
-   "hunt": "Oxnard tornado storm",
+   "next": "A House vote on limiting military action in Cuba is targeted for Tuesday, January 5. Jeffries also promises a bill to end operations against Iran. Funding for most agencies runs out on March 19.",
+   "hunt": "new Congress Jeffries speaker",
    "sources": [
     {
-     "name": "The Weather Channel",
-     "url": "https://weather.com/2027/01/01/news/weather/california-storm-flood-rain-snow-tornado-impacts-new-years-day"
+     "name": "AP, on PBS",
+     "url": "https://www.pbs.org/newshour/politics/house-democratic-leader-jeffries-unveils-agenda-for-first-100-hours-of-the-new-congress"
     },
     {
-     "name": "AP, on PBS, on the Rose Bowl",
-     "url": "https://www.pbs.org/newshour/nation/rose-bowl-postponed-until-saturday-due-to-southern-california-storms-and-flooding"
+     "name": "The New York Times, on The Columbian",
+     "url": "https://www.columbian.com/news/2027/jan/01/analysis-a-new-dilemma-for-republicans-in-congress-cooperate-or-capitulate/"
     },
     {
-     "name": "ABC News, on the forecast",
-     "url": "https://abcnews.com/US/millions-extreme-flood-mudslide-threats-amid-west-coast/story?id=139296613"
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2027/1/1/lame-duck-trump-and-a-democrat-congress-what-to-watch-in-2027-us-politics"
     },
     {
-     "name": "10BM News, on Oxnard",
-     "url": "https://10bmnews.com/massive-storm-ramps-up-in-southern-california-tornado-confirmed-in-oxnard/"
+     "name": "Asian Journal",
+     "url": "https://asianjournal.com/usa/dateline-usa/democrats-take-control-congress-2027/"
     },
     {
-     "name": "MyNewsLA",
-     "url": "https://mynewsla.com/orange-county/2027/01/01/la-steps-up-storm-response-as-forecasters-warn-of-life-threatening-flooding-8/"
+     "name": "Kyiv Post, on the Iran bill",
+     "url": "https://www.kyivpost.com/post/94369"
+    }
+   ]
+  },
+  {
+   "topic": "world",
+   "title": "Russia sends 107 drones at Ukraine within hours of the New Year truce ending",
+   "what": "Ukraine's air force says Russia fired missiles and 107 drones overnight into Saturday, and that 92 drones were stopped. One strike tore into a nine-story apartment block in Sumy. Rescuers brought out 54 people, and officials said 10 or more were hurt. Ukraine says 16 civilians were killed and 44 injured during the two-day truce. It counted 9,775 Russian violations. Russia counted 6,770 by Ukraine.",
+   "why": "The pause in long-range attacks on cities ended almost at once. The number of civilians Ukraine says were killed during the truce also rose, from six on Friday morning to 16.",
+   "views": [
+    {
+     "side": "The truce still helped",
+     "who": "US European Command, in Euronews",
+     "say": "It said \"there were no major long-range strikes since the ceasefire began\" and called the period \"yet another integral confidence building measure.\"",
+     "url": "https://www.euronews.com/2027/01/02/ukraine-says-russian-attacks-killed-16-during-new-year-ceasefire"
     },
     {
-     "name": "Yahoo News, live updates",
-     "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
+     "side": "Russia is pressing its attack",
+     "who": "Mykhailo Drapaty, Ukrainian army commander, in AFP, on 24NewsHD",
+     "say": "\"The enemy has chosen winter as its window of opportunity,\" Drapaty wrote on social media.",
+     "url": "https://www.24newshd.tv/02-Jan-2027/fragile-new-year-truce-ukraine-russia-comes-end"
     },
     {
-     "name": "American Bazaar",
-     "url": "https://americanbazaaronline.com/2026/12/29/california-braces-for-new-year-storms-as-el-nino-brings-heavy-rain-flooding-and-100-inches-of-snow-495632/"
+     "side": "Fighting did ease",
+     "who": "Russia's government, in AFP, on 24NewsHD",
+     "say": "Moscow accused Ukraine of thousands of violations, but said on Thursday that \"overall, a decrease in the intensity of fire has been observed along the entire front line.\"",
+     "url": "https://www.24newshd.tv/02-Jan-2027/fragile-new-year-truce-ukraine-russia-comes-end"
+    }
+   ],
+   "next": "A third truce is planned around Orthodox Christmas, from late January 5 to late January 7. A Kremlin aide says new talks could come as early as January. A US official told AFP that nothing is confirmed.",
+   "hunt": "Sumy apartment strike",
+   "sources": [
+    {
+     "name": "Euromaidan Press",
+     "url": "https://euromaidanpress.com/2027/01/02/russia-resumes-missile-and-long-range-drone-strikes-hitting-a-sumy-apartment-block-within-an-hour-of-the-us-hailing-new-year-truces-lull-as-a-notable-milestone/"
+    },
+    {
+     "name": "Euronews",
+     "url": "https://www.euronews.com/2027/01/02/ukraine-says-russian-attacks-killed-16-during-new-year-ceasefire"
+    },
+    {
+     "name": "AFP, on 24NewsHD",
+     "url": "https://www.24newshd.tv/02-Jan-2027/fragile-new-year-truce-ukraine-russia-comes-end"
+    },
+    {
+     "name": "Kyiv Post",
+     "url": "https://www.kyivpost.com/post/94366"
     }
    ]
   },
   {
    "topic": "ai",
-   "title": "China publishes its first broad AI law in draft, with power to shut down risky systems",
-   "what": "The draft has 81 articles and was released for public comment around New Year. Companies offering AI in China would have to prevent \"extreme AI risks\" such as losing control of a system. The central government would control \"critical AI,\" meaning systems that many industries rely on. A Brookings Institution expert says the state could order the \"shutdown or destruction of AI\" in extreme cases. The Inference reports fines of up to 10 million yuan, about $1.5 million.",
-   "why": "China is one of the main rivals to the US in AI, so its rules could shape how the technology is built and sold. The draft also says the state will support new AI businesses.",
+   "title": "The next House speaker calls for a pause on the most advanced AI",
+   "what": "Hakeem Jeffries told the Financial Times, in an interview published Friday, that companies should pause their most advanced AI models. He didn't say for how long or which ones. Politico says he is the highest-ranking US official to call for a slowdown. His party's December plan asked only for government review before release. Separately, a New York law took effect on January 1. It makes big AI developers report serious safety incidents within 72 hours.",
+   "why": "AI safety is moving from debate toward law. A forced pause would have to pass both the House and Senate, and Trump could veto it. Politico says Trump has rejected calls for substantive AI rules.",
    "views": [
     {
-     "side": "AI needs clear rules",
-     "who": "Ma Huaide, president of Renmin University, in Latin Times",
-     "say": "Before the full text came out, Ma backed the law. He said AI's spread into finance, public services and vital information systems calls for clearer duties for regulators and stronger emergency planning.",
-     "url": "https://www.latintimes.com/china-legislature-reviews-comprehensive-ai-bill-603692"
+     "side": "Slow down until it's safe",
+     "who": "Hakeem Jeffries, incoming House speaker, in The Next Web",
+     "say": "\"We need to slow down the development of these advanced models and pause them until we can center the safety of the American people and humanity.\"",
+     "url": "https://thenextweb.com/news/jeffries-ai-pause-house-speaker-ft"
     },
     {
-     "side": "It will be hard to enforce",
-     "who": "Zhan Kai, partner at the law firm Dacheng, in The Inference",
-     "say": "Zhan says that with open-source AI, which anyone can copy and change, it's hard to tell who the original developer is when a model causes harm.",
-     "url": "https://theinference.org/article/china-drafts-its-first-ai-law-with-fines-up-to-1-5-million-and-shutdown-powers"
+     "side": "Rushed rules help China",
+     "who": "Mike Johnson, outgoing Republican House speaker, in The Next Web",
+     "say": "In September, before this call, Johnson said: \"If Congress just races in and does some sort of emergency session to try to regulate AI, we will lose the race to China.\"",
+     "url": "https://thenextweb.com/news/jeffries-ai-pause-house-speaker-ft"
     }
    ],
-   "next": "Public comments close on January 29. The Inference says a vote is expected at the national legislature's session in March. The text can still change.",
-   "hunt": "China AI law draft",
+   "next": "The heads of OpenAI, Anthropic, Google, Meta and SpaceX are due to testify to a House committee on February 9.",
+   "hunt": "Jeffries AI pause",
+   "note": "Claude, which wrote this briefing, is made by Anthropic.",
    "sources": [
     {
-     "name": "AP, on Yahoo Finance",
-     "url": "https://ca.finance.yahoo.com/news/china-calls-strict-controls-ai-070431935.html"
+     "name": "The Next Web",
+     "url": "https://thenextweb.com/news/jeffries-ai-pause-house-speaker-ft"
     },
     {
-     "name": "The Inference",
-     "url": "https://theinference.org/article/china-drafts-its-first-ai-law-with-fines-up-to-1-5-million-and-shutdown-powers"
+     "name": "Politico, on NewsBreak",
+     "url": "https://www.newsbreak.com/politico-560779/5102824530589-jeffries-calls-for-slow-down-in-ai-development"
     },
     {
-     "name": "Latin Times",
-     "url": "https://www.latintimes.com/china-legislature-reviews-comprehensive-ai-bill-603692"
+     "name": "Newsmax, on Yahoo News",
+     "url": "https://www.yahoo.com/news/politics/articles/jeffries-calls-pause-advanced-ai-225520508.html"
     },
     {
-     "name": "Political.org",
-     "url": "https://political.org/2026/12/31/china-proposes-sweeping-ai-law-with-fines-and-shutdown-powers-to-curb-extreme-risks/"
+     "name": "Political.org, on New York's law",
+     "url": "https://political.org/2027/01/01/new-yorks-raise-act-takes-effect-imposing-72-hour-ai-incident-reporting/"
+    }
+   ]
+  },
+  {
+   "topic": "america",
+   "title": "China promises to hit back after the US bans Chinese cars for 15 years",
+   "what": "Trump signed the ban on December 30. It bars the import, manufacture and sale of cars linked to China, Russia, Iran or North Korea, plus some car software and parts. The limits on complete vehicles began on January 1, and others phase in later. It passed the House 405 to 7. On January 1, China's commerce ministry said it would \"resolutely take countermeasures\" but gave no details.",
+   "why": "It gives US carmakers years without low-priced Chinese rivals at home. It also keeps those cars from US buyers, and China's answer could reach other trade between the two countries.",
+   "views": [
+    {
+     "side": "It protects US jobs and security",
+     "who": "Sen. Elissa Slotkin (D-Mich.), a sponsor, in Bloomberg, on Claims Journal",
+     "say": "Slotkin says letting Chinese cars in would be \"an extinction level event for our auto industry.\" She also told US carmakers that with this chance, \"It's on them not to blow it.\"",
+     "url": "https://www.claimsjournal.com/news/national/2027/01/01/342123.htm"
+    },
+    {
+     "side": "It's protectionism",
+     "who": "China's commerce ministry, in CarNewsChina",
+     "say": "The ministry called the law \"typical unilateralism and protectionism.\"",
+     "url": "https://carnewschina.com/2027/01/02/china-vows-countermeasures-after-trump-signs-15-year-ban-on-chinese-cars/"
+    },
+    {
+     "side": "It hurts American buyers",
+     "who": "China's embassy in the US, in Axios",
+     "say": "Before the signing, an embassy spokesperson told Axios such measures \"lack factual basis, undermine fair competition, disrupt global supply chains and harm American consumers.\"",
+     "url": "https://www.axios.com/2026/12/31/trump-china-vehicle-auto-ban"
+    }
+   ],
+   "next": "Watch for what China targets. The US-China trade truce was recently extended to July 10. The ban ends after 15 years unless the commerce secretary extends it.",
+   "hunt": "Chinese car ban",
+   "sources": [
+    {
+     "name": "CarNewsChina",
+     "url": "https://carnewschina.com/2027/01/02/china-vows-countermeasures-after-trump-signs-15-year-ban-on-chinese-cars/"
+    },
+    {
+     "name": "AP, on ABC News",
+     "url": "https://abcnews.com/Business/wireStory/trump-signs-bill-banning-chinese-autos-us-15-139280257"
+    },
+    {
+     "name": "Bloomberg, on Claims Journal",
+     "url": "https://www.claimsjournal.com/news/national/2027/01/01/342123.htm"
+    },
+    {
+     "name": "Axios",
+     "url": "https://www.axios.com/2026/12/31/trump-china-vehicle-auto-ban"
+    },
+    {
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/economy/2026/12/31/trump-signs-law-targeting-chinese-vehicle-technology-over-us-security-fears"
+    }
+   ]
+  },
+  {
+   "topic": "ai",
+   "title": "OpenAI says its AI proved one of math's biggest ideas, and a first outside check passes",
+   "what": "On December 31, OpenAI published 39 papers that it says prove the Grand Riemann Hypothesis and related ideas. The original hypothesis, from 1859, is about how prime numbers are spread out. This is a much broader version. On January 1, MIT mathematician Andrew Sutherland reported that the computer-checkable proofs of 11 results passed all 88 of his checks. Whether those proofs match what the papers claim is, he says, a separate question. Other experts haven't formally reviewed the papers.",
+   "why": "If it holds up, AI will have done work that people have tried to do for generations. It also raises a new problem: proofs a computer accepts but people can't yet follow.",
+   "views": [
+    {
+     "side": "It's high-level work",
+     "who": "Samit Dasgupta, Duke University mathematician, in SiliconPost, on DEV",
+     "say": "Dasgupta told Quanta the AI's theory is \"theory-building at the highest level.\" He also said: \"I certainly do not claim to understand arithmetic tensor geometry,\" the method it uses.",
+     "url": "https://dev.to/louhmi_was_lost/openais-claimed-grand-riemann-proof-passes-88-lean-checks-the-papers-are-still-unrefereed-5cln"
+    },
+    {
+     "side": "People can't follow it yet",
+     "who": "Abhishek Saha, math professor, in The Decoder",
+     "say": "Of a related OpenAI proof in December, Saha wrote that it \"reads like a psychedelic dream conjured up by a superhuman AI.\"",
+     "url": "https://the-decoder.com/math-professor-calls-openais-new-extended-riemann-hypothesis-proof-a-psychedelic-dream-conjured-up-by-a-superhuman-ai/"
+    }
+   ],
+   "next": "Mathematicians must confirm that the computer proofs match the papers. The Clay Institute, which offers a prize for the original problem, requires journal publication and two years of acceptance.",
+   "hunt": "OpenAI Riemann proof",
+   "sources": [
+    {
+     "name": "SiliconPost, on DEV",
+     "url": "https://dev.to/louhmi_was_lost/openais-claimed-grand-riemann-proof-passes-88-lean-checks-the-papers-are-still-unrefereed-5cln"
+    },
+    {
+     "name": "iTechGuides",
+     "url": "https://www.itechguides.com/openai-ai-grand-riemann-hypothesis-proof/"
+    },
+    {
+     "name": "The Decoder, on the December proof",
+     "url": "https://the-decoder.com/math-professor-calls-openais-new-extended-riemann-hypothesis-proof-a-psychedelic-dream-conjured-up-by-a-superhuman-ai/"
+    }
+   ]
+  },
+  {
+   "topic": "ai",
+   "title": "Anthropic apologizes for two privacy failures in Claude and promises audits",
+   "what": "Anthropic, which makes the AI assistant Claude, says it sent the titles of users' chats to Sift, an outside fraud-prevention company, from June 2024 to December 2026. It says full conversations weren't shared. Separately, a test in its desktop app from December 15 to 27 collected details about users' devices. Anthropic says it reached fewer than 10% of personal accounts. Users have filed proposed class action lawsuits over the test.",
+   "why": "Chat titles can reveal private subjects, and many people use AI for personal or work matters. Anthropic didn't say how many users' titles were sent.",
+   "views": [
+    {
+     "side": "We fell short and will fix it",
+     "who": "Rahul Patil, Anthropic's technology chief, in Gizmodo and Unite.AI",
+     "say": "Patil apologized on New Year's Eve and said the company told users too slowly. He promised to check every outside vendor, publish privacy principles and stop collecting data it doesn't need.",
+     "url": "https://www.unite.ai/anthropic-cto-apologizes-for-claude-privacy-lapses-and-launches-audits/"
+    },
+    {
+     "side": "The apology isn't enough",
+     "who": "Alex Cheema, founder of EXO Labs, in Gizmodo",
+     "say": "Cheema wrote that Anthropic \"cares nothing about your privacy.\" Anthony Ronning of Maple AI, which also makes an AI product, called the response \"too little too late.\"",
+     "url": "https://gizmodo.com/anthropic-apologizes-for-another-privacy-mishap-while-everyones-celebrating-the-new-year-2000859371"
+    }
+   ],
+   "next": "Anthropic says the vendor audit has started and that it will report what it finds. No court has ruled on the lawsuits.",
+   "hunt": "Anthropic Claude privacy",
+   "note": "Claude, which wrote this briefing, is made by Anthropic.",
+   "sources": [
+    {
+     "name": "Gizmodo",
+     "url": "https://gizmodo.com/anthropic-apologizes-for-another-privacy-mishap-while-everyones-celebrating-the-new-year-2000859371"
+    },
+    {
+     "name": "Unite.AI",
+     "url": "https://www.unite.ai/anthropic-cto-apologizes-for-claude-privacy-lapses-and-launches-audits/"
+    },
+    {
+     "name": "IANS, on The Hawk",
+     "url": "https://www.thehawk.in/news/economy-and-business/anthropic-apologises-after-two-privacy-incidents-in-a-week"
     }
    ]
   }
