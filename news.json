@@ -1,55 +1,69 @@
 {
  "date": "2027-01-01",
- "made": "2027-01-01T18:48:03Z",
+ "made": "2027-01-02T00:48:47Z",
  "stories": [
   {
    "topic": "world",
-   "title": "Iran says five foreign ministers will meet in Tehran, as the US denies new strikes",
-   "what": "Iran says the foreign ministers of Saudi Arabia, Qatar, Egypt, Pakistan and Turkey will meet in Tehran on Sunday. Blasts were heard early Friday in the port of Bandar Abbas and on Qeshm Island. US military officials told the Jerusalem Post there were \"no American strikes.\" Iranian officials also denied an attack, and the cause isn't known. Trump said on Thursday that \"nothing\" is \"imminent.\" Iranian counts of tankers hit by mines near the Strait of Hormuz range from two to nine. Reuters couldn't verify the nine.",
-   "why": "The war is about ten months old and stuck. Hormuz carries about a fifth of the world's commercial oil. Oil rose more than 5% on Thursday.",
+   "title": "The US and Israel launch major new strikes on Iran, and Iran fires missiles at Israel",
+   "what": "The attack began Friday evening US time, early Saturday in Iran. Iranian state media reported explosions in at least 13 cities, including Tehran, Mashhad and Isfahan. Israel's military says it is hitting commanders, missile launch sites and air defenses. CNN and Fox News report that Iran's supreme leader, Mojtaba Khamenei, was among the targets. His condition wasn't known in the reports read on Friday evening. Iran fired missiles at Israel. No reliable count of deaths or damage was out yet.",
+   "why": "This ends a lull of several months in a war that is about ten months old. A US official told Fox News it will last \"not hours, but days.\" The Strait of Hormuz, beside Iran, normally carries about a fifth of the world's traded oil and gas.",
    "views": [
     {
-     "side": "Iran is the problem",
-     "who": "Donald Trump, in Times of Israel",
-     "say": "Trump says Iran is \"misbehaving\" and keeps the option of force open. He told Axios earlier: \"We haven't made a decision.\"",
-     "url": "https://www.timesofisrael.com/trump-says-iran-misbehaving-but-nothing-imminent-planned-against-it/"
+     "side": "Iran had to be stopped",
+     "who": "Donald Trump, on social media, in Euronews and ABC News",
+     "say": "\"Iran will never have a nuclear weapon,\" Trump wrote. He called Iran's conduct \"increasingly brazen\" and said it plotted to kill him and other officials. He cited declassified intelligence but didn't specify it.",
+     "url": "https://www.euronews.com/2027/01/02/us-and-israel-launch-massive-strikes-across-iran-trump-warns-tehran-against-retaliation"
     },
     {
-     "side": "Threats will spread the war",
-     "who": "Abbas Araghchi, Iran's foreign minister, in Al Jazeera",
-     "say": "\"Do not threaten us. We are ready for war, more ready than any time before.\" He spoke at a girls' school where Al Jazeera says 175 children and teachers were killed, and said \"the whole region should be careful.\"",
-     "url": "https://www.aljazeera.com/news/2027/1/1/iranian-foreign-minister-says-tehran-ready-for-war-as-us-mulls-next-steps"
+     "side": "Congress should end this war",
+     "who": "Hakeem Jeffries, incoming Democratic House speaker, in Axios",
+     "say": "\"We will deploy every tool available to stop this endless war that has skyrocketed costs on everyday Americans.\" He plans a binding bill early in the week of January 4.",
+     "url": "https://www.axios.com/2027/01/01/trump-iran-strikes-congress-reaction-war-powers"
+    },
+    {
+     "side": "Iran will hit back",
+     "who": "Ebrahim Azizi, head of the Iranian parliament's security committee, in Iran International",
+     "say": "\"All US-Israeli tangible and intangible assets are now targets,\" he wrote on X. \"We decide when it ends, not you.\"",
+     "url": "https://www.iranintl.com/en/liveblog/202612267802"
     }
    ],
-   "next": "Watch whether all five ministers arrive on Sunday. As of Friday, one report said their attendance wasn't officially confirmed.",
-   "hunt": "Iran Bandar Abbas explosions",
+   "next": "Trump threatens Iran's infrastructure if it hits energy sites in the region. Democrats take over Congress on Sunday. Five foreign ministers were due in Tehran that day, and it isn't clear if they will go.",
+   "hunt": "Iran strikes Tehran",
    "sources": [
     {
-     "name": "Al Jazeera, live updates",
-     "url": "https://www.aljazeera.com/news/liveblog/2027/1/1/iran-war-live-tehran-warns-of-immediate-response-as-trump-mulls-strikes"
+     "name": "ABC News, live updates",
+     "url": "https://abcnews.com/International/live-updates/iran-live-updates-bulk-carrier-hit-projectile-strait/?id=139085063&entryId=139302765"
     },
     {
-     "name": "The Link, on the blasts",
-     "url": "https://thelinkpaper.ca/no-american-strikes-in-iran-tonight-us-military-after-blasts-reported-in-bandar-abbas-qeshm/"
+     "name": "AP, on Telangana Today",
+     "url": "https://telanganatoday.com/the-us-and-israel-launch-new-joint-strikes-on-iran"
     },
     {
-     "name": "Reuters, on Cyprus Mail",
-     "url": "https://cyprus-mail.com/2027/01/01/trump-says-nothing-imminent-on-iran-strikes-as-tehran-seeks-regional-talks"
+     "name": "Euronews",
+     "url": "https://www.euronews.com/2027/01/02/us-and-israel-launch-massive-strikes-across-iran-trump-warns-tehran-against-retaliation"
     },
     {
-     "name": "Around Prague, daily roundup",
-     "url": "https://aroundprague.cz/en/news/world/iran-news-today-january-1-2027-tehran-and-u-s-deny-new-strikes-iran-calls"
+     "name": "Iran International, live updates",
+     "url": "https://www.iranintl.com/en/liveblog/202612267802"
     },
     {
-     "name": "Times of Israel",
-     "url": "https://www.timesofisrael.com/trump-says-iran-misbehaving-but-nothing-imminent-planned-against-it/"
+     "name": "Axios, on Congress",
+     "url": "https://www.axios.com/2027/01/01/trump-iran-strikes-congress-reaction-war-powers"
+    },
+    {
+     "name": "On Air Today, on the reaction",
+     "url": "https://www.newsefir.net/en/post/democrats-denounce-iran-strikes"
+    },
+    {
+     "name": "Townhall, on Khamenei",
+     "url": "https://townhall.com/news/cameron-arcand/2027/01/01/irans-ayatollah-targeted-in-latest-strikes-by-us-israel-n2689030"
     }
    ]
   },
   {
    "topic": "world",
-   "title": "Ukraine says six civilians died in the New Year truce, as Zelensky calls it a Putin ploy",
-   "what": "Ukraine's army says Russia broke the two-day truce 5,726 times by Friday morning, killing six civilians and wounding 15. Russia counts 4,007 violations by Ukraine. Reuters couldn't verify either number. The US military command in Europe, which is monitoring, said no long-range strikes were reported and that the truce remained in effect. It runs until late Friday.",
+   "title": "The New Year truce in Ukraine ends, with each side counting thousands of violations",
+   "what": "The two-day truce ended late Friday, at midnight in Moscow. Ukraine's army counted 5,726 Russian violations by Friday morning, with six civilians killed and 15 wounded. Russia counted 4,007 by Ukraine. Neither number could be confirmed independently. Both sides said there were no large long-range attacks while it lasted.",
    "why": "The big missile and drone raids on cities paused, but fighting at the front didn't. It shows how far a short truce is from peace.",
    "views": [
     {
@@ -65,9 +79,17 @@
      "url": "https://english.nv.ua/nation/new-year-ceasefire-zelenskyy-says-putin-uses-truce-as-trick-for-u-s-50672497.html"
     }
    ],
-   "next": "A third truce is planned around Orthodox Christmas, ending January 7. A Kremlin aide says US envoys are working on new talks, possibly in Abu Dhabi in January.",
+   "next": "A third truce is planned for January 6 and 7, around Orthodox Christmas. Watch whether big raids on cities return before then. A Kremlin aide says US envoys are working on new talks, possibly in January.",
    "hunt": "Ukraine New Year truce",
    "sources": [
+    {
+     "name": "Cyprus Inform, on the end of the truce",
+     "url": "https://www.kiprinform.com/en/news/new-year-truce-over-russia-and-ukraine-accuse-each-other-of-thousands-of-breaches/"
+    },
+    {
+     "name": "TASS, Russian state news agency",
+     "url": "https://tass.com/defense/2244141"
+    },
     {
      "name": "Reuters, on Yahoo",
      "url": "https://www.yahoo.com/news/articles/russia-kills-six-violation-ceasefire-074725675.html"
@@ -92,8 +114,8 @@
   },
   {
    "topic": "world",
-   "title": "Israeli strikes kill at least 18 in Gaza, the deadliest day there under Israel's new leader",
-   "what": "Health officials in Gaza say Israeli strikes on Friday killed at least 18 people, including seven members of one family, among them a 4-year-old boy. Israel's military says it targeted militants, and that the son of a mayor who was killed was one. Euronews says it gave no evidence for that. Of the fire that hit Gaza City, the military said reports of harm to civilians \"are being examined.\"",
+   "title": "Israeli strikes kill at least 20 in Gaza, the deadliest day there under Israel's new leader",
+   "what": "Palestinian officials say Israeli strikes on Friday killed at least 20 people, including seven members of one family, among them a 4-year-old boy. Israel's military says it targeted militants, and that the son of a mayor who was killed was one. Euronews says it gave no evidence for that. Of the fire that hit Gaza City, the military said reports of harm to civilians \"are being examined.\"",
    "why": "A US-backed ceasefire began in October 2025, but people are still being killed. Gaza's Health Ministry, part of the Hamas-run government, counts at least 1,856 deaths since then. It doesn't separate civilians from fighters.",
    "views": [
     {
@@ -112,6 +134,10 @@
    "next": "Israel's defense minister, Avigdor Liberman, says Israel will act with \"all the means at its disposal\" if Hamas isn't disarmed in 90 days.",
    "hunt": "Gaza strikes New Year",
    "sources": [
+    {
+     "name": "Reuters, on Arab News",
+     "url": "https://www.arabnews.com/middle-east/israeli-strikes-kill-at-least-18-in-gaza-highest-daily-toll-under-eisenkot-3018470"
+    },
     {
      "name": "AP, on KSL",
      "url": "https://www.ksl.com/article/51655947/a-stark-new-year-for-palestinians-in-gaza-as-israeli-strikes-kill-at-least-18"
@@ -151,7 +177,7 @@
      "url": "https://www.brecorder.com/news/40456278/trump-hits-refined-copper-imports-with-15pc-tariff"
     }
    ],
-   "next": "Watch for Canada's answer. Carney says it is reviewing the move, and Ontario's premier wants a matching 35% tariff on US vehicles.",
+   "next": "Watch for Canada's answer. Carney says it is reviewing the move, and Ontario's premier wants a matching 35% tariff on US vehicles. Trump said on New Year's Eve: \"We'll probably make a deal with Canada.\"",
    "hunt": "Canada auto tariff 35%",
    "sources": [
     {
@@ -169,6 +195,10 @@
     {
      "name": "Reuters, on Business Recorder",
      "url": "https://www.brecorder.com/news/40456278/trump-hits-refined-copper-imports-with-15pc-tariff"
+    },
+    {
+     "name": "Reuters, on Moneywise",
+     "url": "https://moneywise.com/news/economy/trump-tariff-35-percent-canadian-cars-carney-response"
     }
    ]
   },
@@ -262,9 +292,9 @@
   },
   {
    "topic": "america",
-   "title": "Southern California storm cuts power and prompts rescues, with a possible tornado in Oxnard",
-   "what": "Friday was forecast to be the worst day of the storm. More than 17,000 customers in Los Angeles County had no power on Friday morning. County firefighters made at least six rescues from fast-moving water in two days. The National Weather Service is investigating a possible tornado in Oxnard, a day after a weak one hit Altadena. Forecasters expected 3 to 10 inches of rain across the county over the whole storm, and up to 16 in the foothills and mountains.",
-   "why": "Mayor Nithya Raman warned of \"life-threatening flooding, debris flows and damaging winds.\" Debris flows are fast slides of mud and rock. A body was recovered from a flooded river in San Jose on Wednesday.",
+   "title": "Southern California storm brings a tornado to Oxnard and postpones the Rose Bowl",
+   "what": "The National Weather Service confirmed that a tornado with 70 mph winds hit Oxnard early Friday. It damaged several homes, and no injuries were reported. A weak one hit Altadena on Thursday. More than 27,000 homes and businesses in Los Angeles County had no power on Friday morning. The city ordered people out of at least 227 properties, mostly in the Palisades burn area. The Rose Bowl was moved for the first time in its history.",
+   "why": "Mayor Nithya Raman warned of \"life-threatening flooding, debris flows and damaging winds.\" Debris flows are fast slides of mud and rock. A body was recovered from a river in San Jose on Wednesday, but officials haven't confirmed the storm was the cause.",
    "views": [
     {
      "side": "Expect weeks more of this",
@@ -279,20 +309,24 @@
      "url": "https://www.yahoo.com/news/weather-news/live/california-storms-live-updates-rose-parade-postponed-as-heavy-rain-and-snow-pound-the-west-coast-093743811.html"
     }
    ],
-   "next": "Showers may linger into Saturday, and a weaker storm could come by Sunday afternoon. The Rose Bowl was still set for Friday at 5 p.m. Pacific time, and the delayed Rose Parade for Saturday at 8 a.m.",
+   "next": "Rain was forecast to end around sunrise on Saturday, and a weaker storm could come by Sunday afternoon. The Rose Parade is now set for Saturday at 8 a.m. Pacific time and the Rose Bowl for 1 p.m.",
    "hunt": "Oxnard tornado storm",
    "sources": [
     {
-     "name": "New York Times, on The Columbian",
-     "url": "https://www.columbian.com/news/2027/jan/01/forecasters-warn-of-floods-and-tornadoes-in-southern-california/"
+     "name": "The Weather Channel",
+     "url": "https://weather.com/2027/01/01/news/weather/california-storm-flood-rain-snow-tornado-impacts-new-years-day"
     },
     {
-     "name": "Fox 11 Los Angeles, on Oxnard",
-     "url": "https://www.foxla.com/news/oxnard-california-possible-tornado"
+     "name": "AP, on PBS, on the Rose Bowl",
+     "url": "https://www.pbs.org/newshour/nation/rose-bowl-postponed-until-saturday-due-to-southern-california-storms-and-flooding"
     },
     {
-     "name": "CBS Los Angeles",
-     "url": "https://www.cbsnews.com/losangeles/news/massive-storm-ramps-up-in-southern-california-jan-1/"
+     "name": "ABC News, on the forecast",
+     "url": "https://abcnews.com/US/millions-extreme-flood-mudslide-threats-amid-west-coast/story?id=139296613"
+    },
+    {
+     "name": "10BM News, on Oxnard",
+     "url": "https://10bmnews.com/massive-storm-ramps-up-in-southern-california-tornado-confirmed-in-oxnard/"
     },
     {
      "name": "MyNewsLA",
